@@ -32,7 +32,7 @@ mark { background:none; color:inherit; font-weight:700; text-decoration:underlin
 table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
 th, td { text-align:left; padding:.55rem .8rem .55rem 0; border-top:1px solid var(--line); vertical-align:middle; }
 td span { white-space:nowrap; }
-#scores { table-layout:fixed; }
+#scores, #labels { table-layout:fixed; }
 thead th { border-top:0; font-weight:600; }
 .bar { display:flex; gap:2px; height:10px; margin-top:.25rem; }
 .bar i { display:block; border-radius:2px; }
@@ -55,11 +55,11 @@ textarea { width:100%; min-height:5rem; font:14px/1.4 monospace; margin-top:.8re
 <p class="muted">Sodhanai (<span lang="ta">சோதனை</span>), a Tamil stress test for Sarvam AI</p>
 <h1>Bulbul v4 Flash can say the wrong number of digits in Tamil</h1>
 <p>Bulbul spoke 150 Tamil sentences, Saaras wrote down what it heard, and we compared the two.
-Then a Tamil speaker listened to failures to find which side went wrong.
+Then a Tamil speaker listened to all 67 failures to find which side went wrong.
 This is a stress test, not a benchmark.</p>
 
 <section id="confirmed-section">
-<h2>Confirmed by ear</h2>
+<h2>Hear it yourself</h2>
 <p>Press play and compare what you hear with the expected text.</p>
 <div id="confirmed"></div>
 </section>
@@ -67,9 +67,11 @@ This is a stress test, not a benchmark.</p>
 <section>
 <h2>What Sarvam could fix first</h2>
 <ol>
-<li><strong>Repeated digits in Bulbul v4 Flash.</strong> All four digit clips we listened to had digits added or dropped. That can give a customer a wrong account or phone number.</li>
+<li><strong>Repeated digits in Bulbul v4 Flash.</strong> Of its eight digit failures, five were Bulbul speaking it wrong, such as 7777777 spoken with 10 to 11 sevens. That can give a customer a wrong account or phone number.</li>
 <li><strong>The ¾ sign.</strong> Bulbul v4 Flash and v3 both skip it without a sound. Developers can write <span lang="ta">முக்கால்</span> in words for now.</li>
+<li><strong>AM and PM.</strong> For “10:50 AM <span lang="ta">முதல்</span> 1:20 PM”, both Bulbul models were labelled as speaking it wrong, and AM and PM are missing from both transcripts.</li>
 <li><strong>Long numbers in Saaras.</strong> It wrote ₹10,05,50,000 when ₹10,05,00,050 was spoken, and dropped two zeros from a 12-digit number that v3 spoke correctly.</li>
+<li><strong>Long numbers in Sarvam 105B.</strong> Asked for the last four digits of 10482 75936, it answered 75936.</li>
 </ol>
 </section>
 
@@ -81,8 +83,20 @@ This is a stress test, not a benchmark.</p>
 </section>
 
 <section>
+<h2>Who got it wrong?</h2>
+<p>One Tamil speaker labelled each failure by ear. Tanglish was the hardest to judge: 9 of its 18 failures are marked unsure.</p>
+<table id="labels"></table>
+</section>
+
+<section>
+<h2>Sarvam 105B: <span id="text-score"></span> exact answers</h2>
+<p>We asked short questions about Tamil messages, each with one exact answer and asked once. These are the ones it missed.</p>
+<div id="text-misses"></div>
+</section>
+
+<section>
 <h2>All failures</h2>
-<p>A failure marked “not yet checked” may come from Bulbul, from Saaras or from our own checker.</p>
+<p>“Unsure” means the listener could not tell which side went wrong.</p>
 <div id="label-panel" class="panel" hidden>
 <strong id="progress"></strong>
 <p>Listen first, then choose. Your answers are saved in this browser. When you finish, copy them into the chat.</p>
@@ -108,9 +122,9 @@ This is a stress test, not a benchmark.</p>
 
 <script id="data" type="application/json">__DATA__</script>
 <script>
-const { models, categories, scores, failures, labelling } = JSON.parse(document.getElementById("data").textContent);
+const { models, categories, scores, failures, text, labelling } = JSON.parse(document.getElementById("data").textContent);
 const $ = id => document.getElementById(id);
-const LABELS = { speech: "Bulbul spoke it wrong", transcript: "Saaras wrote it wrong", checker: "Our checker was wrong", unsure: "Unsure" };
+const LABELS = { speech: "Bulbul spoke it wrong", transcript: "Saaras wrote it wrong", checker: "Our checker was wrong", unsure: "Unsure which side" };
 const saved = JSON.parse(localStorage.getItem("sodhanai-labels") || "{}");
 
 function add(parent, tag, text, className) {
@@ -124,7 +138,7 @@ function clip(parent, f) {
   const row = add(parent, "article", "", "clip");
   const text = add(row, "div");
   add(text, "h3", `${models[f.model]}, ${categories[f.category]}`);
-  add(text, "span", f.label ? `${LABELS[f.label]}: ${f.note}` : "Not yet checked by ear", f.label ? "tag heard" : "tag");
+  add(text, "span", f.label ? LABELS[f.label] + (f.note && `: ${f.note}`) : "Not yet checked by ear", f.label ? "tag heard" : "tag");
   const dl = add(text, "dl");
   add(dl, "dt", "Expected");
   add(dl, "dd", f.expected).lang = "ta";
@@ -175,7 +189,24 @@ for (const [name, byModel] of scores) {
 for (const key in models) add($("model"), "option", models[key]).value = key;
 for (const key in categories) add($("category"), "option", categories[key]).value = key;
 $("model").onchange = $("category").onchange = showFailures;
-failures.filter(f => f.label).forEach(f => clip($("confirmed"), f));
+failures.filter(f => f.note).forEach(f => clip($("confirmed"), f));
+
+const labelHead = add(add($("labels"), "thead"), "tr"), labelBody = add($("labels"), "tbody");
+["What the listener heard", ...Object.values(models)].forEach(t => add(labelHead, "th", t).scope = "col");
+for (const label in LABELS) {
+  const row = add(labelBody, "tr");
+  add(row, "th", LABELS[label]).scope = "row";
+  for (const model in models) add(row, "td", String(failures.filter(f => f.model === model && f.label === label).length));
+}
+
+$("text-score").textContent = `${text.passed} of ${text.total}`;
+for (const t of text.misses) {
+  const box = add($("text-misses"), "article", "", "clip"), dl = add(box, "dl");
+  for (const [name, value] of [["Message", t.message], ["Question", t.question], ["Expected", t.answer], ["Answered", t.reply]]) {
+    add(dl, "dt", name);
+    add(dl, "dd", value).lang = "ta";
+  }
+}
 if (labelling) {
   $("label-panel").hidden = false; $("confirmed-section").hidden = true; progress();
   $("copy").onclick = () => { $("output").select(); navigator.clipboard.writeText($("output").value); };

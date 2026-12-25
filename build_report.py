@@ -18,8 +18,8 @@ CATEGORIES = {"money": "Money", "datetime": "Dates and times", "digits": "Digits
               "places": "Place names", "tanglish": "Tanglish", "kural": "Thirukkural"}
 
 
-def load_results(model):
-    lines = (ROOT / "results" / f"{model}.jsonl").read_text(encoding="utf-8").splitlines()
+def load_results(name):
+    lines = (ROOT / "results" / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines if line]
 
 
@@ -65,16 +65,21 @@ def main():
                 "expected": row["spoken_text"], "heard": mark_changes(row["spoken_text"], row["heard"]),
                 "label": label.get("label", ""), "note": label.get("note", "")})
 
-    # Lead with clips labelled by ear, speech errors and digits first
-    failures.sort(key=lambda f: (not f["label"], f["label"] != "speech", f["category"] != "digits"))
+    # Lead with clips that have a note, then speech errors, digits first
+    failures.sort(key=lambda f: (not f["note"], f["label"] != "speech", f["category"] != "digits"))
 
     scores = []
     for key, name in [*CATEGORIES.items(), ("", "Total")]:
         counts = {m: Counter(r["result"] for r in rows if key in ("", r["category"])) for m, rows in results.items()}
         scores.append([name, {m: [c["pass"], c["alike"], c["fail"]] for m, c in counts.items()}])
 
+    tasks = load_results("text_tasks")
+    text = {"total": len(tasks), "passed": sum(t["result"] == "pass" for t in tasks),
+            "misses": [{k: t[k] for k in ("message", "question", "answer", "reply")}
+                       for t in tasks if t["result"] != "pass"]}
+
     data = json.dumps({"models": MODELS, "categories": CATEGORIES, "scores": scores,
-                       "failures": failures, "labelling": labelling}, ensure_ascii=False)
+                       "failures": failures, "text": text, "labelling": labelling}, ensure_ascii=False)
     page = (ROOT / "report_template.html").read_text(encoding="utf-8")
     (out / "index.html").write_text(page.replace("__DATA__", data.replace("</", "<\\/")), encoding="utf-8")
     print(f"{out / 'index.html'}: {len(failures)} failures, {sum(bool(f['label']) for f in failures)} labelled by ear")

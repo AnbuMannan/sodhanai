@@ -32,8 +32,8 @@ Every API response is saved in `cache/`, so running the same case again costs no
 
 ## First results (Day 1)
 
-> **Mostly not yet checked by ear.** 9 failures have been labelled by listening ([labels.csv](labels.csv)).
-> Any other failure may come from Bulbul, Saaras or our checker.
+> **All 67 failures were labelled by ear** by one Tamil speaker ([labels.csv](labels.csv)).
+> Passes were not checked by ear.
 
 150 cases, one clip each, transcribed by Saaras v4. Shown as pass / sounds alike / fail.
 
@@ -49,9 +49,16 @@ Every API response is saved in `cache/`, so running the same case again costs no
 
 The two models use different voices, and one clip each is too few to name a winner.
 
-Confirmed by ear so far:
+Who got it wrong, by ear:
 
-- v4 Flash added or dropped repeated digits in all four digit clips we listened to. For example, 7777777 was spoken with 10 to 11 sevens.
+| Label | Bulbul v4 Flash | Bulbul v3 |
+|---|---|---|
+| Bulbul spoke it wrong | 23 | 15 |
+| Saaras wrote it wrong | 6 | 7 |
+| Our checker was wrong | 0 | 0 |
+| Unsure | 8 | 8 |
+
+- v4 Flash spoke five of its eight digit failures wrong. For example, 7777777 was spoken with 10 to 11 sevens.
 - Both models skip the ¾ sign without saying முக்கால்.
 - Saaras wrote ₹10,05,50,000 for a correctly spoken ₹10,05,00,050.
 
