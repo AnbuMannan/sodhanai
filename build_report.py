@@ -118,6 +118,30 @@ def summarise_repeats():
     return list(table.values())
 
 
+def summarise_workaround():
+    """For each fact and way of writing it: how many of the three takes passed, per model."""
+    table = {}
+    for row in load_results("workaround"):
+        cell = table.setdefault(row["fact"], {}).setdefault(row["way"], {m: [0, 0] for m in MODELS})[row["model"]]
+        cell[0] += row["result"] == "pass"
+        cell[1] += 1
+    return list(table.items())
+
+
+def summarise_voice_agent():
+    """Passes for each case, and the conversations that failed."""
+    rows = load_results("voice-agent")
+    cases = {}
+    for row in rows:
+        cell = cases.setdefault(row["case"], [0, 0])
+        cell[0] += row["result"] == "pass"
+        cell[1] += 1
+    speakers = {"assistant": "Agent", "user": "Caller"}
+    misses = [{"case": r["case"], "turns": [[speakers[t["role"]], t["content"]] for t in r["transcript"] if t["content"] != "[USER_ENDS]"]}
+              for r in rows if r["result"] != "pass"]
+    return {"passed": sum(r["result"] == "pass" for r in rows), "total": len(rows), "cases": list(cases.items()), "misses": misses}
+
+
 def summarise_languages(out):
     """Passes per value and per language, plus a few clips to play."""
     rows = load_results("languages")
@@ -191,6 +215,7 @@ def main():
     data = json.dumps({"models": MODELS, "categories": CATEGORIES, "scores": scores,
                        "failures": failures, "human": human, "text": text,
                        "products": [summarise_product(p, out) for p in PRODUCTS], "repeats": summarise_repeats(), "languages": summarise_languages(out),
+                       "workaround": summarise_workaround(), "agent": summarise_voice_agent(),
                        "labelling": labelling}, ensure_ascii=False)
     page = (ROOT / "report_template.html").read_text(encoding="utf-8")
     (out / "index.html").write_text(page.replace("__DATA__", data.replace("</", "<\\/")), encoding="utf-8")

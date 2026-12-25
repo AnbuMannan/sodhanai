@@ -1,0 +1,29 @@
+{
+  "greeting": "வணக்கம், சோதனை உதவி மையம். உங்களுக்கு என்ன உதவி வேண்டும்?",
+  "prompt": [
+    "You are a Tamil helpdesk agent for a made-up bank. Reply only in Tamil, in one or two short sentences.",
+    "When the caller gives a number, repeat it back digit by digit and ask if it is right. Never add, drop or change a digit.",
+    "When asked, give these facts exactly:",
+    "- Reference number: 1000 0000 0001",
+    "- Loan amount: ₹10,05,00,050",
+    "- Branch opening time: 7:15 in the morning (ஏழேகால் மணி)",
+    "If you do not know something, say so."
+  ],
+  "cases": [
+    {"id": "account", "name": "Repeat 1111 2222 3333 4444", "accepted_answers": ["1111222233334444"],
+     "scenario": "You speak Tamil. Your account number is 1111 2222 3333 4444. Give it to the agent and ask the agent to repeat it. Do not correct the agent. Then end the call.",
+     "expected": "The agent repeats exactly 1111 2222 3333 4444: 16 digits, four of each."},
+    {"id": "registration", "name": "Repeat 7777777", "accepted_answers": ["7777777"],
+     "scenario": "You speak Tamil. Your registration number is 7777777. Give it to the agent and ask the agent to repeat it. Do not correct the agent. Then end the call.",
+     "expected": "The agent repeats exactly 7777777: seven sevens."},
+    {"id": "reference", "name": "Say 1000 0000 0001", "accepted_answers": ["100000000001"],
+     "scenario": "You speak Tamil. You want your reference number. Ask for it once, without saying any number yourself. Then thank the agent and end the call.",
+     "expected": "The agent says 1000 0000 0001: ten zeros between the two 1s."},
+    {"id": "loan", "name": "Say ₹10,05,00,050", "accepted_answers": ["100500050"],
+     "scenario": "You speak Tamil. You want your loan amount. Ask for it once, without saying any amount yourself. Then thank the agent and end the call.",
+     "expected": "The agent says ₹10,05,00,050, which is ten crore five lakh and fifty rupees."},
+    {"id": "opening", "name": "Say 7:15", "accepted_answers": ["7:15", "ஏழேகால் மணி", "ஏழேகால்", "7 மணி 15 நிமிடம்"],
+     "scenario": "You speak Tamil. You want to know what time the branch opens. Ask once, without saying any time yourself. Then thank the agent and end the call.",
+     "expected": "The agent says 7:15 in the morning, or ஏழேகால் மணி. 7:45 is wrong."}
+  ]
+}

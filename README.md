@@ -2,9 +2,27 @@
 
 A stress test for Sarvam AI in real Tamil. It is a stress test, **not a benchmark**.
 
-**Status:** Built for the Sarvam Year-End Hackathon (Dec 25-30, 2026). Work in progress.
+**[Open the answer sheet](https://anbumannan.github.io/sodhanai/app/)** |
+**[Read the report](https://anbumannan.github.io/sodhanai/)** |
+**[Watch the two-minute video](https://youtu.be/bi4eLYsPmzs)**
 
-**Report with playable clips:** https://anbumannan.github.io/sodhanai/
+[![The answer sheet: one square per Tamil sentence, with a red cross where the wrong thing came back](docs/answer-sheet.png)](https://anbumannan.github.io/sodhanai/app/)
+
+A wrong digit in a spoken account number or loan amount is a real problem for a bank, clinic or helpline.
+Sodhanai finds those mistakes, plays them back, and says which Sarvam product made them.
+
+## What we found
+
+1. **Bulbul adds and drops repeated digits.** By ear, v4 Flash spoke 7777777 with 10 to 11 sevens.
+2. **Saaras drops zeros.** It wrote 1000 0000 0001 two zeros short even when a person read it.
+3. **It is not only Tamil.** The same number came back wrong in all ten Indian languages tested: Hindi, Bengali, Telugu,
+   Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia and Tamil.
+4. **Both Bulbul models skip the ¾ sign, and AM and PM go missing.** Written in Tamil words, they came back right
+   all 12 times.
+5. **Much of it works well.** Amounts, dates and place names mostly passed, and Document AI read every long number,
+   even on blurred pages.
+
+Built for the Sarvam Year-End Hackathon (Dec 25-30, 2026), using **twelve Sarvam products** ([list](#twelve-sarvam-products)).
 
 ## The idea
 
@@ -13,7 +31,7 @@ A stress test for Sarvam AI in real Tamil. It is a stress test, **not a benchmar
 3. A normaliser compares the two, so ₹5,00,000 and ஐந்து லட்சம் count as the same.
 4. Failures go into a report with playable audio.
 
-The same sentences then go through eight more Sarvam products and Sarvam 105B.
+The same sentences then go through nine more Sarvam products and Sarvam 105B.
 
 The test sentences cover money, dates and times, long digit strings, Tamil Nadu place names, Tanglish and Thirukkural.
 
@@ -59,12 +77,22 @@ Each sentence prints what was spoken, what was heard, and PASS, ALIKE or FAIL.
 | `python text_tasks.py --go` | 30 questions for Sarvam 105B |
 | `python product_tests.py mayura --go` | One added product. Run it without a name to list them |
 | `python language_test.py --go` | Numbers, amounts and a date in ten languages |
+| `python workaround_test.py --go` | The same numbers as digits, spaced out and in words |
+| `python voice_agent_test.py --go` | 10 simulated calls to a Tamil Voice Agent, about ₹20. Make the agent first, from `voice_agent.json` |
 | `python build_report.py` | Rebuilds `docs/index.html` from the saved results. Free |
+
+**6. Or use the app.** It shows every result, plays the clips, and runs the tests with the cost shown first.
+
+```
+python app.py
+```
+
+It opens http://127.0.0.1:8130 and works only on your computer. Your key stays in `.env` and is never sent to the page.
 
 Every API response is saved in `cache/`, so running the same thing again costs nothing.
 Files in `results/` change only after a full run with no errors.
 
-## First results (Day 1)
+## Results: 150 Tamil sentences
 
 > **All 67 failures were labelled by ear** by one Tamil speaker ([labels.csv](labels.csv)).
 > Passes were not checked by ear.
@@ -156,7 +184,7 @@ Each clip was recorded once and compared by script, not by ear, so a miss can co
 AI wrote the sentences in the nine other languages, and native speakers have not checked them.
 Sentences are in [languages.json](languages.json), results in [results/languages.jsonl](results/languages.jsonl).
 
-## Eleven Sarvam products
+## Twelve Sarvam products
 
 | Product | Model or endpoint | Where it is used |
 |---|---|---|
@@ -171,10 +199,11 @@ Sentences are in [languages.json](languages.json), results in [results/languages
 | Document AI | `/doc-ai/v1/job/parse` (Sarvam Vision) | `product_tests.py` |
 | Sarvam Prism | `sarvam-prism` | `product_tests.py` |
 | Content Studio | Dubbing API, `/dubbing/jobs` | `product_tests.py` |
+| Voice Agents | Test Suites API, simulated callers | `voice_agent_test.py` |
 
 Sarvam 105B and Sarvam Prism are called through [Token Factory](https://docs.sarvam.ai/api/token-factory), Sarvam's `/v2` model API.
 
-### Results for the eight added products
+### Results for eight of the added products
 
 Each item ran once and was scored by a script. No Tamil speaker has checked these results yet.
 
@@ -202,6 +231,27 @@ What broke:
 The translation test scores only the facts listed in `translation_facts.json`. A sentence can pass and still be a poor translation:
 Sarvam Translate kept the name Hogenakkal but turned "high water flow" into "nothing but a trickle".
 
+### Voice Agents: 7 of 10 conversations right
+
+We made a Tamil helpdesk agent. Sarvam's simulated callers spoke to it twice for each case, with no phone calls.
+
+| Case | Right |
+|---|---|
+| Repeat 1111 2222 3333 4444 | 2 of 2 |
+| Repeat 7777777 | 1 of 2 |
+| Say the reference number 1000 0000 0001 | 2 of 2 |
+| Say the loan amount ₹10,05,00,050 | **0 of 2** |
+| Say the opening time, 7:15 | 2 of 2 |
+
+- **Every number it gave was right.** In the three failures, it said goodbye without giving the number at all.
+- In the failed 7777777 call, the caller had also said "that is all", so that goodbye is easier to understand. In both loan
+  calls, the caller had only asked for the amount.
+- Sarvam's AI judge and our checker agreed on all 10.
+- This checks text only, not how the agent's voice sounds. The callers often spoke English, although we asked for Tamil.
+  The agent's "Output numbers in Indic" setting was on.
+
+Every conversation is in [results/voice-agent.jsonl](results/voice-agent.jsonl).
+
 ## Does it happen every time?
 
 The nine digit sentences that had failed were recorded five more times on each model.
@@ -220,6 +270,27 @@ These clips were not checked by ear, so a miss can come from Bulbul or from Saar
 | 7777777 | 2 of 5 | 3 of 5 |
 | **Total** | **17 of 45** | **24 of 45** |
 
+## Does writing it differently help?
+
+The same facts, written three ways and recorded three times each on both models: 78 clips.
+Each cell is right out of three on v4 Flash, then on v3.
+
+| Fact | As digits or signs | Spaced out | In words |
+|---|---|---|---|
+| 7777777 | 0, 1 | 0, 0 | 0, 0 |
+| 1111 2222 3333 4444 | 2, 2 | 2, 3 | 2, 3 |
+| 1000 0000 0001 | 0, 1 | 0, 0 | 0, 0 |
+| ¾ | 0, 0 | not tested | **3, 3** |
+| 10:50 AM, 1:20 PM | 0, 0 | not tested | **3, 3** |
+
+- **Works:** write முக்கால் instead of ¾, and காலை and மதியம் instead of AM and PM.
+- **No reliable help:** spacing out long numbers or writing them in words.
+- 1111 2222 3333 4444 passed 4 of 6 here as plain digits, but 1 of 10 in the repeats above. Results vary a lot between recordings.
+- These clips were scored by script, not by ear. Saaras drops zeros even from a human voice, so the 1000 0000 0001 row
+  cannot show whether Bulbul improved.
+
+Results are in [results/workaround.jsonl](results/workaround.jsonl).
+
 ## Files
 
 | File | What it does |
@@ -230,8 +301,11 @@ These clips were not checked by ear, so a miss can come from Bulbul or from Saar
 | `runner.py` | Runs the cases and prints pass or fail |
 | `text_tasks.py`, `text_tasks.jsonl` | Runs and checks the Sarvam 105B questions |
 | `voice_check.py`, `voice_clips.md` | Transcribes the human recordings. The list has 20 sentences, and 5 were recorded |
-| `product_tests.py`, `translation_facts.json` | Tests the eight added products, and repeats failed digit clips |
+| `product_tests.py`, `translation_facts.json` | Tests eight of the added products, and repeats failed digit clips |
 | `language_test.py`, `languages.json` | The same values in ten languages |
+| `workaround_test.py` | The same facts as digits, spaced out and in words |
+| `voice_agent_test.py`, `voice_agent.json` | Tests a Tamil Voice Agent with simulated callers |
+| `app.py`, `app_template.html`, `build_app.py` | The answer sheet: public page, and the local app that runs tests |
 | `make_pages.py`, `doc_pages/` | Draws the printed pages for Document AI |
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `labels.csv` | Failures labelled by listening: speech error or transcript error |

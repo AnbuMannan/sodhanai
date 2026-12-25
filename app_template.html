@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sodhanai: Tamil stress test for Sarvam AI</title>
 <meta name="description" content="150 Tamil sentences spoken by Bulbul and written down by Saaras. One square per sentence: press one and hear what went wrong.">
+<meta property="og:title" content="Sodhanai: Tamil stress test for Sarvam AI">
+<meta property="og:description" content="Bulbul speaks, Saaras listens, and every failure is there to play.">
+<meta property="og:image" content="https://anbumannan.github.io/sodhanai/answer-sheet.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -53,13 +57,15 @@ input[type=text] { border-radius:8px; width:100%; }
 .mark[aria-pressed=true] { outline:3px solid var(--ink); outline-offset:2px; z-index:1; }
 .mark.dim { opacity:.2; }
 
-.wall { display:grid; gap:8px; }
-.wall > div { display:grid; grid-template-columns:120px minmax(0,1fr) 66px; gap:12px; align-items:center; }
-.cells { display:grid; grid-template-columns:repeat(25,minmax(0,1fr)); gap:4px; }
-.cells .mark { aspect-ratio:1; }
+.wall { display:grid; gap:18px; }
+.wall > div { display:grid; grid-template-columns:104px minmax(0,1fr) 66px; gap:12px; align-items:center; }
+.cells { display:grid; grid-template-columns:repeat(13,minmax(0,44px)); gap:6px; }
+.cells .mark { aspect-ratio:1; font-size:18px; }
 .strip { display:none; height:12px; border-radius:3px; overflow:hidden; background:var(--pass); }
 .strip i { background:var(--fail); } .strip i.a { background:var(--alike); }
 
+.flow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; max-width:820px; } .flow li { background:var(--soft); border-radius:10px; padding:12px 14px; } .flow strong { display:block; }
+.who { font-weight:600; } .who span { font-weight:400; color:var(--muted); }
 .play { width:52px; height:52px; border-radius:50%; background:var(--pen); flex:none; display:grid; place-items:center; }
 .play svg { width:20px; fill:#fff; }
 .wave { height:46px; flex:1; display:flex; gap:2px; align-items:center; cursor:pointer; }
@@ -75,8 +81,8 @@ input[type=text] { border-radius:8px; width:100%; }
 .scroll { overflow-x:auto; }
 table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
 th, td { text-align:left; padding:9px 12px 9px 0; border-bottom:1px solid var(--line); vertical-align:middle; } tbody th { font-weight:500; } thead th { font-weight:500; color:var(--muted); font-size:15px; }
-.takes { display:flex; gap:5px; } .takes .mark { width:34px; height:34px; }
-.matrix td { padding:3px; } .matrix thead th { text-align:center; padding:6px; } .matrix .mark { width:100%; height:36px; }
+.takes { display:flex; gap:5px; } .takes .mark { width:40px; height:40px; font-size:16px; }
+.matrix td { padding:3px; } .matrix thead th { text-align:center; padding:6px; } .matrix .mark { width:100%; height:42px; font-size:16px; }
 .bar { height:14px; background:repeating-linear-gradient(135deg,var(--fail) 0 6px,#c9524c 6px 9px); border-radius:3px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--pass); }
 details { border-bottom:1px solid var(--line); padding:12px 0; } summary { cursor:pointer; display:grid; grid-template-columns:minmax(0,1fr) minmax(90px,38%) 96px; gap:14px; align-items:center; min-height:32px; }
 .miss { display:grid; grid-template-columns:86px minmax(0,1fr); gap:3px 10px; padding-top:12px; } .miss dt { color:var(--muted); } .miss dd { overflow-wrap:anywhere; }
@@ -92,6 +98,7 @@ dialog { border:0; border-radius:14px; padding:24px; max-width:440px; } dialog::
 
 @media (max-width:1000px) { .two { grid-template-columns:minmax(0,1fr); gap:26px; } .sticky { position:static; } }
 @media (max-width:700px) {
+  .flow { grid-template-columns:minmax(0,1fr); gap:6px; } .flow li { padding:8px 12px; } .flow strong { display:inline; }
   header strong { width:100%; } #mode { margin-left:0; } header a { padding:8px 9px; }
   .wall { gap:18px; } .wall > div { grid-template-columns:minmax(0,1fr) auto; gap:8px; } .strip { display:flex; grid-column:1/-1; }
   .cells { grid-column:1/-1; grid-template-columns:repeat(auto-fill,44px); gap:8px; } .cells .mark { font-size:18px; }
@@ -128,7 +135,7 @@ const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&l
 const RESULT = { pass:"Pass", alike:"Sounds alike", fail:"Fail" };
 const LABELS = { speech:"Bulbul spoke it wrong", transcript:"Saaras wrote it wrong", checker:"Our checker was wrong", unsure:"Unsure" };
 const QUEUES = { case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice" };
-const COMPARE = { repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround" };
+const COMPARE = { repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
 const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"repeats", queue:"case", guess:"", test:"", day:"" };
 
 const clip = () => D.clips[S.clip];
@@ -148,17 +155,18 @@ const player = c => `<div class="row" style="flex-wrap:nowrap"><button class="pl
   <div class="wave" id="wave" aria-hidden="true">${[...c.w].map(h => `<i style="height:${8 + h * 10}%"></i>`).join("")}</div></div>`;
 
 function compareText(c) {
-  const wrong = c.r === "fail";
-  if (!c.d) return `<p class="small muted">Expected</p><p class="said" lang="${lang(c)}">${esc(c.e)}</p>
-    <p class="small muted">${c.m === "dubbing" ? "Heard in the dub" : "Saaras heard"}</p><p class="said ${wrong ? "x" : ""}" lang="${c.m === "dubbing" ? "en" : lang(c)}">${esc(c.h)}</p>`;
+  const wrong = c.r === "fail", speaker = c.m === "human" ? "A person read" : c.m === "dubbing" ? "The Tamil clip said" : `${voice(c) || "Bulbul"} was given`;
+  const hearing = c.m === "dubbing" ? "Saaras heard in the English dub" : "Saaras listened and wrote";
+  if (!c.d) return `<p class="who">${speaker}</p><p class="said" lang="${lang(c)}">${esc(c.e)}</p>
+    <p class="who">${hearing}</p><p class="said ${wrong ? "x" : ""}" lang="${c.m === "dubbing" ? "en" : lang(c)}">${esc(c.h)}</p>`;
   const a = c.e.replace(/\D/g, ""), b = c.h.replace(/\D/g, "");
   let start = 0, end = 0;
   while (start < a.length && a[start] === b[start]) start++;
   while (end < Math.min(a.length, b.length) - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
   const boxes = (t, mark) => `<div class="digits" role="img" aria-label="${[...t].join(" ")}">${[...t].map((d, i) => `<i class="${mark && i >= start && i < t.length - end ? "x" : ""}">${d}</i>`).join("")}</div>`;
   const gap = b.length - a.length;
-  return `<p class="small muted">Expected ${a.length} digits</p>${boxes(a)}
-    <p class="small muted">Saaras heard ${b.length} digits${gap ? `, <strong style="color:var(--fail)">${Math.abs(gap)} too ${gap > 0 ? "many" : "few"}</strong>` : ""}</p>${boxes(b, a !== b)}`;
+  return `<p class="who">${speaker} <span>${a.length} digits</span></p>${boxes(a)}
+    <p class="who">${hearing} <span>${b.length} digits</span>${gap ? `, <strong style="color:var(--fail)">${Math.abs(gap)} too ${gap > 0 ? "many" : "few"}</strong>` : ""}</p>${boxes(b, a !== b)}`;
 }
 
 function clipPanel(other = "") {
@@ -177,7 +185,8 @@ const PAGES = {
     const otherModel = S.model === "flash" ? "v3" : "flash";
     return `<div class="two"><div class="stack" style="gap:20px">
       <h1>${count("fail")} of 150 Tamil sentences came back wrong with ${D.models[S.model]}</h1>
-      <p class="text muted">Bulbul speaks each sentence and Saaras writes down what it hears. Press a square to listen. This is a stress test, not a benchmark. <a href="https://youtu.be/bi4eLYsPmzs">Two-minute video</a></p>
+      <ol class="flow"><li><strong>Bulbul speaks</strong> a Tamil sentence</li><li><strong>Saaras listens</strong> and writes what it heard</li><li><strong>We compare</strong> the two, then listen to every failure</li></ol>
+      <p class="text muted">Press a square to hear it. This is a stress test, not a benchmark. <a href="https://youtu.be/bi4eLYsPmzs">Two-minute video</a></p>
       <div class="row">${Object.entries(D.models).map(([k, name]) => `<button class="chip" data-model="${k}" aria-pressed="${S.model === k}">${name}</button>`).join("")}
         <select id="cause" aria-label="Show one cause"><option value="">Any cause</option>${Object.keys(LABELS).filter(k => k !== "checker").map(k => `<option value="${k}" ${S.cause === k ? "selected" : ""}>${LABELS[k]}</option>`).join("")}</select>
         <button class="chip show-passes" data-all aria-pressed="${S.all}">Show passes</button></div>
@@ -236,12 +245,17 @@ const PAGES = {
         return `<div class="two"><div class="stack"><h1>Eight more Sarvam products, same sentences</h1><p class="muted text">A script did the scoring. No Tamil speaker has checked these results yet. Open a row for examples.</p>
           <div>${D.products.map(p => `<details><summary><h3>${esc(p.name)}</h3><div class="bar" aria-hidden="true"><i style="width:${100 * p.passed / p.total}%"></i></div><span>${p.passed} of ${p.total}</span></summary>
             <div class="stack text" style="padding-top:8px"><p class="muted">${esc(p.test)}</p><p>${esc(p.good)}</p>${p.misses.map(m => `<dl class="miss"><dt>Given</dt><dd lang="ta">${esc(m.input)}</dd>${m.subtitle ? `<dt>Subtitle</dt><dd>${esc(m.subtitle)}</dd>` : ""}<dt>${m.subtitle ? "Heard" : "Got"}</dt><dd>${esc(m.output)}</dd></dl>`).join("")}</div></details>`).join("")}</div>
-          <h2 style="padding-top:16px">One number, nine products</h2><p class="text">We gave 1000 0000 0001, with ten zeros in a row, to every product that could take it.</p>
-          <table class="text"><tbody>${[["Document AI", 1, "Right, on the clean and the blurred page"], ["Sarvam Translate", 1, "Right"], ["Bulbul v3", 1, "Right: a listener heard all ten zeros"], ["Bulbul v4 Flash", 0, "A listener heard nine zeros"], ["Mayura", 0, "One zero short"], ["Saaras", 0, "Two zeros short, even with a human voice"], ["Dictate", 0, "Two zeros short, the same as Saaras"], ["Sarvam 105B", 0, "Could not count the zeros"], ["Dubbing API", 0, "Two zeros short in the English subtitles"], ["Sarvam Prism", 0, "97% sure a transcript two zeros short was the same"]].map(([n, ok, t]) => `<tr><th scope="row">${n}</th><td><i class="mark key ${ok ? "" : "fail"}" role="img" aria-label="${ok ? "Right" : "Wrong"}"></i></td><td>${t}</td></tr>`).join("")}</tbody></table></div>
+          <h2 style="padding-top:16px">One number, ten products</h2><p class="text">We gave 1000 0000 0001, with ten zeros in a row, to every product that could take it.</p>
+          <table class="text"><tbody>${[["Document AI", 1, "Right, on the clean and the blurred page"], ["Sarvam Translate", 1, "Right"], ["Voice Agents", 1, "Right in both conversations, as text"], ["Bulbul v3", 1, "Right: a listener heard all ten zeros"], ["Bulbul v4 Flash", 0, "A listener heard nine zeros"], ["Mayura", 0, "One zero short"], ["Saaras", 0, "Two zeros short, even with a human voice"], ["Dictate", 0, "Two zeros short, the same as Saaras"], ["Sarvam 105B", 0, "Could not count the zeros"], ["Dubbing API", 0, "Two zeros short in the English subtitles"], ["Sarvam Prism", 0, "97% sure a transcript two zeros short was the same"]].map(([n, ok, t]) => `<tr><th scope="row">${n}</th><td><i class="mark key ${ok ? "" : "fail"}" role="img" aria-label="${ok ? "Right" : "Wrong"}"></i></td><td>${t}</td></tr>`).join("")}</tbody></table></div>
           <div class="stack"><div class="row"><span>Dubbed clips</span><div class="takes">${dubs.map(k => mark(k)).join("")}</div></div>${clipPanel()}</div></div>`; },
       questions() {
         const q = D.questions;
         return `<h1>Sarvam 105B: ${q.passed} of ${q.total} exact answers</h1><p class="text muted">Short questions about Tamil messages, each with one exact answer and asked once. These are the ones it missed.</p><div class="stack loose text">${q.misses.map(m => `<dl class="miss" style="border-top:1px solid var(--line)"><dt>Message</dt><dd lang="ta">${esc(m.message)}</dd><dt>Question</dt><dd lang="ta">${esc(m.question)}</dd><dt>Expected</dt><dd lang="ta"><strong>${esc(m.answer)}</strong></dd><dt>Answered</dt><dd lang="ta" style="color:var(--fail)"><strong>✕ ${esc(m.reply)}</strong></dd></dl>`).join("")}</div>`; },
+      agent() {
+        const a = D.agent;
+        return `<h1>Voice Agent: ${a.passed} of ${a.total} conversations right</h1><p class="text">Ten simulated callers spoke to a Tamil helpdesk agent we made, twice for each case, with no phone calls. When the agent gave a number, it was right all 7 times. In the 3 failures it said goodbye without giving one.</p>
+          <div class="scroll text"><table><tbody>${a.cases.map(([name, [ok, all]]) => `<tr><th scope="row">${esc(name)}</th><td><i class="mark key ${ok === all ? "" : "fail"}" role="img" aria-label="${ok === all ? "Pass" : "Fail"}"></i></td><td>${ok} of ${all}</td></tr>`).join("")}</tbody></table></div>
+          <h2 style="padding-top:16px">The three it failed</h2><div class="stack loose text">${a.misses.map(m => `<div style="border-top:1px solid var(--line);padding-top:12px"><h3>${esc(m.case)}</h3><dl class="miss">${m.turns.map(([who, said]) => `<dt>${who}</dt><dd lang="ta">${esc(said)}</dd>`).join("")}</dl></div>`).join("")}</div><p class="muted text">Sarvam’s own AI judge agreed with our checker on all 10. We only got text back, so this does not test how the agent’s voice sounds. The callers often spoke English.</p>`; },
       human() {
         const mine = Object.keys(D.clips).filter(k => D.clips[k].k === "human"); 
         if (!mine.some(k => D.clips[k].id === clip().id)) S.clip = mine[0];
@@ -252,7 +266,7 @@ const PAGES = {
         if (!keys.length) return `<h1>Does writing it differently help?</h1><p class="text">This test sends the same number to Bulbul in three ways, to find a workaround developers can use today. It has not been run yet.</p>
           <div class="scroll text"><table><tbody>${[["As digits", "7777777"], ["Spaced out", "7 7 7 7 7 7 7"], ["In words", "ஏழு ஏழு ஏழு ஏழு ஏழு ஏழு ஏழு"]].map(([a, b]) => `<tr><th scope="row">${a}</th><td lang="ta">${b}</td><td class="muted">Not run yet</td></tr>`).join("")}</tbody></table></div>`;
         panel(keys);
-        return `<div class="two"><div class="stack"><h1>Does writing it differently help?</h1><p class="text">Three fresh recordings of each way on each model. The first three marks are v4 Flash, the last three are v3.</p>${ear}<div class="scroll"><table class="cards"><thead><tr><th scope="col">Fact</th>${Object.values(D.ways).map(w => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${facts.map(([f, w]) => `<tr><th scope="row">${esc(f)}</th>${Object.keys(D.ways).map(k => `<td data-l="${D.ways[k]}"><div class="takes">${(w[k] || []).map(x => mark(x)).join("")}</div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>${clipPanel()}</div>`; },
+        return `<div class="two"><div class="stack"><h1>Write fractions and times in words</h1><p class="text">முக்கால் instead of ¾, and காலை and மதியம் instead of AM and PM, came back right every time. Spacing out long numbers or writing them in words did not reliably help.</p><p class="text">Each way was recorded three times on each model. The first three marks are v4 Flash, the last three are v3.</p>${ear}<div class="scroll"><table class="cards"><thead><tr><th scope="col">Fact</th>${Object.values(D.ways).map(w => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${facts.map(([f, w]) => `<tr><th scope="row">${esc(f)}</th>${Object.keys(D.ways).map(k => `<td data-l="${D.ways[k]}"><div class="takes">${(w[k] || []).map(x => mark(x)).join("")}</div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>${clipPanel()}</div>`; },
     };
     return tabs + C[S.compare]();
   },

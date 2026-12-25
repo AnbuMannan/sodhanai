@@ -28,7 +28,7 @@ from sarvam_api import ROOT, ApiError, is_answered, is_spoken
 PORT = 8130
 NOTES = ROOT / "private" / "app_state.json"
 LABELS = ("speech", "transcript", "checker", "unsure")
-POINTS = [("Building stage", 30), ("Live link", 10), ("Demo video", 10), ("Ten languages", 10), ("README", 5), ("Shipped", 50)]
+POINTS = [("Building stage", 30), ("Live link", 10), ("Demo video", 10), ("Ten languages", 20), ("README", 5), ("Shipped", 50)]
 
 # id: (name, what it does, script and options, rough cost of one new item in rupees)
 TESTS = {

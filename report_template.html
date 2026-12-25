@@ -66,7 +66,9 @@ textarea { width:100%; min-height:5rem; font:14px/1.4 monospace; margin-top:.8re
 <p>Bulbul spoke 150 Tamil sentences, Saaras wrote down what it heard, and we compared the two.
 Then a Tamil speaker listened to all 67 failures to find which side went wrong.
 This is a stress test, not a benchmark.</p>
-<p>The same sentences also went through eight more Sarvam products and Sarvam 105B, eleven products in all.</p>
+<p>The same sentences also went through nine more Sarvam products and Sarvam 105B, twelve products in all.
+The hardest numbers were tested in ten Indian languages too.</p>
+<p><a href="https://youtu.be/bi4eLYsPmzs">Watch the two-minute demo video</a>, or <a href="app/">see all 150 results as an answer sheet</a>.</p>
 
 <section id="confirmed-section">
 <h2>Hear it yourself</h2>
@@ -105,6 +107,13 @@ This is a stress test, not a benchmark.</p>
 </section>
 
 <section>
+<h2>What can developers do today?</h2>
+<p>Write fractions and times in words: முக்கால் instead of ¾, and காலை and மதியம் instead of AM and PM. That came back right every time. Spacing out long numbers or writing them in words did not reliably help.</p>
+<div class="scroll"><table id="workaround"></table></div>
+<p class="muted">Right out of three fresh recordings, shown as v4 Flash, then v3. Scored by script, not by ear. Saaras also drops zeros from a human voice, so the row of zeros cannot show whether Bulbul improved. <a href="app/#compare-workaround">Play all 78 clips</a></p>
+</section>
+
+<section>
 <h2>Is it only Tamil? No.</h2>
 <p>We put the same six values into simple sentences in ten Indian languages. The date and ₹25,50,000 were right every time. 1000 0000 0001 was wrong every time, in every language, on both Bulbul models.</p>
 <h3>By value, all languages together</h3>
@@ -116,11 +125,12 @@ This is a stress test, not a benchmark.</p>
 </section>
 
 <section>
-<h2>One number, nine products</h2>
+<h2>One number, ten products</h2>
 <p>We gave 1000 0000 0001 to every product that could take it. It has ten zeros in a row.</p>
 <table id="number"><tbody>
 <tr><th scope="row">Document AI</th><td>Right, on the clean and the blurred page</td></tr>
 <tr><th scope="row">Sarvam Translate</th><td>Right</td></tr>
+<tr><th scope="row">Voice Agents</th><td>Right in both conversations, as text</td></tr>
 <tr><th scope="row">Bulbul v3</th><td>Right: a listener heard all ten zeros</td></tr>
 <tr><th scope="row">Bulbul v4 Flash</th><td>Wrong: a listener heard nine zeros</td></tr>
 <tr><th scope="row">Mayura</th><td>Wrong: wrote 10000000001, one zero short</td></tr>
@@ -136,6 +146,15 @@ This is a stress test, not a benchmark.</p>
 <h2>Eight more Sarvam products</h2>
 <p>Each item ran once, and a script did the scoring. No Tamil speaker has checked these results yet.</p>
 <div id="products"></div>
+</section>
+
+<section>
+<h2>Voice Agents: <span id="agent-score"></span> conversations right</h2>
+<p>Ten simulated callers spoke to a Tamil helpdesk agent we made, twice for each case, with no phone calls. When the agent gave a number, it was right all 7 times. In the 3 failures it said goodbye without giving one.</p>
+<table id="agent-cases"></table>
+<h3>The three it failed</h3>
+<div id="agent-misses"></div>
+<p class="muted">Sarvam’s own AI judge agreed with our checker on all 10. We only got text back, so this does not test how the agent’s voice sounds. The callers often spoke English.</p>
 </section>
 
 <section>
@@ -179,7 +198,7 @@ This is a stress test, not a benchmark.</p>
 
 <script id="data" type="application/json">__DATA__</script>
 <script>
-const { models, categories, scores, failures, human, text, products, repeats, languages, labelling } = JSON.parse(document.getElementById("data").textContent);
+const { models, categories, scores, failures, human, text, products, repeats, languages, workaround, agent, labelling } = JSON.parse(document.getElementById("data").textContent);
 const $ = id => document.getElementById(id);
 const LABELS = { speech: "Bulbul spoke it wrong", transcript: "Saaras wrote it wrong", checker: "Our checker was wrong", unsure: "Unsure which side" };
 const saved = JSON.parse(localStorage.getItem("sodhanai-labels") || "{}");
@@ -256,6 +275,14 @@ for (const label in LABELS) {
   for (const model in models) add(row, "td", String(failures.filter(f => f.model === model && f.label === label).length));
 }
 
+const wayHead = add(add($("workaround"), "thead"), "tr"), wayBody = add($("workaround"), "tbody");
+["Fact", "As digits or signs", "Spaced out", "In words"].forEach(t => add(wayHead, "th", t).scope = "col");
+for (const [fact, ways] of workaround) {
+  const row = add(wayBody, "tr");
+  add(row, "th", fact).scope = "row";
+  for (const way of ["digits", "spaced", "words"]) add(row, "td", ways[way] ? Object.values(ways[way]).map(([a, b]) => `${a} of ${b}`).join(", ") : "Not tested");
+}
+
 const repeatHead = add(add($("repeats"), "thead"), "tr"), repeatBody = add($("repeats"), "tbody");
 ["Sentence", ...Object.values(models)].forEach(t => add(repeatHead, "th", t).scope = "col");
 for (const r of repeats) {
@@ -310,6 +337,19 @@ for (const p of products) {
       audio.setAttribute("aria-label", `English dub: ${miss.subtitle}`);
     }
   }
+}
+
+$("agent-score").textContent = `${agent.passed} of ${agent.total}`;
+const agentRows = add($("agent-cases"), "tbody");
+for (const [name, [passed, total]] of agent.cases) {
+  const row = add(agentRows, "tr");
+  add(row, "th", name).scope = "row"; add(row, "td", `${passed} of ${total}`);
+}
+for (const miss of agent.misses) {
+  const box = add($("agent-misses"), "article", "", "clip");
+  add(box, "h4", miss.case);
+  const dl = add(box, "dl");
+  for (const [who, said] of miss.turns) { add(dl, "dt", who); add(dl, "dd", said).lang = "ta"; }
 }
 
 human.forEach(f => clip($("human-clips"), f));
