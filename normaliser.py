@@ -71,7 +71,7 @@ HUNDREDS = {
 
 
 def _build_number_words():
-    words = {w: 0 for w in ("பூஜ்யம்", "பூஜ்ஜியம்", "சைபர்", "zero")}
+    words = {w: 0 for w in ("பூஜ்யம்", "பூஜ்ஜியம்", "பூஜியம்", "பூஜ்ஜ்ஜியம்", "சைபர்", "zero")}
     for table in (UNITS, TEENS):
         for value, names in table.items():
             words.update({name: value for name in names})
@@ -234,7 +234,8 @@ def _numbers_to_digits(words):
 
 def normalise(text):
     """Readable normalised text, with single spaces."""
-    return " ".join(_numbers_to_digits(_clean(text)))
+    text = " ".join(_numbers_to_digits(_clean(text)))
+    return re.sub(r"(?<=\d) பாயிண்ட் (?=\d)", ".", text)      # 4 பாயிண்ட் 1 0 -> 4.1 0
 
 
 def _contains(heard, answer):

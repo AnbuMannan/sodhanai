@@ -134,9 +134,9 @@ const $ = q => document.querySelector(q);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const RESULT = { pass:"Pass", alike:"Sounds alike", fail:"Fail" };
 const LABELS = { speech:"Bulbul spoke it wrong", transcript:"Saaras wrote it wrong", checker:"Our checker was wrong", unsure:"Unsure" };
-const QUEUES = { case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice" };
-const COMPARE = { repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
-const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"repeats", queue:"case", guess:"", test:"", day:"" };
+const QUEUES = { case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice", safe:"Helper clips" };
+const COMPARE = { fix:"The fix", repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
+const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", guess:"", test:"", day:"" };
 
 const clip = () => D.clips[S.clip];
 const cases = model => Object.entries(D.clips).filter(([, c]) => c.k === "case" && c.m === model);
@@ -198,7 +198,7 @@ const PAGES = {
       ${clipPanel(`<button class="btn line" data-clip="${otherModel}|${esc(clip().id)}">Hear it on ${D.models[otherModel]}</button>`)}</div>
     <section class="stack loose"><h2>What Sarvam could fix first</h2><ol class="stack steps text">${[
       ["Repeated digits in Bulbul", "v4 Flash read 7777777 with 10 to 11 sevens. In five more takes of 1111 2222 3333 4444, Flash got none right and v3 got one, judged by transcript."],
-      ["Long numbers in Saaras", "It dropped two zeros from 1000 0000 0001 even when a person read it, and the loss carries into dubbing."],
+      ["Long numbers in Saaras", "It dropped two zeros from 1000 0000 0001 even when a person read it, though it counts them correctly in groups of four. The loss carries into dubbing."],
       ["The ¾ sign", "Both Bulbul models skip it without a sound. Write முக்கால் in words for now."],
       ["Dictate’s tidy-up step", "It heard 1111 2222 3333 4444 correctly, then dropped one 4 while tidying."],
       ["Amounts and names in translation", "Sarvam Translate turned ₹12.5 லட்சம் into $1.25 million. Mayura replaced Virudhachalam with Virudhunagar."],
@@ -229,6 +229,14 @@ const PAGES = {
     const panel = first => { if (!first.includes(S.clip)) S.clip = first.find(k => D.clips[k]?.r === "fail") || first[0]; };
     const ear = `<p class="muted text">Scored from transcripts, not by ear, so a miss can come from Bulbul or from Saaras.</p>`;
     const C = {
+      fix() {
+        panel(D.fix.flatMap(r => [...r.flash, ...r.v3, ...r.before.flash, ...r.before.v3]));
+        const score = (rows, m) => { const all = rows.flatMap(r => r[m]); return `${all.filter(k => D.clips[k].r === "pass").length} of ${all.length}`; };
+        return `<div class="two"><div class="stack"><h1>The fix: speak long numbers in small groups</h1><p class="text">Our helper speaks up to four digits at a time, checks each group with Saaras, records a wrong group again, and joins the audio. Whole clips that came back right: v4 Flash went from ${score(D.fix.map(r => r.before), "flash")} to ${score(D.fix, "flash")}, and v3 from ${score(D.fix.map(r => r.before), "v3")} to ${score(D.fix, "v3")}.</p>
+          <p class="text">Saaras heard every group correctly in all 20 helper clips, then miscounted the zeros again once they were joined. So trust the group checks, not one transcript of the whole clip.</p><p class="muted text">Nobody has checked the helper clips by ear yet.</p>
+          <div class="scroll"><table class="cards"><thead><tr><th scope="col">Sentence</th><th scope="col">Before</th><th scope="col">With the helper</th></tr></thead><tbody>${D.fix.map(r => `<tr><th scope="row" lang="ta">${esc(r.s)}</th>${[["Before", r.before], ["With the helper", r]].map(([t, x]) => `<td data-l="${t}">${[x.flash, x.v3].map(keys => `<div class="takes" style="padding:2px 0">${keys.map(k => mark(k)).join("")}</div>`).join("")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+          <p class="small muted text">In each box, the top row is v4 Flash and the bottom row is v3.</p>
+          <p class="text"><a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">Get the helper, safe_numbers.py</a></p></div>${clipPanel()}</div>`; },
       repeats() {
         panel(D.repeats.flatMap(r => [...r.flash, ...r.v3]));
         const score = m => { const all = D.repeats.flatMap(r => r[m]); return `${all.filter(k => D.clips[k].r === "pass").length} of ${all.length}`; };
@@ -296,7 +304,7 @@ const PAGES = {
   help: () => `<h1>Help</h1><div class="two"><ol class="stack loose steps">${[
       ["Look at the answer sheet", "Every square is one sentence. A tick passed, ≈ sounds alike, and a cross failed. Press one to hear it."],
       ["Listen and decide", "Count the digits yourself, choose who made the mistake, then see what our listener chose."],
-      ["Compare", "Repeats, ten languages, more products, Sarvam 105B, a human voice, and workarounds."],
+      ["Compare", "The fix, repeats, ten languages, more products, Sarvam 105B, a human voice, and workarounds."],
       ["Run a test", "On your own computer only. Try 5 first, check the cost, then run all. Saved answers are free."],
       ["Share", "On your own computer only. Copy a post, tick off points and export the report."]].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h3>${t}</h3><p class="muted">${x}</p></div></li>`).join("")}</ol>
     <div class="panel"><h2>Words we use</h2><p><strong>Pass:</strong> the key fact came back right. It does not prove perfect audio, because Saaras may correct a small slip.</p><p><strong>Sounds alike:</strong> the spelling differs, but everyday Tamil sounds the same.</p><p><strong>Fail:</strong> a number, word or place changed.</p><p><strong>Unsure:</strong> the listener could not tell which side went wrong.</p>

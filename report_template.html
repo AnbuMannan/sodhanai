@@ -68,7 +68,7 @@ Then a Tamil speaker listened to all 67 failures to find which side went wrong.
 This is a stress test, not a benchmark.</p>
 <p>The same sentences also went through nine more Sarvam products and Sarvam 105B, twelve products in all.
 The hardest numbers were tested in ten Indian languages too.</p>
-<p><a href="https://youtu.be/bi4eLYsPmzs">Watch the two-minute demo video</a>, or <a href="app/">see all 150 results as an answer sheet</a>.</p>
+<p><a href="https://youtu.be/bi4eLYsPmzs">Watch the two-minute demo video</a>, <a href="app/">see all 150 results as an answer sheet</a>, or go straight to <a href="#fix">what developers can do today</a>.</p>
 
 <section id="confirmed-section">
 <h2>Hear it yourself</h2>
@@ -80,11 +80,31 @@ The hardest numbers were tested in ten Indian languages too.</p>
 <h2>What Sarvam could fix first</h2>
 <ol>
 <li><strong>Repeated digits in Bulbul.</strong> Of v4 Flash’s eight digit failures, five were Bulbul speaking it wrong, such as 7777777 spoken with 10 to 11 sevens. In five more takes of 1111 2222 3333 4444, Flash got none right and v3 got one, judged by transcript. That can give a customer a wrong account or phone number.</li>
-<li><strong>Long numbers in Saaras.</strong> When a person read 1000 0000 0001 aloud, Saaras dropped two zeros. It also wrote ₹10,05,50,000 for ₹10,05,00,050. It wrote the same two wrong numbers for both Bulbul models. Both numbers also fail in nearly every one of the ten languages we tried. The loss also carries into dubbing: the English subtitles had the same two mistakes.</li>
+<li><strong>Long numbers in Saaras.</strong> When a person read 1000 0000 0001 aloud, Saaras dropped two zeros, in its verbatim mode too. It counts zeros correctly in groups of four, so the problem is long runs. It also wrote ₹10,05,50,000 for ₹10,05,00,050. It wrote the same two wrong numbers for both Bulbul models. Both numbers also fail in nearly every one of the ten languages we tried. The loss also carries into dubbing: the English subtitles had the same two mistakes.</li>
 <li><strong>The ¾ sign.</strong> Bulbul v4 Flash and v3 both skip it without a sound. When a person said <span lang="ta">முக்கால்</span>, Saaras wrote it down. Developers can write <span lang="ta">முக்கால்</span> in words for now.</li>
 <li><strong>Dictate’s tidy-up step.</strong> It heard 1111 2222 3333 4444 correctly, then dropped one 4 while tidying the text. Numbers should pass through that step unchanged.</li>
 <li><strong>Amounts and names in translation.</strong> Sarvam Translate turned ₹12.5 <span lang="ta">லட்சம்</span> into $1.25 million. Mayura replaced Virudhachalam with Virudhunagar, a different town.</li>
 </ol>
+</section>
+
+<section id="fix">
+<h2>What can developers do today?</h2>
+<h3>1. Speak long numbers in small groups</h3>
+<p>Bulbul and Saaras both lose count in long runs of the same digit. So our helper, <a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">safe_numbers.py</a>, speaks up to four digits at a time, checks each group with Saaras, records a wrong group again, and joins the audio.</p>
+<div class="scroll"><table id="fixes"></table></div>
+<p>Saaras heard every group correctly in all 20 clips, within four tries. The table is stricter: it asks Saaras to write the whole joined clip, as in our other tests. There it still miscounts the zeros, even though it had just heard each group of zeros correctly. So use the group checks, not one transcript of the whole clip.</p>
+<p class="muted">Nobody has checked these clips by ear yet.</p>
+<div class="clip"><div><h3>1111 2222 3333 4444 on v4 Flash, before</h3><p class="muted">Saaras heard five 1s</p></div><audio controls preload="none" src="app/audio/repeat-flash-digits-08-take2.mp3" aria-label="1111 2222 3333 4444 before the helper"></audio></div>
+<div class="clip"><div><h3>The same number with the helper</h3><p class="muted">Saaras heard all 16 digits correctly</p></div><audio controls preload="none" src="app/audio/safe-flash-digits-08-safe-run1.mp3" aria-label="1111 2222 3333 4444 with the helper"></audio></div>
+<p><a href="app/#compare-fix">Play every before and after clip</a></p>
+<h3>2. Write fractions and times in words</h3>
+<p><span lang="ta">முக்கால்</span> instead of ¾, and <span lang="ta">காலை</span> and <span lang="ta">மதியம்</span> instead of AM and PM, came back right every time. Spacing out long numbers or writing them in words did not reliably help.</p>
+<div class="scroll"><table id="workaround"></table></div>
+<p class="muted">Right out of three fresh recordings, shown as v4 Flash, then v3. Scored by script, not by ear. <a href="app/#compare-workaround">Play all 78 clips</a></p>
+<h3>3. Use Saaras’s verbatim mode for codes and casual speech</h3>
+<p>This mode writes the words as spoken instead of tidying them. On 95 clips we already had, 4.10.2 went from 1 of 10 right to 10 of 10. For a human voice it fixed ₹10,05,00,050 and kept <span lang="ta">சாப்டியா</span>. It did not fix long digits: 1000 0000 0001 was still wrong every time, for both Bulbul models and the person.</p>
+<h3>What did not help</h3>
+<p>We gave Bulbul a lower temperature (0.1), then a slower pace (0.8) as well. On five hard numbers, v4 Flash passed 4 of 25 normally, 3 with the lower temperature and 7 when slower too. v3 passed 9, 9 and 8.</p>
 </section>
 
 <section>
@@ -104,13 +124,6 @@ The hardest numbers were tested in ten Indian languages too.</p>
 <h2>Does it happen every time?</h2>
 <p>We recorded the nine digit sentences that had failed five more times on each model. Bulbul v4 Flash passed 17 of 45 and v3 passed 24 of 45. Some fail every time, others only sometimes. These clips were not checked by ear, so a miss can come from Bulbul or from Saaras. For 1000 0000 0001 we know Saaras drops zeros by itself.</p>
 <table id="repeats"></table>
-</section>
-
-<section>
-<h2>What can developers do today?</h2>
-<p>Write fractions and times in words: முக்கால் instead of ¾, and காலை and மதியம் instead of AM and PM. That came back right every time. Spacing out long numbers or writing them in words did not reliably help.</p>
-<div class="scroll"><table id="workaround"></table></div>
-<p class="muted">Right out of three fresh recordings, shown as v4 Flash, then v3. Scored by script, not by ear. Saaras also drops zeros from a human voice, so the row of zeros cannot show whether Bulbul improved. <a href="app/#compare-workaround">Play all 78 clips</a></p>
 </section>
 
 <section>
@@ -198,7 +211,7 @@ The hardest numbers were tested in ten Indian languages too.</p>
 
 <script id="data" type="application/json">__DATA__</script>
 <script>
-const { models, categories, scores, failures, human, text, products, repeats, languages, workaround, agent, labelling } = JSON.parse(document.getElementById("data").textContent);
+const { models, categories, scores, failures, human, text, products, repeats, languages, workaround, fix, agent, labelling } = JSON.parse(document.getElementById("data").textContent);
 const $ = id => document.getElementById(id);
 const LABELS = { speech: "Bulbul spoke it wrong", transcript: "Saaras wrote it wrong", checker: "Our checker was wrong", unsure: "Unsure which side" };
 const saved = JSON.parse(localStorage.getItem("sodhanai-labels") || "{}");
@@ -273,6 +286,15 @@ for (const label in LABELS) {
   const row = add(labelBody, "tr");
   add(row, "th", LABELS[label]).scope = "row";
   for (const model in models) add(row, "td", String(failures.filter(f => f.model === model && f.label === label).length));
+}
+
+const fixHead = add(add($("fixes"), "thead"), "tr"), fixBody = add($("fixes"), "tbody");
+["Whole clip right", ...Object.values(models).flatMap(m => [`${m}, before`, `${m}, with helper`])].forEach(t => add(fixHead, "th", t).scope = "col");
+const fixSum = i => Object.keys(models).flatMap(m => [0, 1].map(j => fix.reduce((n, f) => n + f[m][j][i], 0)));
+for (const [name, cells] of [...fix.map(f => [f.number, Object.keys(models).flatMap(m => f[m])]), ["Total", fixSum(0).map((n, i) => [n, fixSum(1)[i]])]]) {
+  const row = add(fixBody, "tr");
+  add(row, "th", name).scope = "row";
+  for (const [right, all] of cells) add(row, "td", `${right} of ${all}`);
 }
 
 const wayHead = add(add($("workaround"), "thead"), "tr"), wayBody = add($("workaround"), "tbody");

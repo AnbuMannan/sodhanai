@@ -21,6 +21,7 @@ import build_app
 import language_test
 import product_tests
 import runner
+import settings_test
 import text_tasks
 import workaround_test
 from sarvam_api import ROOT, ApiError, is_answered, is_spoken
@@ -36,6 +37,9 @@ TESTS = {
     "v3": ("Tamil sentences, v3", "150 sentences", ["runner.py", "--model", "v3"], 0.17),
     "repeat": ("Digit repeats", "9 failed sentences, 5 fresh takes, 2 models", ["product_tests.py", "repeat"], 0.13),
     "workaround": ("Workaround", "Numbers as digits, spaced out and in words", ["workaround_test.py"], None),
+    "verbatim": ("Saaras verbatim mode", "95 clips Saaras has heard", ["settings_test.py", "listen"], 0.06),
+    "settings": ("Bulbul settings", "5 hard numbers, steadier and slower", ["settings_test.py", "speak"], 0.13),
+    "safe": ("Safe numbers helper", "5 hard numbers in small groups", ["settings_test.py", "safe"], 0.25),
     "languages": ("Ten languages", "6 values in each language", ["language_test.py"], 0.12),
     "questions": ("Sarvam 105B", "30 questions with one exact answer", ["text_tasks.py"], 0.01),
     "prism": ("Sarvam Prism", "200 transcripts to judge", ["product_tests.py", "prism"], 0.001),
@@ -66,7 +70,8 @@ def count_new(test):
     if test == "questions":
         lines = (ROOT / "text_tasks.jsonl").read_text(encoding="utf-8").splitlines()
         return sum(not is_answered(text_tasks.make_prompt(json.loads(line))) for line in lines if line)
-    load_items, run = product_tests.TESTS[test]
+    in_settings = {"verbatim": "listen", "settings": "speak", "safe": "safe"}
+    load_items, run = settings_test.TESTS[in_settings[test]] if test in in_settings else product_tests.TESTS[test]
     need_clips.discard(test)
     missing = 0
     for item in load_items():
@@ -171,7 +176,7 @@ def start_test(body):
         command = [*command, "--go"]
     elif command[0] == "runner.py":
         command = [*command, "--limit", "5"]
-    elif command[0] in ("language_test.py", "workaround_test.py"):
+    elif command[0] in ("language_test.py", "workaround_test.py", "settings_test.py"):
         command = [*command, "--try"]  # product_tests.py tries a few items when --go is missing
     environment = {k: v for k, v in os.environ.items() if k != "SODHANAI_OFFLINE"}
     process = subprocess.Popen([sys.executable, "-u", *command], cwd=ROOT, env={**environment, "PYTHONUTF8": "1"},

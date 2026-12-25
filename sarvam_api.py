@@ -128,22 +128,22 @@ def _seconds(audio_path):
         return audio.getnframes() / audio.getframerate()
 
 
-def _speak_request(text, label, preprocess, take, language="ta-IN", speaker=None):
+def _speak_request(text, label, preprocess, take, language="ta-IN", speaker=None, settings=None):
     request = {"text": text, "language_code": language, "enable_preprocessing": preprocess,
-               **TTS_MODELS[label]}
+               **TTS_MODELS[label], **(settings or {})}  # settings: temperature, pace
     if speaker:
         request["speaker"] = speaker
     # take > 1 asks for a fresh recording of the same text
     return request, _cache_path(label, "tts", {**request, "take": take}).with_suffix(".wav")
 
 
-def is_spoken(text, label, preprocess=False, take=1):
-    return _speak_request(text, label, preprocess, take)[1].exists()
+def is_spoken(text, label, preprocess=False, take=1, settings=None):
+    return _speak_request(text, label, preprocess, take, settings=settings)[1].exists()
 
 
-def speak(text, label, preprocess=False, take=1, language="ta-IN", speaker=None):
+def speak(text, label, preprocess=False, take=1, language="ta-IN", speaker=None, settings=None):
     """Text to speech. Returns the path of the saved wav file."""
-    request, audio_path = _speak_request(text, label, preprocess, take, language, speaker)
+    request, audio_path = _speak_request(text, label, preprocess, take, language, speaker, settings)
     if not request["model"]:
         raise ApiError("BETA_TTS_MODEL is empty. Paste it into .env")
     if not audio_path.exists():

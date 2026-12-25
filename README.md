@@ -14,13 +14,17 @@ Sodhanai finds those mistakes, plays them back, and says which Sarvam product ma
 ## What we found
 
 1. **Bulbul adds and drops repeated digits.** By ear, v4 Flash spoke 7777777 with 10 to 11 sevens.
-2. **Saaras drops zeros.** It wrote 1000 0000 0001 two zeros short even when a person read it.
+2. **Saaras loses count in long runs.** It wrote 1000 0000 0001 two zeros short even when a person read it, yet heard the
+   same zeros correctly in groups of four.
 3. **It is not only Tamil.** The same number came back wrong in all ten Indian languages tested: Hindi, Bengali, Telugu,
    Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia and Tamil.
 4. **Both Bulbul models skip the ¾ sign, and AM and PM go missing.** Written in Tamil words, they came back right
    all 12 times.
 5. **Much of it works well.** Amounts, dates and place names mostly passed, and Document AI read every long number,
    even on blurred pages.
+
+**A fix you can use:** [safe_numbers.py](safe_numbers.py) speaks long numbers in small groups, checks each group and records
+wrong ones again. Whole clips that came back right went from 21 of 50 to 13 of 20 ([details](#a-fix-for-long-numbers)).
 
 Built for the Sarvam Year-End Hackathon (Dec 25-30, 2026), using **twelve Sarvam products** ([list](#twelve-sarvam-products)).
 
@@ -54,7 +58,7 @@ pip install -r requirements.txt
 python test_normaliser.py
 ```
 
-The last line should say `52 of 52 correct`.
+The last line should say `56 of 56 correct`.
 
 **3. Add your key**
 
@@ -78,6 +82,7 @@ Each sentence prints what was spoken, what was heard, and PASS, ALIKE or FAIL.
 | `python product_tests.py mayura --go` | One added product. Run it without a name to list them |
 | `python language_test.py --go` | Numbers, amounts and a date in ten languages |
 | `python workaround_test.py --go` | The same numbers as digits, spaced out and in words |
+| `python settings_test.py safe --go` | Our fix for long numbers. `listen` and `speak` test Sarvam's own settings |
 | `python voice_agent_test.py --go` | 10 simulated calls to a Tamil Voice Agent, about ₹20. Make the agent first, from `voice_agent.json` |
 | `python build_report.py` | Rebuilds `docs/index.html` from the saved results. Free |
 
@@ -129,6 +134,7 @@ Every result is in [results/](results/).
 ## Human voice check
 
 A person read five of the same sentences, and Saaras transcribed them. A mistake here cannot come from Bulbul.
+These are from Saaras's default mode. [Verbatim mode](#sarvams-own-settings) fixed the ₹ amount and சாப்டியா, but not the zeros.
 
 | Sentence | Saaras on a human voice | What it shows |
 |---|---|---|
@@ -291,6 +297,48 @@ Each cell is right out of three on v4 Flash, then on v3.
 
 Results are in [results/workaround.jsonl](results/workaround.jsonl).
 
+## A fix for long numbers
+
+Bulbul and Saaras both lose count in long runs of the same digit. [safe_numbers.py](safe_numbers.py) works around it:
+
+1. It writes ¾, AM and PM in Tamil words.
+2. It speaks numbers of seven digits or more in groups of up to four.
+3. It checks each group with Saaras in verbatim mode, and records a wrong group again, up to four times.
+4. It joins the audio. If a group never comes back right, it says so.
+
+```
+python safe_numbers.py "கணக்கு எண் 1111 2222 3333 4444."
+```
+
+We ran five hard numbers twice on each model, and compared them with the five plain recordings above.
+The table counts whole clips that Saaras wrote correctly.
+
+| Number | v4 Flash before | With helper | v3 before | With helper |
+|---|---|---|---|---|
+| 1111 2222 3333 4444 | 0 of 5 | **2 of 2** | 1 of 5 | **2 of 2** |
+| 1000 0000 0001 | 0 of 5 | 0 of 2 | 0 of 5 | 0 of 2 |
+| 0909 9090 0990 9009 | 2 of 5 | 0 of 2 | 4 of 5 | 1 of 2 |
+| +91 10203 04050 | 4 of 5 | 2 of 2 | 5 of 5 | 2 of 2 |
+| 7777777 | 2 of 5 | **2 of 2** | 3 of 5 | **2 of 2** |
+| **Total** | **8 of 25** | **6 of 10** | **13 of 25** | **7 of 10** |
+
+- Checked group by group, all 20 clips were right. That is partly by design, because the helper records a wrong group again.
+- In the 7 whole clips that failed, Saaras had just heard every group correctly. So use the group checks, not one transcript
+  of the whole clip.
+- Saaras does the checking, so it could miss a mistake. Nobody has checked these clips by ear yet.
+- It costs more: each group needs its own Bulbul and Saaras call.
+
+## Sarvam's own settings
+
+| Setting | Result |
+|---|---|
+| Saaras `mode="verbatim"`, on 95 saved clips | 4.10.2 went from 1 of 10 to **10 of 10**. For a human voice, it fixed ₹10,05,00,050 and kept சாப்டியா. 1000 0000 0001 was still wrong every time |
+| Bulbul `temperature=0.1`, five hard numbers | v4 Flash 3 of 25, v3 9 of 25. Normal settings: 4 and 9 |
+| Bulbul `temperature=0.1, pace=0.8` | v4 Flash 7 of 25, v3 8 of 25 |
+
+So verbatim mode helps with codes and casual speech, but no setting we tried fixes long numbers.
+Results are in `results/settings-*.jsonl`. They were scored by script, not by ear.
+
 ## Files
 
 | File | What it does |
@@ -304,6 +352,8 @@ Results are in [results/workaround.jsonl](results/workaround.jsonl).
 | `product_tests.py`, `translation_facts.json` | Tests eight of the added products, and repeats failed digit clips |
 | `language_test.py`, `languages.json` | The same values in ten languages |
 | `workaround_test.py` | The same facts as digits, spaced out and in words |
+| `safe_numbers.py` | The helper: speaks long numbers in small, checked groups |
+| `settings_test.py` | Tests the helper, and Sarvam's own settings |
 | `voice_agent_test.py`, `voice_agent.json` | Tests a Tamil Voice Agent with simulated callers |
 | `app.py`, `app_template.html`, `build_app.py` | The answer sheet: public page, and the local app that runs tests |
 | `make_pages.py`, `doc_pages/` | Draws the printed pages for Document AI |

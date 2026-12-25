@@ -61,6 +61,8 @@ def all_clips():
     if (ROOT / "results" / "workaround.jsonl").exists():
         for r in load_results("workaround"):
             add("workaround", "workaround", r["id"], f"{MODELS[r['model']]}, {WAYS[r['way']].lower()}", r["text"], r["heard"], r["result"], r["audio"], f"workaround-{r['id']}")
+    for r in load_results("settings-safe"):
+        add("safe", "safe", r["id"], f"{MODELS[r['model']]} with the helper, run {r['run']}", r["text"], r["heard"], r["whole_result"], r["audio"], f"safe-{r['id']}")
     return clips
 
 
@@ -115,10 +117,14 @@ def page_data(out):
     if (ROOT / "results" / "workaround.jsonl").exists():
         for r in load_results("workaround"):
             workaround.setdefault(r["fact"], {}).setdefault(r["way"], []).append(f"workaround|{r['id']}")
+    fix = {}
+    for r in load_results("settings-safe"):
+        fix.setdefault(r["case_id"], {"s": r["text"], "flash": [], "v3": []})[r["model"]].append(f"safe|{r['id']}")
+    fix = [{**row, "before": repeats[case]} for case, row in fix.items()]
     products = [summarise_product(p, out) for p in PRODUCTS]
     tasks = load_results("text_tasks")
     return {"models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
-            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "agent": summarise_voice_agent(),
+            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "fix": fix, "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks),
                           "misses": [{k: t[k] for k in ("message", "question", "answer", "reply")} for t in tasks if t["result"] != "pass"]}}

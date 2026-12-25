@@ -118,6 +118,21 @@ def summarise_repeats():
     return list(table.values())
 
 
+def summarise_fix():
+    """The numbers tried with safe_numbers.py: takes that passed as plain Bulbul, and with the helper."""
+    table = {}
+    for row in load_results("settings-safe"):
+        entry = table.setdefault(row["case_id"], {**{m: [[0, 0], [0, 0]] for m in MODELS}})
+        entry["number"] = row["text"].rstrip(".").split("எண் ")[-1]
+        entry[row["model"]][1][0] += row["whole_result"] == "pass"
+        entry[row["model"]][1][1] += 1
+    for row in load_results("repeat"):
+        if row["case_id"] in table:
+            table[row["case_id"]][row["model"]][0][0] += row["result"] == "pass"
+            table[row["case_id"]][row["model"]][0][1] += 1
+    return list(table.values())
+
+
 def summarise_workaround():
     """For each fact and way of writing it: how many of the three takes passed, per model."""
     table = {}
@@ -215,7 +230,7 @@ def main():
     data = json.dumps({"models": MODELS, "categories": CATEGORIES, "scores": scores,
                        "failures": failures, "human": human, "text": text,
                        "products": [summarise_product(p, out) for p in PRODUCTS], "repeats": summarise_repeats(), "languages": summarise_languages(out),
-                       "workaround": summarise_workaround(), "agent": summarise_voice_agent(),
+                       "workaround": summarise_workaround(), "fix": summarise_fix(), "agent": summarise_voice_agent(),
                        "labelling": labelling}, ensure_ascii=False)
     page = (ROOT / "report_template.html").read_text(encoding="utf-8")
     (out / "index.html").write_text(page.replace("__DATA__", data.replace("</", "<\\/")), encoding="utf-8")
