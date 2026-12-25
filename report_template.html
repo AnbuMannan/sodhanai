@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sodhanai: Tamil stress test for Sarvam AI</title>
+<meta name="description" content="150 Tamil sentences spoken by Bulbul and transcribed by Saaras. Listen to what broke.">
+<style>
+:root { --bg:#fff; --soft:#f5f5f3; --ink:#191919; --muted:#5f5f5f; --line:#e0e0e0;
+  --pass:#0aac23; --alike:#fbb315; --fail:#dc3c3d; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#191919; --soft:#242424; --ink:#efefef; --muted:#a8a8a8; --line:#383838; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.6 system-ui,"Segoe UI","Noto Sans Tamil","Nirmala UI",sans-serif; }
+main { max-width:60rem; margin:0 auto; padding:2.5rem 16px 4rem; }
+h1 { font-size:clamp(1.7rem,5vw,2.5rem); line-height:1.2; margin:.3rem 0 1rem; text-wrap:balance; }
+h2 { font-size:1.4rem; margin:3rem 0 .5rem; }
+h3 { font-size:1.05rem; margin:0; }
+p { max-width:42rem; margin:.4rem 0 1rem; }
+a { color:inherit; }
+.muted, small { color:var(--muted); }
+.clip { border-top:1px solid var(--line); padding:1.1rem 0; display:grid;
+  grid-template-columns:minmax(0,1fr) 17rem; gap:.4rem 1.5rem; align-items:center; }
+.clip dl { margin:.4rem 0 0; display:grid; grid-template-columns:5.5rem minmax(0,1fr); gap:.15rem .5rem; }
+.clip dt { color:var(--muted); }
+.clip dd { margin:0; overflow-wrap:anywhere; }
+.clip audio { width:100%; height:40px; }
+mark { background:none; color:inherit; font-weight:700; text-decoration:underline 2px var(--fail); text-underline-offset:4px; }
+.tag { font-size:.85rem; color:var(--muted); }
+.tag.heard { color:var(--ink); font-weight:600; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th, td { text-align:left; padding:.55rem .8rem .55rem 0; border-top:1px solid var(--line); vertical-align:middle; }
+td span { white-space:nowrap; }
+#scores { table-layout:fixed; }
+thead th { border-top:0; font-weight:600; }
+.bar { display:flex; gap:2px; height:10px; margin-top:.25rem; }
+.bar i { display:block; border-radius:2px; }
+.pass { background:var(--pass); } .alike { background:var(--alike); } .fail { background:var(--fail); }
+.key span { margin-right:1.2rem; white-space:nowrap; }
+.key i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:.35rem; }
+.filters { display:flex; flex-wrap:wrap; gap:.8rem 1.2rem; margin:1rem 0; }
+select { font:inherit; color:inherit; background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:.4rem .5rem; min-height:40px; }
+.label { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:.4rem 1rem; }
+.label label { padding:.3rem 0; }
+.panel { background:var(--soft); border-radius:8px; padding:1rem; margin:1rem 0; }
+.panel button { font:inherit; padding:.5rem 1rem; min-height:40px; }
+textarea { width:100%; min-height:5rem; font:14px/1.4 monospace; margin-top:.8rem; }
+:focus-visible { outline:3px solid #4a83e0; outline-offset:2px; }
+@media (max-width:42rem) { .clip { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<main>
+<p class="muted">Sodhanai (<span lang="ta">சோதனை</span>), a Tamil stress test for Sarvam AI</p>
+<h1>Bulbul v4 Flash can say the wrong number of digits in Tamil</h1>
+<p>Bulbul spoke 150 Tamil sentences, Saaras wrote down what it heard, and we compared the two.
+Then a Tamil speaker listened to failures to find which side went wrong.
+This is a stress test, not a benchmark.</p>
+
+<section id="confirmed-section">
+<h2>Confirmed by ear</h2>
+<p>Press play and compare what you hear with the expected text.</p>
+<div id="confirmed"></div>
+</section>
+
+<section>
+<h2>What Sarvam could fix first</h2>
+<ol>
+<li><strong>Repeated digits in Bulbul v4 Flash.</strong> All four digit clips we listened to had digits added or dropped. That can give a customer a wrong account or phone number.</li>
+<li><strong>The ¾ sign.</strong> Bulbul v4 Flash and v3 both skip it without a sound. Developers can write <span lang="ta">முக்கால்</span> in words for now.</li>
+<li><strong>Long numbers in Saaras.</strong> It wrote ₹10,05,50,000 when ₹10,05,00,050 was spoken, and dropped two zeros from a 12-digit number that v3 spoke correctly.</li>
+</ol>
+</section>
+
+<section>
+<h2>Scores by category</h2>
+<p>One clip per sentence, so small gaps mean little. The two models also use different voices.</p>
+<p class="key"><span><i class="pass"></i>Pass</span><span><i class="alike"></i>Sounds alike</span><span><i class="fail"></i>Fail</span></p>
+<table id="scores"></table>
+</section>
+
+<section>
+<h2>All failures</h2>
+<p>A failure marked “not yet checked” may come from Bulbul, from Saaras or from our own checker.</p>
+<div id="label-panel" class="panel" hidden>
+<strong id="progress"></strong>
+<p>Listen first, then choose. Your answers are saved in this browser. When you finish, copy them into the chat.</p>
+<button id="copy" type="button">Copy my labels</button>
+<textarea id="output" readonly aria-label="Your labels"></textarea>
+</div>
+<div class="filters">
+<label>Model <select id="model"><option value="">Both</option></select></label>
+<label>Category <select id="category"><option value="">All</option></select></label>
+</div>
+<p id="count" class="muted" aria-live="polite"></p>
+<div id="failures"></div>
+</section>
+
+<section>
+<h2>How it works</h2>
+<p>Bulbul speaks each sentence and Saaras v4 transcribes the audio. A checker treats different ways of writing the same thing as equal, such as ₹5,00,000 and <span lang="ta">ஐந்து லட்சம்</span>. “Sounds alike” means the spelling differs but everyday Tamil sounds the same.</p>
+<p>A pass does not prove perfect audio, because Saaras may correct a small slip. Clips here are compressed to MP3; Saaras heard the original WAV.</p>
+<p><a href="https://github.com/AnbuMannan/sodhanai">Code, test sentences and every result</a>. Built by Anbalagan Mannan
+(<a href="https://x.com/AnbalaganMannan">X</a>, <a href="https://www.linkedin.com/in/anbalagan-mannan/">LinkedIn</a>).</p>
+</section>
+</main>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const { models, categories, scores, failures, labelling } = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id);
+const LABELS = { speech: "Bulbul spoke it wrong", transcript: "Saaras wrote it wrong", checker: "Our checker was wrong", unsure: "Unsure" };
+const saved = JSON.parse(localStorage.getItem("sodhanai-labels") || "{}");
+
+function add(parent, tag, text, className) {
+  const el = parent.appendChild(document.createElement(tag));
+  if (text) el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
+
+function clip(parent, f) {
+  const row = add(parent, "article", "", "clip");
+  const text = add(row, "div");
+  add(text, "h3", `${models[f.model]}, ${categories[f.category]}`);
+  add(text, "span", f.label ? `${LABELS[f.label]}: ${f.note}` : "Not yet checked by ear", f.label ? "tag heard" : "tag");
+  const dl = add(text, "dl");
+  add(dl, "dt", "Expected");
+  add(dl, "dd", f.expected).lang = "ta";
+  add(dl, "dt", "Transcript");
+  const heard = add(dl, "dd");
+  heard.lang = "ta";
+  for (const [word, changed] of f.heard) { add(heard, changed ? "mark" : "span", word); heard.append(" "); }
+  const audio = add(row, "audio");
+  audio.controls = true; audio.preload = "none"; audio.src = f.audio;
+  audio.setAttribute("aria-label", `${models[f.model]} speaking: ${f.expected}`);
+  if (labelling && !f.label) {
+    const box = add(row, "div", "", "label"), key = `${f.model} ${f.id}`;
+    for (const value in LABELS) {
+      const label = add(box, "label"), radio = add(label, "input");
+      radio.type = "radio"; radio.name = key; radio.checked = saved[key] === value;
+      radio.onchange = () => { saved[key] = value; localStorage.setItem("sodhanai-labels", JSON.stringify(saved)); progress(); };
+      label.append(" " + value);
+    }
+  }
+}
+
+function progress() {
+  const lines = Object.entries(saved).map(([key, value]) => `${key} ${value}`);
+  $("progress").textContent = `${lines.length} new labels, ${failures.filter(f => f.label).length} already done. Goal: 30.`;
+  $("output").value = lines.join("\n");
+}
+
+function showFailures() {
+  const list = failures.filter(f => (!$("model").value || f.model === $("model").value) && (!$("category").value || f.category === $("category").value));
+  $("count").textContent = `${list.length} failures`;
+  $("failures").replaceChildren();
+  list.forEach(f => clip($("failures"), f));
+}
+
+const head = add(add($("scores"), "thead"), "tr"), body = add($("scores"), "tbody");
+["Category", ...Object.values(models)].forEach(t => add(head, "th", t).scope = "col");
+for (const [name, byModel] of scores) {
+  const row = add(body, "tr");
+  add(row, "th", name).scope = "row";
+  for (const model in models) {
+    const cell = add(row, "td"), counts = byModel[model];
+    cell.title = `${counts[0]} pass, ${counts[1]} sounds alike, ${counts[2]} fail`;
+    add(cell, "span", counts.join(" / "));
+    const bar = add(cell, "div", "", "bar");
+    counts.forEach((n, i) => { if (n) add(bar, "i", "", ["pass", "alike", "fail"][i]).style.flex = n; });
+  }
+}
+for (const key in models) add($("model"), "option", models[key]).value = key;
+for (const key in categories) add($("category"), "option", categories[key]).value = key;
+$("model").onchange = $("category").onchange = showFailures;
+failures.filter(f => f.label).forEach(f => clip($("confirmed"), f));
+if (labelling) {
+  $("label-panel").hidden = false; $("confirmed-section").hidden = true; progress();
+  $("copy").onclick = () => { $("output").select(); navigator.clipboard.writeText($("output").value); };
+}
+showFailures();
+document.addEventListener("play", e => document.querySelectorAll("audio").forEach(a => { if (a !== e.target) a.pause(); }), true);
+</script>
+</body>
+</html>

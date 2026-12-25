@@ -13,3 +13,4 @@ results/usage.jsonl
 __pycache__/
 *.pyc
 .venv/
+.claude/

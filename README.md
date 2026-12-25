@@ -4,6 +4,8 @@ A stress test for Sarvam AI in real Tamil. It is a stress test, **not a benchmar
 
 **Status:** Day 1 of the Sarvam Year-End Hackathon (Dec 25-29, 2026). Work in progress.
 
+**Report with playable clips:** https://anbumannan.github.io/sodhanai/
+
 ## The idea
 
 1. **Bulbul** speaks a Tamil test sentence.
@@ -62,6 +64,7 @@ Every result is in [results/](results/).
 | `sarvam_api.py` | API calls, retries, saved responses, usage log |
 | `normaliser.py` | Makes spoken and heard text comparable |
 | `runner.py` | Runs the cases and prints pass or fail |
+| `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `labels.csv` | Failures labelled by listening: speech error or transcript error |
 
 ## Limits
