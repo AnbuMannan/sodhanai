@@ -79,6 +79,8 @@ def _post(path, **kwargs):
 
 
 def _call(method, path, **kwargs):
+    if os.environ.get("SODHANAI_OFFLINE"):  # the local app sets this to count new calls for free
+        raise ApiError("Not saved yet")
     key = os.environ.get("SARVAM_API_KEY")
     if not key:
         raise ApiError("SARVAM_API_KEY is empty. Paste it into .env")

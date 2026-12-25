@@ -1,0 +1,135 @@
+"""Build the Answer sheet page from saved results. Makes no API calls. Needs ffmpeg.
+
+    python build_app.py              -> private/app/ (a preview only you can see)
+    python build_app.py --publish    -> docs/app/ (public after the next push)
+"""
+import array
+import json
+import re
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+from build_report import CATEGORIES, HUMAN_NOTES, MODELS, PRODUCTS, load_labels, load_results, summarise_product
+from language_test import VALUES
+from sarvam_api import ROOT
+
+BARS = 56  # bars in each sound wave
+PREVIEW = ROOT / "private" / "app"
+PUBLIC = ROOT / "docs" / "app"
+WAYS = {"digits": "As digits or signs", "spaced": "Spaced out", "words": "In words"}
+
+
+def digits(text):
+    return re.sub(r"\D", "", text)
+
+
+def is_plain_number(expected, heard, result):
+    """True when the page can compare digit by digit without misleading anyone."""
+    if re.search(r"[A-Za-z.:/,₹¾-]", expected.rstrip(".")) or not digits(expected) or not digits(heard):
+        return False
+    return len(digits(expected)) >= 4 and (result == "fail" or digits(expected) == digits(heard))
+
+
+def all_clips():
+    """Every public clip, keyed so the page can link to it. Beta results are never read here."""
+    labels = load_labels()
+    clips = {}
+
+    def add(kind, model, name, category, expected, heard, result, wav, mp3, note=""):
+        label = labels.get((model, name), {})
+        clips[f"{model}|{name}"] = {
+            "k": kind, "m": model, "id": name, "c": category, "e": expected, "h": heard, "r": result, "wav": wav,
+            "a": f"audio/{mp3}.mp3", "l": label.get("label", ""), "n": label.get("note", "") or note,
+            "d": int(is_plain_number(expected, heard, result))}
+
+    for model in MODELS:
+        for r in load_results(model):
+            add("case", model, r["id"], CATEGORIES[r["category"]], r["spoken_text"], r["heard"], r["result"], r["audio"], f"{model}-{r['id']}")
+    for r in load_results("human"):
+        add("human", "human", r["id"], CATEGORIES[r["category"]], r["spoken_text"], r["heard"], r["result"], r["audio"],
+            f"human-{r['id']}", HUMAN_NOTES[r["id"]])
+    for r in load_results("repeat"):
+        add("repeat", "repeat", r["id"], f"{MODELS[r['model']]}, take {r['id'][-1]}", r["input"], r["output"], r["result"], r["audio"], f"repeat-{r['id']}")
+    names = {code: x["name"] for code, x in json.loads((ROOT / "languages.json").read_text(encoding="utf-8")).items()}
+    for r in load_results("languages"):
+        add("language", "language", r["id"], f"{names[r['language']]}, {MODELS[r['model']]}", r["text"], r["heard"], r["result"], r["audio"], f"language-{r['id']}")
+        clips[f"language|{r['id']}"]["g"] = r["language"]
+    for r in load_results("dubbing"):
+        add("dubbing", "dubbing", r["id"], "English dub", r["input"], r["output"], r["result"], r["audio"], f"dubbing-{r['id']}",
+            f"Subtitle: {r['subtitle']}")
+    if (ROOT / "results" / "workaround.jsonl").exists():
+        for r in load_results("workaround"):
+            add("workaround", "workaround", r["id"], f"{MODELS[r['model']]}, {WAYS[r['way']].lower()}", r["text"], r["heard"], r["result"], r["audio"], f"workaround-{r['id']}")
+    return clips
+
+
+def sound_wave(audio):
+    """The loudest point in each of 56 slices, as 0 to 9."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(audio), "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
+                         check=True, capture_output=True).stdout
+    samples = array.array("h", raw)
+    size = max(1, len(samples) // BARS)
+    peaks = [max(map(abs, samples[i * size:(i + 1) * size:7]), default=0) for i in range(BARS)]
+    top = max(peaks) or 1
+    return "".join(str(round(9 * peak / top)) for peak in peaks)
+
+
+def prepare_audio(clips, out):
+    """Make the small MP3 files and sound waves that are missing."""
+    (out / "audio").mkdir(parents=True, exist_ok=True)
+    saved = PREVIEW / "waves.json"
+    waves = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else {}
+
+    def prepare(clip):
+        wav, mp3 = ROOT / clip.pop("wav"), out / clip["a"]
+        if not wav.exists():  # a fresh copy of the project has only the published clips
+            wav = PUBLIC / clip["a"]
+        if not wav.exists():
+            clip.update(a="", w="0" * BARS)
+            return
+        source = wav.relative_to(ROOT).as_posix()
+        if source not in waves:
+            waves[source] = sound_wave(wav)
+        clip["w"] = waves[source]
+        made_from = f"{mp3.relative_to(ROOT).as_posix()} made from"
+        if mp3 != wav and (not mp3.exists() or waves.get(made_from, source) != source):  # recorded again since
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav), "-ac", "1", "-b:a", "40k", str(mp3)], check=True)
+        waves[made_from] = source
+
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(prepare, clips.values()))
+    PREVIEW.mkdir(parents=True, exist_ok=True)
+    saved.write_text(json.dumps(waves), encoding="utf-8")
+
+
+def page_data(out):
+    clips = all_clips()
+    prepare_audio(clips, out)
+    repeats = {}
+    for r in load_results("repeat"):
+        repeats.setdefault(r["case_id"], {"s": r["input"], "flash": [], "v3": []})[r["model"]].append(f"repeat|{r['id']}")
+    languages = [{"n": entry["name"], **{m: [f"language|{m}-{code}-{kind}" for kind in VALUES] for m in MODELS}}
+                 for code, entry in json.loads((ROOT / "languages.json").read_text(encoding="utf-8")).items()]
+    workaround = {}
+    if (ROOT / "results" / "workaround.jsonl").exists():
+        for r in load_results("workaround"):
+            workaround.setdefault(r["fact"], {}).setdefault(r["way"], []).append(f"workaround|{r['id']}")
+    products = [summarise_product(p, out) for p in PRODUCTS]
+    tasks = load_results("text_tasks")
+    return {"models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
+            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround,
+            "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
+            "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks),
+                          "misses": [{k: t[k] for k in ("message", "question", "answer", "reply")} for t in tasks if t["result"] != "pass"]}}
+
+
+def build(out):
+    data = json.dumps(page_data(out), ensure_ascii=False).replace("</", "<\\/")
+    page = (ROOT / "app_template.html").read_text(encoding="utf-8").replace("__DATA__", data)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    return out / "index.html"
+
+
+if __name__ == "__main__":
+    print(build(PUBLIC if "--publish" in sys.argv else PREVIEW))

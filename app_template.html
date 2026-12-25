@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sodhanai: Tamil stress test for Sarvam AI</title>
+<meta name="description" content="150 Tamil sentences spoken by Bulbul and written down by Saaras. One square per sentence: press one and hear what went wrong.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:light; --bg:#fff; --ink:#17191f; --soft:#f2f3f5; --muted:#5b606b; --line:#d6d9df; --pen:#1f3fd6; --pen-soft:#e8ecfd;
+  --fail:#b3201a; --fail-soft:#fdeae8; --pass:#dbe6e0; --pass-ink:#1d5b3f; --alike:#f0b429; }
+* { box-sizing:border-box; min-width:0; }
+html, body { margin:0; }
+body { background:var(--bg); color:var(--ink); font:17px/1.5 "Anek Tamil","Nirmala UI","Noto Sans Tamil",system-ui,sans-serif; overflow-x:clip; }
+button, select, input { font:inherit; color:inherit; }
+button { cursor:pointer; background:none; border:0; padding:0; }
+:focus-visible { outline:3px solid var(--pen); outline-offset:2px; }
+h1, h2, h3, p, ul, ol, dl, dd { margin:0; padding:0; }
+ul, ol { list-style:none; }
+h1 { font-size:clamp(28px,4vw,44px); line-height:1.1; text-wrap:balance; }
+h2 { font-size:24px; line-height:1.2; }
+h3 { font-size:18px; }
+a { color:var(--pen); }
+.muted { color:var(--muted); } .small { font-size:15px; } .big { font-size:42px; font-weight:700; line-height:1; }
+.row { display:flex; gap:10px 12px; align-items:center; flex-wrap:wrap; } .spread { justify-content:space-between; }
+.stack { display:grid; gap:14px; align-content:start; } .loose { gap:24px; } .text { max-width:68ch; }
+
+header { display:flex; gap:4px; align-items:center; padding:10px max(16px,3vw); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+header strong { font-size:21px; margin-right:16px; }
+header a { padding:8px 12px; border-radius:8px; min-height:44px; display:grid; place-items:center; color:inherit; text-decoration:none; }
+header a[aria-current=page] { background:var(--pen-soft); color:var(--pen); font-weight:600; }
+#mode { margin-left:auto; font-size:15px; padding:4px 12px; border-radius:99px; background:var(--soft); }
+main { max-width:1440px; margin:auto; padding:26px max(16px,3vw) 64px; display:grid; gap:28px; }
+.two { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr); gap:36px; align-items:start; }
+.panel { background:var(--soft); border-radius:14px; padding:20px; display:grid; gap:14px; align-content:start; }
+.sticky { position:sticky; top:16px; }
+
+.btn { background:var(--pen); color:#fff; border-radius:8px; padding:9px 18px; min-height:44px; font-weight:600; }
+.btn.line { background:none; color:var(--pen); box-shadow:inset 0 0 0 1.5px var(--pen); }
+.btn:disabled { background:var(--line); color:var(--muted); cursor:default; box-shadow:none; }
+.chip, select, input[type=text] { border:1px solid var(--line); border-radius:99px; padding:6px 15px; min-height:44px; background:#fff; }
+.chip[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
+input[type=text] { border-radius:8px; width:100%; }
+
+/* Result marks: shape and lightness carry the meaning, colour only helps */
+.mark { border-radius:5px; display:grid; place-items:center; font:700 13px/1 system-ui,sans-serif; background:var(--pass); color:var(--pass-ink); }
+.mark::before { content:"✓"; }
+.mark.alike { background:var(--alike); color:#3d2c00; } .mark.alike::before { content:"≈"; }
+.mark.fail { background:var(--fail); color:#fff; } .mark.fail::before { content:"✕"; }
+.mark.none { background:repeating-linear-gradient(45deg,var(--line) 0 3px,#fff 3px 7px); } .mark.none::before { content:""; }
+.mark.key { width:22px; height:22px; display:inline-grid; }
+.mark[aria-pressed=true] { outline:3px solid var(--ink); outline-offset:2px; z-index:1; }
+.mark.dim { opacity:.2; }
+
+.wall { display:grid; gap:8px; }
+.wall > div { display:grid; grid-template-columns:120px minmax(0,1fr) 66px; gap:12px; align-items:center; }
+.cells { display:grid; grid-template-columns:repeat(25,minmax(0,1fr)); gap:4px; }
+.cells .mark { aspect-ratio:1; }
+.strip { display:none; height:12px; border-radius:3px; overflow:hidden; background:var(--pass); }
+.strip i { background:var(--fail); } .strip i.a { background:var(--alike); }
+
+.play { width:52px; height:52px; border-radius:50%; background:var(--pen); flex:none; display:grid; place-items:center; }
+.play svg { width:20px; fill:#fff; }
+.wave { height:46px; flex:1; display:flex; gap:2px; align-items:center; cursor:pointer; }
+.wave i { flex:1; background:var(--pen); opacity:.3; border-radius:2px; min-height:2px; } .wave i.on { opacity:1; }
+.digits { display:flex; flex-wrap:wrap; gap:5px; font-size:clamp(20px,2.2vw,28px); font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
+.digits i { font-style:normal; width:1.3em; height:1.6em; display:grid; place-items:center; background:#fff; border-radius:5px; box-shadow:inset 0 0 0 1px var(--line); }
+.digits i.x { background:var(--fail-soft); color:var(--fail); box-shadow:inset 0 0 0 2px var(--fail); text-decoration:underline 3px; text-underline-offset:3px; }
+.said { font-size:20px; overflow-wrap:anywhere; } .said.x { color:var(--fail); }
+.choices { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.choices button { box-shadow:inset 0 0 0 1px var(--line); border-radius:8px; padding:9px 12px; text-align:left; min-height:48px; background:#fff; display:flex; gap:8px; justify-content:space-between; }
+.choices button[aria-pressed=true] { background:var(--pen); color:#fff; } kbd { font:inherit; opacity:.65; }
+
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th, td { text-align:left; padding:9px 12px 9px 0; border-bottom:1px solid var(--line); vertical-align:middle; } tbody th { font-weight:500; } thead th { font-weight:500; color:var(--muted); font-size:15px; }
+.takes { display:flex; gap:5px; } .takes .mark { width:34px; height:34px; }
+.matrix td { padding:3px; } .matrix thead th { text-align:center; padding:6px; } .matrix .mark { width:100%; height:36px; }
+.bar { height:14px; background:repeating-linear-gradient(135deg,var(--fail) 0 6px,#c9524c 6px 9px); border-radius:3px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--pass); }
+details { border-bottom:1px solid var(--line); padding:12px 0; } summary { cursor:pointer; display:grid; grid-template-columns:minmax(0,1fr) minmax(90px,38%) 96px; gap:14px; align-items:center; min-height:32px; }
+.miss { display:grid; grid-template-columns:86px minmax(0,1fr); gap:3px 10px; padding-top:12px; } .miss dt { color:var(--muted); } .miss dd { overflow-wrap:anywhere; }
+.option { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:12px 16px; border-radius:9px; box-shadow:inset 0 0 0 1px var(--line); text-align:left; width:100%; align-items:center; }
+.option[aria-pressed=true] { box-shadow:inset 0 0 0 2.5px var(--pen); background:var(--pen-soft); }
+pre { background:var(--ink); color:#fff; border-radius:8px; padding:12px; margin:0; font:14px/1.5 Consolas,"Nirmala UI",monospace; max-height:320px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
+code { background:var(--ink); color:#fff; border-radius:6px; padding:3px 9px; font-size:15px; }
+.post { border-top:1px solid var(--line); padding:14px 0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; align-items:start; } .post p { white-space:pre-line; overflow-wrap:anywhere; }
+.steps li { display:grid; grid-template-columns:40px minmax(0,1fr); gap:10px; } .steps b.n { color:var(--pen); font-size:30px; line-height:1; }
+label.tick { display:grid; grid-template-columns:24px minmax(0,1fr) auto; gap:10px; min-height:44px; align-items:center; border-bottom:1px solid var(--line); } .tick input { width:20px; height:20px; accent-color:var(--pen); }
+dialog { border:0; border-radius:14px; padding:24px; max-width:440px; } dialog::backdrop { background:#0008; }
+.show-passes { display:none; }
+
+@media (max-width:1000px) { .two { grid-template-columns:minmax(0,1fr); gap:26px; } .sticky { position:static; } }
+@media (max-width:700px) {
+  header strong { width:100%; } #mode { margin-left:0; } header a { padding:8px 9px; }
+  .wall { gap:18px; } .wall > div { grid-template-columns:minmax(0,1fr) auto; gap:8px; } .strip { display:flex; grid-column:1/-1; }
+  .cells { grid-column:1/-1; grid-template-columns:repeat(auto-fill,44px); gap:8px; } .cells .mark { font-size:18px; }
+  .wall:not(.all) .cells .pass { display:none; } .show-passes { display:inline-block; }
+  .takes { gap:6px; flex-wrap:wrap; } .takes .mark { width:44px; height:44px; font-size:18px; }
+  .cards thead { display:none; } .cards tr { display:grid; padding:12px 0; border-bottom:1px solid var(--line); } .cards th, .cards td { border:0; padding:4px 0; }
+  .cards td { display:grid; grid-template-columns:86px minmax(0,1fr); gap:8px; align-items:center; } .cards td::before { content:attr(data-l); color:var(--muted); font-size:14px; }
+  th, td { padding-right:8px; } .matrix .mark { height:44px; min-width:44px; }
+  .player { position:sticky; bottom:0; }
+  summary { grid-template-columns:minmax(0,1fr) 92px; } summary .bar { grid-column:1/-1; grid-row:2; }
+}
+@media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
+@media print { header, .btn, .chip, select, .play, .wave { display:none !important; } .two { grid-template-columns:1fr; } .mark, .bar, .bar i { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+</style>
+</head>
+<body>
+<header>
+  <strong>Sodhanai <span lang="ta" class="muted">சோதனை</span></strong>
+  <nav id="nav" class="row" style="gap:4px"></nav>
+  <span id="mode">Public view</span>
+</header>
+<main id="page" tabindex="-1" style="outline:0"></main>
+<p id="live" aria-live="polite" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></p>
+<audio id="audio" preload="none"></audio>
+<dialog id="confirm"></dialog>
+<noscript>This page needs JavaScript. The results are also at https://github.com/AnbuMannan/sodhanai</noscript>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+let D = JSON.parse(document.getElementById("data").textContent);
+let local = null;  // filled in when the page runs from app.py on your own PC
+const $ = q => document.querySelector(q);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const RESULT = { pass:"Pass", alike:"Sounds alike", fail:"Fail" };
+const LABELS = { speech:"Bulbul spoke it wrong", transcript:"Saaras wrote it wrong", checker:"Our checker was wrong", unsure:"Unsure" };
+const QUEUES = { case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice" };
+const COMPARE = { repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround" };
+const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"repeats", queue:"case", guess:"", test:"", day:"" };
+
+const clip = () => D.clips[S.clip];
+const cases = model => Object.entries(D.clips).filter(([, c]) => c.k === "case" && c.m === model);
+const queue = () => Object.keys(D.clips).filter(k => D.clips[k].k === S.queue && (S.queue !== "case" || D.clips[k].r === "fail"));
+const voice = c => D.models[c.m] || { human:"Human voice", dubbing:"Dubbing API" }[c.m] || "";
+const lang = c => c.g || "ta";
+const mark = (key, extra = "") => {
+  const c = D.clips[key];
+  if (!c) return `<i class="mark none" role="img" aria-label="No voice"></i>`;
+  return `<button class="mark ${c.r} ${extra}" data-clip="${esc(key)}" aria-pressed="${key === S.clip}" title="${esc(c.e)}" aria-label="${RESULT[c.r]}: ${esc(c.e)} ${esc(c.c)}"></button>`;
+};
+
+// ---------- One clip: play it, and see what changed ----------
+const ICON = { play:'<svg viewBox="0 0 20 20"><path d="M4 1l15 9-15 9z"/></svg>', pause:'<svg viewBox="0 0 20 20"><path d="M3 1h5v18H3zM12 1h5v18h-5z"/></svg>' };
+const player = c => `<div class="row" style="flex-wrap:nowrap"><button class="play" id="play" aria-label="Play clip">${ICON.play}</button>
+  <div class="wave" id="wave" aria-hidden="true">${[...c.w].map(h => `<i style="height:${8 + h * 10}%"></i>`).join("")}</div></div>`;
+
+function compareText(c) {
+  const wrong = c.r === "fail";
+  if (!c.d) return `<p class="small muted">Expected</p><p class="said" lang="${lang(c)}">${esc(c.e)}</p>
+    <p class="small muted">${c.m === "dubbing" ? "Heard in the dub" : "Saaras heard"}</p><p class="said ${wrong ? "x" : ""}" lang="${c.m === "dubbing" ? "en" : lang(c)}">${esc(c.h)}</p>`;
+  const a = c.e.replace(/\D/g, ""), b = c.h.replace(/\D/g, "");
+  let start = 0, end = 0;
+  while (start < a.length && a[start] === b[start]) start++;
+  while (end < Math.min(a.length, b.length) - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
+  const boxes = (t, mark) => `<div class="digits" role="img" aria-label="${[...t].join(" ")}">${[...t].map((d, i) => `<i class="${mark && i >= start && i < t.length - end ? "x" : ""}">${d}</i>`).join("")}</div>`;
+  const gap = b.length - a.length;
+  return `<p class="small muted">Expected ${a.length} digits</p>${boxes(a)}
+    <p class="small muted">Saaras heard ${b.length} digits${gap ? `, <strong style="color:var(--fail)">${Math.abs(gap)} too ${gap > 0 ? "many" : "few"}</strong>` : ""}</p>${boxes(b, a !== b)}`;
+}
+
+function clipPanel(other = "") {
+  const c = clip();
+  return `<div class="panel sticky" id="panel"><div class="row spread"><h2>${esc(c.c)}</h2><span class="small muted">${esc(voice(c))}</span></div>
+    ${player(c)}${compareText(c)}
+    <p class="row"><i class="mark key ${c.r}" aria-hidden="true"></i><strong>${RESULT[c.r]}</strong></p>
+    ${c.l || c.n ? `<p>${c.l ? `Checked by ear: <strong>${LABELS[c.l]}</strong>` : ""}${c.n ? `<br><span class="small">${esc(c.n)}</span>` : ""}</p>` : `<p class="small muted">${c.r === "fail" ? "Not checked by ear. The mistake can come from the voice or from Saaras." : "Passes were not checked by ear."}</p>`}${other}</div>`;
+}
+
+// ---------- Pages ----------
+const PAGES = {
+  sheet() {
+    const rows = cases(S.model), count = r => rows.filter(([, c]) => c.r === r).length;
+    if (clip().k !== "case" || clip().m !== S.model) S.clip = rows.find(([, c]) => c.id === clip().id)?.[0] || rows.find(([, c]) => c.r === "fail")[0];
+    const otherModel = S.model === "flash" ? "v3" : "flash";
+    return `<div class="two"><div class="stack" style="gap:20px">
+      <h1>${count("fail")} of 150 Tamil sentences came back wrong with ${D.models[S.model]}</h1>
+      <p class="text muted">Bulbul speaks each sentence and Saaras writes down what it hears. Press a square to listen. This is a stress test, not a benchmark. <a href="https://youtu.be/bi4eLYsPmzs">Two-minute video</a></p>
+      <div class="row">${Object.entries(D.models).map(([k, name]) => `<button class="chip" data-model="${k}" aria-pressed="${S.model === k}">${name}</button>`).join("")}
+        <select id="cause" aria-label="Show one cause"><option value="">Any cause</option>${Object.keys(LABELS).filter(k => k !== "checker").map(k => `<option value="${k}" ${S.cause === k ? "selected" : ""}>${LABELS[k]}</option>`).join("")}</select>
+        <button class="chip show-passes" data-all aria-pressed="${S.all}">Show passes</button></div>
+      <div class="wall ${S.all ? "all" : ""}">${D.categories.map(name => {
+        const group = rows.filter(([, c]) => c.c === name), n = r => group.filter(([, c]) => c.r === r).length;
+        return `<div><span>${name}</span><div class="strip" aria-hidden="true"><b style="flex:${n("pass")}"></b><i class="a" style="flex:${n("alike")}"></i><i style="flex:${n("fail")}"></i></div>
+          <div class="cells" role="group" aria-label="${name}">${group.map(([k, c]) => mark(k, S.cause && c.l !== S.cause ? "dim" : "")).join("")}</div><span class="small">${n("pass")} of 25</span></div>`; }).join("")}</div>
+      <p class="row small"><i class="mark key"></i>Pass <i class="mark key alike"></i>Sounds alike <i class="mark key fail"></i>Fail</p></div>
+      ${clipPanel(`<button class="btn line" data-clip="${otherModel}|${esc(clip().id)}">Hear it on ${D.models[otherModel]}</button>`)}</div>
+    <section class="stack loose"><h2>What Sarvam could fix first</h2><ol class="stack steps text">${[
+      ["Repeated digits in Bulbul", "v4 Flash read 7777777 with 10 to 11 sevens. In five more takes of 1111 2222 3333 4444, Flash got none right and v3 got one, judged by transcript."],
+      ["Long numbers in Saaras", "It dropped two zeros from 1000 0000 0001 even when a person read it, and the loss carries into dubbing."],
+      ["The ¾ sign", "Both Bulbul models skip it without a sound. Write முக்கால் in words for now."],
+      ["Dictate’s tidy-up step", "It heard 1111 2222 3333 4444 correctly, then dropped one 4 while tidying."],
+      ["Amounts and names in translation", "Sarvam Translate turned ₹12.5 லட்சம் into $1.25 million. Mayura replaced Virudhachalam with Virudhunagar."],
+    ].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h3>${t}</h3><p class="muted">${x}</p></div></li>`).join("")}</ol></section>
+    <section class="stack"><h2>Who got it wrong?</h2><p class="muted text">One Tamil speaker listened to every failure on both models.</p><div class="text"><table><thead><tr><th scope="col">Checked by ear</th>${Object.values(D.models).map(m => `<th scope="col">${m}</th>`).join("")}</tr></thead><tbody>
+      ${Object.entries(LABELS).map(([k, t]) => `<tr><th scope="row">${t}</th>${Object.keys(D.models).map(m => `<td>${cases(m).filter(([, c]) => c.r === "fail" && c.l === k).length}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <div class="row"><button class="btn line" data-csv>Download results (CSV)</button><button class="btn line" data-print>Print or save as PDF</button></div></section>`;
+  },
+
+  listen() {
+    const keys = queue();
+    if (!keys.includes(S.clip)) S.clip = keys[0];
+    const c = clip(), at = keys.indexOf(S.clip), done = keys.filter(k => D.clips[k].l).length, chosen = S.guess || (local ? c.l : "");
+    const answer = !local && S.guess && (c.l ? `<p class="panel"><span>${S.guess === c.l ? "You agree with our listener." : "Our listener chose differently."} They marked it: <strong>${LABELS[c.l]}</strong>${c.n ? `<br>${esc(c.n)}` : ""}</span></p>` : `<p class="panel">Nobody has checked this clip by ear yet.</p>`);
+    return `<div class="two"><div class="stack" style="gap:18px"><h1>Listen, then decide</h1>
+      <div class="row"><select id="queue" aria-label="Choose clips">${Object.entries(QUEUES).map(([k, t]) => `<option value="${k}" ${S.queue === k ? "selected" : ""}>${t}</option>`).join("")}</select><span class="muted">${at + 1} of ${keys.length}. ${esc(c.c)}, ${esc(voice(c)) || RESULT[c.r]}</span></div>
+      ${player(c)}${compareText(c)}
+      ${S.queue === "human" ? `<p>${esc(c.n)}</p>` : `<h3>Who made the mistake?</h3><div class="choices">${Object.entries(LABELS).map(([k, t], i) => `<button data-guess="${k}" aria-pressed="${chosen === k}">${t}<kbd>${i + 1}</kbd></button>`).join("")}</div>`}
+      ${local && S.queue !== "human" ? `<input type="text" id="note" aria-label="Note" placeholder="Note, such as: ten sevens" value="${esc(c.m === "dubbing" && !c.l ? "" : c.n)}">` : answer || ""}
+      <div class="row spread"><button class="btn line" data-step="-1">Previous</button>${local && S.queue !== "human" ? `<button class="btn" data-save ${chosen ? "" : "disabled"}>Save and next</button>` : `<button class="btn" data-step="1">Next</button>`}</div></div>
+      <div class="panel"><div><span class="big">${done} of ${keys.length}</span><p>checked by ear</p></div><div class="bar"><i style="width:${100 * done / keys.length}%"></i></div>
+      <h3>How to judge</h3><p>Count the digits before you look at the text. If the voice is right and the text is wrong, Saaras made the mistake.</p>
+      <p class="small muted">Space plays, 1 to 4 choose, left and right arrows move.</p>${local ? "" : `<p class="small muted">Your choices here are not saved or sent.</p>`}</div></div>`;
+  },
+
+  compare() {
+    const tabs = `<div class="row">${Object.entries(COMPARE).map(([k, t]) => `<a class="chip" style="color:inherit;text-decoration:none;display:grid;place-items:center;${S.compare === k ? "background:var(--ink);color:#fff" : ""}" href="#compare-${k}" ${S.compare === k ? 'aria-current="true"' : ""}>${t}</a>`).join("")}</div>`;
+    const panel = first => { if (!first.includes(S.clip)) S.clip = first.find(k => D.clips[k]?.r === "fail") || first[0]; };
+    const ear = `<p class="muted text">Scored from transcripts, not by ear, so a miss can come from Bulbul or from Saaras.</p>`;
+    const C = {
+      repeats() {
+        panel(D.repeats.flatMap(r => [...r.flash, ...r.v3]));
+        const score = m => { const all = D.repeats.flatMap(r => r[m]); return `${all.filter(k => D.clips[k].r === "pass").length} of ${all.length}`; };
+        return `<div class="two"><div class="stack"><h1>Does it happen every time?</h1><p class="text">We recorded nine failed number sentences five more times on each model. v4 Flash passed ${score("flash")} and v3 passed ${score("v3")}.</p>${ear}
+          <div class="scroll"><table class="cards"><thead><tr><th scope="col">Sentence</th>${Object.values(D.models).map(m => `<th scope="col">${m}</th>`).join("")}</tr></thead><tbody>${D.repeats.map(r => `<tr><th scope="row" lang="ta">${esc(r.s)}</th>${Object.keys(D.models).map(m => `<td data-l="${D.models[m]}"><div class="takes">${r[m].map(k => mark(k)).join("")}</div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>${clipPanel()}</div>`; },
+      languages() {
+        panel(D.languages.flatMap(l => l[S.model]).filter(k => D.clips[k]));
+        return `<div class="two"><div class="stack"><h1>One number fails in all ten languages</h1><p class="text">The date and ₹25,50,000 were right every time. 1000 0000 0001 was wrong every time, on both models.</p>${ear}
+          <div class="row">${Object.entries(D.models).map(([k, name]) => `<button class="chip" data-model="${k}" aria-pressed="${S.model === k}">${name}</button>`).join("")}</div>
+          <div class="scroll"><table class="matrix"><thead><tr><th scope="col"></th>${D.values.map(v => `<th scope="col">${v}</th>`).join("")}</tr></thead><tbody>${D.languages.map(l => `<tr><th scope="row">${l.n}</th>${l[S.model].map(k => `<td>${mark(k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+          <p class="small muted text">v4 Flash has no Odia voice. AI wrote the sentences in the nine other languages, and native speakers have not checked them.</p></div>${clipPanel()}</div>`; },
+      products() {
+        const dubs = Object.keys(D.clips).filter(k => D.clips[k].k === "dubbing"); panel(dubs);
+        return `<div class="two"><div class="stack"><h1>Eight more Sarvam products, same sentences</h1><p class="muted text">A script did the scoring. No Tamil speaker has checked these results yet. Open a row for examples.</p>
+          <div>${D.products.map(p => `<details><summary><h3>${esc(p.name)}</h3><div class="bar" aria-hidden="true"><i style="width:${100 * p.passed / p.total}%"></i></div><span>${p.passed} of ${p.total}</span></summary>
+            <div class="stack text" style="padding-top:8px"><p class="muted">${esc(p.test)}</p><p>${esc(p.good)}</p>${p.misses.map(m => `<dl class="miss"><dt>Given</dt><dd lang="ta">${esc(m.input)}</dd>${m.subtitle ? `<dt>Subtitle</dt><dd>${esc(m.subtitle)}</dd>` : ""}<dt>${m.subtitle ? "Heard" : "Got"}</dt><dd>${esc(m.output)}</dd></dl>`).join("")}</div></details>`).join("")}</div>
+          <h2 style="padding-top:16px">One number, nine products</h2><p class="text">We gave 1000 0000 0001, with ten zeros in a row, to every product that could take it.</p>
+          <table class="text"><tbody>${[["Document AI", 1, "Right, on the clean and the blurred page"], ["Sarvam Translate", 1, "Right"], ["Bulbul v3", 1, "Right: a listener heard all ten zeros"], ["Bulbul v4 Flash", 0, "A listener heard nine zeros"], ["Mayura", 0, "One zero short"], ["Saaras", 0, "Two zeros short, even with a human voice"], ["Dictate", 0, "Two zeros short, the same as Saaras"], ["Sarvam 105B", 0, "Could not count the zeros"], ["Dubbing API", 0, "Two zeros short in the English subtitles"], ["Sarvam Prism", 0, "97% sure a transcript two zeros short was the same"]].map(([n, ok, t]) => `<tr><th scope="row">${n}</th><td><i class="mark key ${ok ? "" : "fail"}" role="img" aria-label="${ok ? "Right" : "Wrong"}"></i></td><td>${t}</td></tr>`).join("")}</tbody></table></div>
+          <div class="stack"><div class="row"><span>Dubbed clips</span><div class="takes">${dubs.map(k => mark(k)).join("")}</div></div>${clipPanel()}</div></div>`; },
+      questions() {
+        const q = D.questions;
+        return `<h1>Sarvam 105B: ${q.passed} of ${q.total} exact answers</h1><p class="text muted">Short questions about Tamil messages, each with one exact answer and asked once. These are the ones it missed.</p><div class="stack loose text">${q.misses.map(m => `<dl class="miss" style="border-top:1px solid var(--line)"><dt>Message</dt><dd lang="ta">${esc(m.message)}</dd><dt>Question</dt><dd lang="ta">${esc(m.question)}</dd><dt>Expected</dt><dd lang="ta"><strong>${esc(m.answer)}</strong></dd><dt>Answered</dt><dd lang="ta" style="color:var(--fail)"><strong>✕ ${esc(m.reply)}</strong></dd></dl>`).join("")}</div>`; },
+      human() {
+        const mine = Object.keys(D.clips).filter(k => D.clips[k].k === "human"); 
+        if (!mine.some(k => D.clips[k].id === clip().id)) S.clip = mine[0];
+        return `<div class="two"><div class="stack"><h1>Is it the voice or the listener?</h1><p class="text">A person read five of the same sentences. A mistake here cannot come from Bulbul. Five clips from one speaker is a small check.</p>
+          <div class="scroll"><table class="cards"><thead><tr><th scope="col">Sentence</th><th scope="col">Human</th>${Object.values(D.models).map(m => `<th scope="col">${m}</th>`).join("")}</tr></thead><tbody>${mine.map(k => `<tr><th scope="row" lang="ta">${esc(D.clips[k].e)}</th>${["human", ...Object.keys(D.models)].map(m => `<td data-l="${D.models[m] || "Human"}"><div class="takes">${mark(`${m}|${D.clips[k].id}`)}</div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>${clipPanel()}</div>`; },
+      workaround() {
+        const facts = Object.entries(D.workaround), keys = facts.flatMap(([, w]) => Object.values(w).flat());
+        if (!keys.length) return `<h1>Does writing it differently help?</h1><p class="text">This test sends the same number to Bulbul in three ways, to find a workaround developers can use today. It has not been run yet.</p>
+          <div class="scroll text"><table><tbody>${[["As digits", "7777777"], ["Spaced out", "7 7 7 7 7 7 7"], ["In words", "ஏழு ஏழு ஏழு ஏழு ஏழு ஏழு ஏழு"]].map(([a, b]) => `<tr><th scope="row">${a}</th><td lang="ta">${b}</td><td class="muted">Not run yet</td></tr>`).join("")}</tbody></table></div>`;
+        panel(keys);
+        return `<div class="two"><div class="stack"><h1>Does writing it differently help?</h1><p class="text">Three fresh recordings of each way on each model. The first three marks are v4 Flash, the last three are v3.</p>${ear}<div class="scroll"><table class="cards"><thead><tr><th scope="col">Fact</th>${Object.values(D.ways).map(w => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${facts.map(([f, w]) => `<tr><th scope="row">${esc(f)}</th>${Object.keys(D.ways).map(k => `<td data-l="${D.ways[k]}"><div class="takes">${(w[k] || []).map(x => mark(x)).join("")}</div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>${clipPanel()}</div>`; },
+    };
+    return tabs + C[S.compare]();
+  },
+
+  run() {
+    if (!local) return `<h1>Run the tests yourself</h1><div class="panel text"><p>This public page only shows saved results, so it never asks for an API key. To run tests, start the same page on your own computer:</p>
+      <ol class="stack steps">${[["Get the code", `<a href="https://github.com/AnbuMannan/sodhanai">github.com/AnbuMannan/sodhanai</a>`], ["Put your Sarvam key in the .env file", "It stays on your computer and never enters the browser."], ["Start the app", "<code>python app.py</code>"]].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h3>${t}</h3><p>${x}</p></div></li>`).join("")}</ol></div>`;
+    const t = local.tests.find(x => x.id === S.test) || local.tests[0], job = local.job; S.test = t.id;
+    const busy = job?.running;
+    return `<h1>Run a test</h1><div class="two"><div class="stack">${local.tests.map(x => `<button class="option" data-test="${x.id}" aria-pressed="${x.id === t.id}"><span><strong>${esc(x.name)}</strong><br><span class="small muted">${esc(x.about)}</span></span><span class="small">${x.new ? `${x.new} new` : "All saved"}</span></button>`).join("")}</div>
+      <div class="panel sticky"><h2>${esc(t.name)}</h2><div><span class="big">₹${t.cost.toFixed(2)}</span><p>${t.new ? `estimate before GST for ${t.new} new ${t.new === 1 ? "item" : "items"}` : "Everything is saved, so running it again is free"}</p></div>
+        <div class="row">${t.can_try ? `<button class="btn line" data-run="try" ${busy || !local.key ? "disabled" : ""}>Try 5 first</button>` : ""}<button class="btn" data-run="go" ${busy || !local.key ? "disabled" : ""}>Run all</button>${busy ? `<button class="btn line" data-stop>Stop</button>` : ""}</div>
+        <p class="small">${local.key ? "API key found in .env. It is never sent to this page." : "<strong>No API key found.</strong> Add SARVAM_API_KEY to .env, then start the app again."}</p>
+        ${job ? `<h3>${esc(job.name)}: ${busy ? "running" : job.code === 0 ? "finished" : "stopped with a problem"}</h3><pre id="log" tabindex="0">${esc(job.log)}</pre>` : ""}</div></div>`;
+  },
+
+  share() {
+    if (!local) return PAGES.run();
+    const days = Object.keys(local.posts); S.day = S.day || days.find(d => local.posts[d].some(p => !p.done)) || days[0] || "";
+    const list = local.checklist, sum = done => list.filter(x => !done || x.done).reduce((n, x) => n + x.points, 0);
+    return `<h1>Share</h1><div class="two"><div class="stack"><div class="row"><h2 style="margin-right:auto">Post drafts</h2>${days.map(d => `<button class="chip" data-day="${esc(d)}" aria-pressed="${S.day === d}">${esc(d)}</button>`).join("")}</div>
+      ${(local.posts[S.day] || []).map(p => `<article class="post"><div class="stack"><h3>${esc(p.name)}</h3><p class="small">${esc(p.text)}</p></div><div class="stack"><button class="btn line" data-copy="${esc(p.id)}">Copy</button><label class="row small"><input type="checkbox" data-posted="${esc(p.id)}" ${p.done ? "checked" : ""}>Posted</label></div></article>`).join("") || `<p class="muted">No drafts found in private/.</p>`}</div>
+      <div class="stack"><div class="panel"><h2>Points checklist</h2><p><span class="big">${sum(true)}</span> of ${sum()} points ticked</p><div>${list.map((x, i) => `<label class="tick"><input type="checkbox" data-check="${i}" ${x.done ? "checked" : ""}><span>${esc(x.name)}</span><span>${x.points}</span></label>`).join("")}</div><p class="small muted">Tick a line when it is approved. The app cannot read the leaderboard.</p></div>
+      <div class="panel"><h2>Export report</h2><div class="row"><button class="btn" data-export>Build web page</button><button class="btn line" data-csv>CSV</button><button class="btn line" data-print>PDF</button></div><p class="small" id="exported">The web page is saved in private/app/. Nothing goes public from here.</p></div></div></div>`;
+  },
+
+  help: () => `<h1>Help</h1><div class="two"><ol class="stack loose steps">${[
+      ["Look at the answer sheet", "Every square is one sentence. A tick passed, ≈ sounds alike, and a cross failed. Press one to hear it."],
+      ["Listen and decide", "Count the digits yourself, choose who made the mistake, then see what our listener chose."],
+      ["Compare", "Repeats, ten languages, more products, Sarvam 105B, a human voice, and workarounds."],
+      ["Run a test", "On your own computer only. Try 5 first, check the cost, then run all. Saved answers are free."],
+      ["Share", "On your own computer only. Copy a post, tick off points and export the report."]].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h3>${t}</h3><p class="muted">${x}</p></div></li>`).join("")}</ol>
+    <div class="panel"><h2>Words we use</h2><p><strong>Pass:</strong> the key fact came back right. It does not prove perfect audio, because Saaras may correct a small slip.</p><p><strong>Sounds alike:</strong> the spelling differs, but everyday Tamil sounds the same.</p><p><strong>Fail:</strong> a number, word or place changed.</p><p><strong>Unsure:</strong> the listener could not tell which side went wrong.</p>
+    <h2>Limits</h2><p>One clip per sentence, so small gaps mean little. The two Bulbul models use different voices. Clips here are MP3, but Saaras heard the original WAV.</p><p>Sarvam 105B and Sarvam Prism were called through Sarvam’s Token Factory API.</p>
+    <p><a href="https://github.com/AnbuMannan/sodhanai">Code, sentences and every result</a></p><p class="small">Built by Anbalagan Mannan (<a href="https://x.com/AnbalaganMannan">X</a>, <a href="https://www.linkedin.com/in/anbalagan-mannan/">LinkedIn</a>) with help from Claude Code.</p></div></div>`,
+};
+
+// ---------- Drawing ----------
+const NAV = { sheet:"Answer sheet", listen:"Listen", compare:"Compare", run:"Run", share:"Share", help:"Help" };
+const signature = el => el && el !== document.body ? el.id || JSON.stringify(el.dataset) : "";
+
+function draw() {
+  const focus = signature(document.activeElement), log = $("#log")?.scrollTop;
+  const html = PAGES[S.page]();
+  $("#nav").innerHTML = Object.entries(NAV).filter(([k]) => local || k !== "share").map(([k, t]) => `<a href="#${k}" ${S.page === k ? 'aria-current="page"' : ""}>${t}</a>`).join("");
+  $("#page").innerHTML = html;
+  for (const group of document.querySelectorAll(".cells")) {  // one Tab stop per row, arrows move inside it
+    const all = [...group.children], on = all.find(b => b.ariaPressed === "true") || all[0];
+    all.forEach(b => b.tabIndex = b === on ? 0 : -1);
+  }
+  if (focus && focus !== "{}") [...document.querySelectorAll("#page button, #page select, #page input")].find(el => signature(el) === focus)?.focus({ preventScroll:true });
+  if ($("#log")) $("#log").scrollTop = local.job.running ? 1e6 : log || 1e6;
+  tick();
+}
+
+function choose(key, listen) {
+  S.clip = key; S.guess = "";
+  const c = clip();
+  if (c.k === "case") S.model = c.m;
+  if (!listen) audio.pause();
+  draw();
+  $("#live").textContent = `${RESULT[c.r]}. ${c.c}`;
+  if (listen) play();
+  if (innerWidth <= 1000 && listen) $("#panel")?.scrollIntoView({ block:"nearest" });
+}
+
+const audio = $("#audio");
+function play() {
+  const source = clip().a;
+  if (!source) return void ($("#live").textContent = "This clip is not on this computer yet.");
+  if (audio.getAttribute("src") !== source) audio.src = source;
+  audio.play().catch(() => { $("#live").textContent = "This clip could not be played."; });
+}
+function tick() {
+  if (!$("#play")) return;
+  const mine = audio.getAttribute("src") === clip().a, on = mine && !audio.paused;
+  $("#play").innerHTML = on ? ICON.pause : ICON.play;
+  $("#play").ariaLabel = on ? "Pause clip" : "Play clip";
+  const at = mine && audio.duration ? audio.currentTime / audio.duration : 0;
+  [...$("#wave").children].forEach((bar, i, all) => bar.classList.toggle("on", i / all.length < at));
+}
+for (const name of ["play", "pause", "ended", "timeupdate"]) audio.addEventListener(name, tick);
+
+function step(by) {
+  const keys = queue(), next = keys[(keys.indexOf(S.clip) + by + keys.length) % keys.length];
+  choose(next);
+}
+
+function downloadCsv() {
+  const cell = t => { t = String(t ?? ""); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; };
+  const rows = [["group", "voice", "id", "category", "expected", "heard", "result", "checked by ear", "note"], ...Object.values(D.clips).map(c => [c.k, voice(c) || c.c, c.id, c.c, c.e, c.h, c.r, c.l, c.n])];
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\r\n")], { type:"text/csv" }));
+  link.download = "sodhanai-results.csv"; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+// ---------- Your PC only: talk to app.py ----------
+async function api(path, body) {
+  const reply = await fetch(`/api/${path}`, body === undefined ? {} : { method:"POST", headers:{ "Content-Type":"application/json", "X-Sodhanai":"1" }, body:JSON.stringify(body) });
+  const data = await reply.json();
+  if (!reply.ok) throw new Error(data.error || "The app could not do that");
+  return data;
+}
+async function attempt(work) { try { await work(); } catch (error) { ask("That did not work", error.message); } }
+async function refresh() { local = await api("state"); }
+function ask(title, text, action, run) {
+  $("#confirm").innerHTML = `<div class="stack"><h2>${esc(title)}</h2><p>${esc(text)}</p><form method="dialog" class="row"><button class="btn line" value="">${action ? "Cancel" : "Close"}</button>${action ? `<button class="btn" value="yes">${esc(action)}</button>` : ""}</form></div>`;
+  $("#confirm").onclose = () => { if ($("#confirm").returnValue === "yes" && run) attempt(run); };
+  $("#confirm").returnValue = ""; $("#confirm").showModal();
+}
+async function watchJob() {
+  while (local.job?.running) {
+    await new Promise(r => setTimeout(r, 1000));
+    local.job = await api("job");
+    if (S.page === "run") draw();
+  }
+  await refresh(); D = await api("data"); draw();
+}
+const start = how => api("run", { test:S.test, how }).then(async () => { await refresh(); draw(); attempt(watchJob); });
+
+document.addEventListener("click", event => {
+  const el = event.target.closest("button, #wave"); if (!el) return;
+  const d = el.dataset;
+  if (el.id === "play") return audio.getAttribute("src") === clip().a && !audio.paused ? audio.pause() : play();
+  if (el.id === "wave") { const box = el.getBoundingClientRect(), at = (event.clientX - box.left) / box.width; play(); const seek = () => { audio.currentTime = at * audio.duration; }; return audio.readyState ? seek() : audio.addEventListener("loadedmetadata", seek, { once:true }); }
+  if (d.clip) return choose(d.clip, true);
+  if (d.model) { S.model = d.model; audio.pause(); return draw(); }
+  if ("all" in d) { S.all = !S.all; return draw(); }
+  if (d.guess) { S.note = $("#note")?.value; S.guess = d.guess; draw(); if (S.note !== undefined && $("#note")) $("#note").value = S.note; return; }
+  if (d.step) return step(+d.step);
+  if ("csv" in d) return downloadCsv();
+  if ("print" in d) return print();
+  if (d.test) { S.test = d.test; return draw(); }
+  if (d.day) { S.day = d.day; return draw(); }
+  if ("save" in d) return attempt(async () => { const c = clip(), label = S.guess || c.l, note = $("#note").value.trim(); await api("label", { model:c.m, id:c.id, label, note }); c.l = label; c.n = note; step(1); });
+  if (d.run) { const t = local.tests.find(x => x.id === S.test); if (d.run === "try") return ask("Try 5 items?", "This uses a small amount of credit if they are not saved yet.", "Try 5", () => start("try")); return t.new ? ask("Run all?", `${t.name}: ${t.new} new, about ₹${t.cost.toFixed(2)} before GST from your Sarvam credits.`, "Run all", () => start("go")) : attempt(() => start("go")); }
+  if ("stop" in d) return attempt(() => api("stop", {}));
+  if (d.copy) return attempt(async () => { await navigator.clipboard.writeText(Object.values(local.posts).flat().find(p => p.id === d.copy).text); el.textContent = "Copied"; });
+  if ("export" in d) return attempt(async () => { const r = await api("export", {}); $("#exported").textContent = `Saved: ${r.path}`; });
+});
+document.addEventListener("change", event => {
+  const el = event.target, d = el.dataset;
+  if (el.id === "cause") { S.cause = el.value; draw(); }
+  if (el.id === "queue") { S.queue = el.value; S.guess = ""; audio.pause(); draw(); }
+  if (d.posted) attempt(async () => { await api("tick", { kind:"post", id:d.posted, done:el.checked }); await refresh(); draw(); });
+  if (d.check) attempt(async () => { await api("tick", { kind:"check", id:+d.check, done:el.checked }); await refresh(); draw(); });
+});
+document.addEventListener("keydown", event => {
+  const el = document.activeElement, arrow = { ArrowLeft:-1, ArrowRight:1 }[event.key];
+  if (event.ctrlKey || event.metaKey || event.altKey || $("#confirm").open || /INPUT|SELECT/.test(el.tagName)) return;
+  if (arrow && el.parentElement?.className === "cells") { const all = [...el.parentElement.children].filter(b => b.offsetParent), next = all[(all.indexOf(el) + arrow + all.length) % all.length]; event.preventDefault(); next.tabIndex = 0; return next.focus(); }
+  if (S.page !== "listen") return;
+  if (event.key === " " && (el.tagName !== "BUTTON" || el.id === "play")) { event.preventDefault(); $("#play").click(); }
+  else if (arrow) step(arrow);
+  else if ("1234".includes(event.key)) document.querySelectorAll("[data-guess]")[event.key - 1]?.click();
+});
+
+function route() {
+  const [page, tab] = location.hash.slice(1).split("-");
+  S.page = NAV[page] ? page : "sheet"; if (COMPARE[tab]) S.compare = tab;
+  S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
+}
+addEventListener("hashchange", () => { route(); $("#page").focus({ preventScroll:true }); });
+
+(async () => {
+  route();
+  if (!["localhost", "127.0.0.1"].includes(location.hostname)) return;
+  try { await refresh(); } catch { return; }  // opened by a plain web server: stay in public view
+  $("#mode").textContent = "On my PC"; D = await api("data"); draw();
+  if (local.job?.running) attempt(watchJob);
+})();
+</script>
+</body>
+</html>
