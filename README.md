@@ -64,6 +64,20 @@ Who got it wrong, by ear:
 
 Every result is in [results/](results/).
 
+## Human voice check
+
+A person read five of the same sentences, and Saaras transcribed them. A mistake here cannot come from Bulbul.
+
+| Sentence | Saaras on a human voice | What it shows |
+|---|---|---|
+| 1000 0000 0001 | 1000000001 | Saaras drops two zeros |
+| ₹10,05,00,050 | 10,05,50,000 | Saaras gets this amount wrong |
+| 7777777 | 7777777 | The extra sevens came from Bulbul v4 Flash |
+| ¾ பங்கு | முக்கால் பங்கு | Bulbul is the one skipping ¾ |
+| சாப்டியா | சாப்பிட்டியா | Saaras makes casual Tamil formal |
+
+Five clips from one speaker is a small check. Results are in [results/human.jsonl](results/human.jsonl).
+
 ## Text tasks on Sarvam 105B
 
 30 short questions about Tamil messages, each with one exact answer. `sarvam-105b-conversations` got **26 of 30** right,
@@ -87,7 +101,7 @@ Each question was asked once. Results are in [results/text_tasks.jsonl](results/
 | `normaliser.py` | Makes spoken and heard text comparable |
 | `runner.py` | Runs the cases and prints pass or fail |
 | `text_tasks.py`, `text_tasks.jsonl` | Runs and checks the Sarvam 105B questions |
-| `voice_clips.md` | Sentences a person will read, to separate speech errors from transcript errors |
+| `voice_check.py`, `voice_clips.md` | Transcribes the human recordings. The list has 20 sentences, and 5 were recorded |
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `labels.csv` | Failures labelled by listening: speech error or transcript error |
 

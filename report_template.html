@@ -68,9 +68,9 @@ This is a stress test, not a benchmark.</p>
 <h2>What Sarvam could fix first</h2>
 <ol>
 <li><strong>Repeated digits in Bulbul v4 Flash.</strong> Of its eight digit failures, five were Bulbul speaking it wrong, such as 7777777 spoken with 10 to 11 sevens. That can give a customer a wrong account or phone number.</li>
-<li><strong>The ¾ sign.</strong> Bulbul v4 Flash and v3 both skip it without a sound. Developers can write <span lang="ta">முக்கால்</span> in words for now.</li>
+<li><strong>Long numbers in Saaras.</strong> When a person read 1000 0000 0001 aloud, Saaras dropped two zeros. It also wrote ₹10,05,50,000 for ₹10,05,00,050. It wrote the same two wrong numbers for both Bulbul models.</li>
+<li><strong>The ¾ sign.</strong> Bulbul v4 Flash and v3 both skip it without a sound. When a person said <span lang="ta">முக்கால்</span>, Saaras wrote it down. Developers can write <span lang="ta">முக்கால்</span> in words for now.</li>
 <li><strong>AM and PM.</strong> For “10:50 AM <span lang="ta">முதல்</span> 1:20 PM”, both Bulbul models were labelled as speaking it wrong, and AM and PM are missing from both transcripts.</li>
-<li><strong>Long numbers in Saaras.</strong> It wrote ₹10,05,50,000 when ₹10,05,00,050 was spoken, and dropped two zeros from a 12-digit number that v3 spoke correctly.</li>
 <li><strong>Long numbers in Sarvam 105B.</strong> Asked for the last four digits of 10482 75936, it answered 75936.</li>
 </ol>
 </section>
@@ -86,6 +86,12 @@ This is a stress test, not a benchmark.</p>
 <h2>Who got it wrong?</h2>
 <p>One Tamil speaker labelled each failure by ear. Tanglish was the hardest to judge: 9 of its 18 failures are marked unsure.</p>
 <table id="labels"></table>
+</section>
+
+<section>
+<h2>Human voice check</h2>
+<p>A person read five of the same sentences, and Saaras transcribed them. A mistake here cannot come from Bulbul. Five clips from one speaker is a small check.</p>
+<div id="human-clips"></div>
 </section>
 
 <section>
@@ -122,7 +128,7 @@ This is a stress test, not a benchmark.</p>
 
 <script id="data" type="application/json">__DATA__</script>
 <script>
-const { models, categories, scores, failures, text, labelling } = JSON.parse(document.getElementById("data").textContent);
+const { models, categories, scores, failures, human, text, labelling } = JSON.parse(document.getElementById("data").textContent);
 const $ = id => document.getElementById(id);
 const LABELS = { speech: "Bulbul spoke it wrong", transcript: "Saaras wrote it wrong", checker: "Our checker was wrong", unsure: "Unsure which side" };
 const saved = JSON.parse(localStorage.getItem("sodhanai-labels") || "{}");
@@ -137,8 +143,8 @@ function add(parent, tag, text, className) {
 function clip(parent, f) {
   const row = add(parent, "article", "", "clip");
   const text = add(row, "div");
-  add(text, "h3", `${models[f.model]}, ${categories[f.category]}`);
-  add(text, "span", f.label ? LABELS[f.label] + (f.note && `: ${f.note}`) : "Not yet checked by ear", f.label ? "tag heard" : "tag");
+  add(text, "h3", `${models[f.model] || "Human voice"}, ${categories[f.category]}`);
+  add(text, "span", f.label ? LABELS[f.label] + (f.note && `: ${f.note}`) : f.note || "Not yet checked by ear", f.label || f.note ? "tag heard" : "tag");
   const dl = add(text, "dl");
   add(dl, "dt", "Expected");
   add(dl, "dd", f.expected).lang = "ta";
@@ -148,8 +154,8 @@ function clip(parent, f) {
   for (const [word, changed] of f.heard) { add(heard, changed ? "mark" : "span", word); heard.append(" "); }
   const audio = add(row, "audio");
   audio.controls = true; audio.preload = "none"; audio.src = f.audio;
-  audio.setAttribute("aria-label", `${models[f.model]} speaking: ${f.expected}`);
-  if (labelling && !f.label) {
+  audio.setAttribute("aria-label", `${models[f.model] || "Human voice"} speaking: ${f.expected}`);
+  if (labelling && !f.label && !f.note) {
     const box = add(row, "div", "", "label"), key = `${f.model} ${f.id}`;
     for (const value in LABELS) {
       const label = add(box, "label"), radio = add(label, "input");
@@ -198,6 +204,8 @@ for (const label in LABELS) {
   add(row, "th", LABELS[label]).scope = "row";
   for (const model in models) add(row, "td", String(failures.filter(f => f.model === model && f.label === label).length));
 }
+
+human.forEach(f => clip($("human-clips"), f));
 
 $("text-score").textContent = `${text.passed} of ${text.total}`;
 for (const t of text.misses) {

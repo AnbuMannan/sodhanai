@@ -17,6 +17,15 @@ MODELS = {"flash": "Bulbul v4 Flash", "v3": "Bulbul v3"}
 CATEGORIES = {"money": "Money", "datetime": "Dates and times", "digits": "Digits",
               "places": "Place names", "tanglish": "Tanglish", "kural": "Thirukkural"}
 
+# What each human recording shows, written after comparing it with the Bulbul clips
+HUMAN_NOTES = {
+    "digits-09": "Saaras dropped two zeros. All ten were read.",
+    "digits-23": "Saaras got it right, so the extra sevens came from Bulbul v4 Flash.",
+    "money-14": "Saaras wrote ₹10,05,50,000, the same mistake as on both Bulbul models.",
+    "money-24": "Saaras wrote முக்கால், so Bulbul is the one skipping the ¾ sign.",
+    "tanglish-06-mixed": "Saaras changed casual சாப்டியா to formal சாப்பிட்டியா.",
+}
+
 
 def load_results(name):
     lines = (ROOT / "results" / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()
@@ -68,6 +77,14 @@ def main():
     # Lead with clips that have a note, then speech errors, digits first
     failures.sort(key=lambda f: (not f["note"], f["label"] != "speech", f["category"] != "digits"))
 
+    human = []
+    for row in load_results("human"):
+        name = f"audio/human-{row['id']}.mp3"
+        save_mp3(ROOT / row["audio"], out / name)
+        human.append({"model": "human", "id": row["id"], "category": row["category"], "audio": name,
+                      "expected": row["spoken_text"], "heard": mark_changes(row["spoken_text"], row["heard"]),
+                      "label": "", "note": HUMAN_NOTES[row["id"]]})
+
     scores = []
     for key, name in [*CATEGORIES.items(), ("", "Total")]:
         counts = {m: Counter(r["result"] for r in rows if key in ("", r["category"])) for m, rows in results.items()}
@@ -79,7 +96,7 @@ def main():
                        for t in tasks if t["result"] != "pass"]}
 
     data = json.dumps({"models": MODELS, "categories": CATEGORIES, "scores": scores,
-                       "failures": failures, "text": text, "labelling": labelling}, ensure_ascii=False)
+                       "failures": failures, "human": human, "text": text, "labelling": labelling}, ensure_ascii=False)
     page = (ROOT / "report_template.html").read_text(encoding="utf-8")
     (out / "index.html").write_text(page.replace("__DATA__", data.replace("</", "<\\/")), encoding="utf-8")
     print(f"{out / 'index.html'}: {len(failures)} failures, {sum(bool(f['label']) for f in failures)} labelled by ear")
