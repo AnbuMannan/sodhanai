@@ -29,16 +29,19 @@ Every API response is saved in `cache/`, so running the same case again costs no
 
 ## First results (Day 1)
 
-40 cases on Bulbul v4 Flash with Saaras v4, one clip each. Not yet checked by ear.
+> **Not yet checked by ear.** A failure below may come from Bulbul, Saaras or our checker.
+
+150 cases on Bulbul v4 Flash with Saaras v4, one clip each.
 
 | Category | Pass | Sounds alike | Fail |
 |---|---|---|---|
-| Money | 7 | 0 | 0 |
-| Dates and times | 7 | 0 | 0 |
-| Digits | 7 | 0 | 0 |
-| Place names | 7 | 0 | 0 |
-| Tanglish | 4 | 0 | 2 |
-| Thirukkural | 1 | 1 | 4 |
+| Money | 23 | 0 | 2 |
+| Dates and times | 24 | 0 | 1 |
+| Digits | 17 | 0 | 8 |
+| Place names | 24 | 0 | 1 |
+| Tanglish | 15 | 0 | 10 |
+| Thirukkural | 6 | 4 | 15 |
+| **Total** | **109** | **4** | **37** |
 
 Every result is in [results/flash.jsonl](results/flash.jsonl).
 

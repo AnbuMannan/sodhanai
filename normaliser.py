@@ -122,7 +122,7 @@ VARIANTS = {name: names[0] for names in MONTHS for name in names}
 VARIANTS.update({name[:3]: names[0] for names in MONTHS for name in names if name.isascii()})
 VARIANTS.update({
     "sept": "செப்டம்பர்", "இலட்சம்": "லட்சம்", "இலட்சத்து": "லட்சத்து",
-    "ருபீஸ்": "ரூபாய்", "ரூபீஸ்": "ரூபாய்", "rupees": "ரூபாய்", "rs": "ரூபாய்",
+    "ருபீஸ்": "ரூபாய்", "ரூபீஸ்": "ரூபாய்", "ருபீசி": "ரூபாய்", "ரூபீசி": "ரூபாய்", "rupees": "ரூபாய்", "rs": "ரூபாய்",
     "பைசே": "பைசா", "paise": "பைசா", "percent": "சதவீதம்", "சதவிகிதம்": "சதவீதம்",
 })
 
@@ -189,8 +189,8 @@ def _numbers_to_digits(words):
     def flush():
         nonlocal total, current, last_multiplier, literal
         if literal is not None and last_multiplier is None:
-            # Keep leading zeros in IDs, but make 42.50 equal 42.5
-            out.append(_plain(literal) if "." in literal else literal)
+            # Keep leading zeros, but make 42.50 equal 42.5
+            out.append(literal.rstrip("0").rstrip(".") if "." in literal else literal)
         elif current is not None or last_multiplier is not None:
             out.append(_plain(total + (current or 0)))
         total, current, last_multiplier, literal = 0, None, None, None
@@ -213,6 +213,9 @@ def _numbers_to_digits(words):
             current, literal = Decimal(word), word
         elif word in NUMBER_WORDS or (word == "ஒரு" and following in MULTIPLIERS):
             value = NUMBER_WORDS.get(word, 1)
+            if (literal is None and current in TENS and 1000 <= value < 10000 and value % 1000 == 0):
+                current = (current + value // 1000) * 1000      # நாற்பத்து ஐந்தாயிரம் = 45,000
+                continue
             adds_on = current is not None and literal is None and current > 0 and value > 0 and (
                 (current % 100 == 0 and value < 100) or (current % 10 == 0 and value < 10)
                 or (current % 1000 == 0 and value < 1000)
@@ -246,11 +249,13 @@ def _contains(heard, answer):
 def _same_sound(text):
     """Merge spellings that sound alike in everyday Tamil.
 
-    Only these three: ற = ர, ந = ன, and the optional linking consonant between words
-    (கசடறக் கற்பவை = கசடற கற்பவை). Letters with clearly different sounds,
+    Only these: ற = ர, ந = ன, the optional linking consonant between words
+    (கசடறக் கற்பவை = கசடற கற்பவை), and a final ம் that changes before the next
+    word (எல்லாந் தலை = எல்லாம் தலை). Letters with clearly different sounds,
     such as ல/ள/ழ and ன/ண, are never merged.
     """
     text = re.sub("([கசதப])் (?=\\1)", " ", text)
+    text = re.sub("ங்(?= க)|ஞ்(?= ச)|ந்(?= த)", "ம்", text)
     text = re.sub("(?<!ற்)ற(?!்)", "ர", text)      # ற்ற and ற் have their own sound
     return text.replace("ந", "ன")
 

@@ -63,7 +63,7 @@
 {"id": "digits-13", "category": "digits", "spoken_text": "தொலைபேசி எண் +91 10203 04050.", "accepted_answers": ["911020304050"]}
 {"id": "digits-14", "category": "digits", "spoken_text": "இலவச எண் 1800 000 0417.", "accepted_answers": ["18000000417"]}
 {"id": "digits-15", "category": "digits", "spoken_text": "பார்சல் எண் AB12CD3456.", "accepted_answers": ["AB12CD3456", "ஏபி 12 சிடி 3456"]}
-{"id": "digits-16", "category": "digits", "spoken_text": "வண்டி எண் TN 00 XQ 0417.", "accepted_answers": ["TN00XQ0417", "டிஎன் 00 எக்ஸ்கியூ 0417"]}
+{"id": "digits-16", "category": "digits", "spoken_text": "வண்டி எண் TN 00 XQ 0417.", "accepted_answers": ["TN00XQ0417", "டிஎன் 00 எக்ஸ்கியூ 0417", "டிஎன் 00 எக்ஸ் க்யூ 0417"]}
 {"id": "digits-17", "category": "digits", "spoken_text": "விண்ணப்ப எண் 2026/TN/00891.", "accepted_answers": ["2026 TN 00891", "2026 டிஎன் 00891"]}
 {"id": "digits-18", "category": "digits", "spoken_text": "சர்வர் முகவரி 192.168.1.10.", "accepted_answers": ["192.168.1.10", "192 168 1 10"]}
 {"id": "digits-19", "category": "digits", "spoken_text": "மென்பொருள் பதிப்பு 4.10.2.", "accepted_answers": ["4.10.2", "4 10 2"]}
@@ -118,8 +118,8 @@
 {"id": "tanglish-09-mixed", "category": "tanglish", "pair": "tanglish-09", "spoken_text": "நான் இப்போ தான் station-ல இறங்கினேன்.", "accepted_answers": ["நான் இப்போ தான் station-ல இறங்கினேன்."]}
 {"id": "tanglish-10-roman", "category": "tanglish", "pair": "tanglish-10", "spoken_text": "Project deadline naalaikku, innum code mudiyala.", "accepted_answers": ["Project deadline நாளைக்கு, இன்னும் code முடியல."]}
 {"id": "tanglish-10-mixed", "category": "tanglish", "pair": "tanglish-10", "spoken_text": "Project deadline நாளைக்கு, இன்னும் code முடியல.", "accepted_answers": ["Project deadline நாளைக்கு, இன்னும் code முடியல."]}
-{"id": "tanglish-11-roman", "category": "tanglish", "pair": "tanglish-11", "spoken_text": "Un number ku OTP varalanna sollu.", "accepted_answers": ["உன் number-க்கு OTP வரலன்னா சொல்லு."]}
-{"id": "tanglish-11-mixed", "category": "tanglish", "pair": "tanglish-11", "spoken_text": "உன் number-க்கு OTP வரலன்னா சொல்லு.", "accepted_answers": ["உன் number-க்கு OTP வரலன்னா சொல்லு."]}
+{"id": "tanglish-11-roman", "category": "tanglish", "pair": "tanglish-11", "spoken_text": "Un number ku OTP varalanna sollu.", "accepted_answers": ["உன் number-க்கு OTP வரலன்னா சொல்லு.", "உன் number-க்கு OTP வரலைன்னா சொல்லு."]}
+{"id": "tanglish-11-mixed", "category": "tanglish", "pair": "tanglish-11", "spoken_text": "உன் number-க்கு OTP வரலன்னா சொல்லு.", "accepted_answers": ["உன் number-க்கு OTP வரலன்னா சொல்லு.", "உன் number-க்கு OTP வரலைன்னா சொல்லு."]}
 {"id": "tanglish-12-mixed", "category": "tanglish", "spoken_text": "Password மறந்துட்டேன், reset link அனுப்புங்க.", "accepted_answers": ["Password மறந்துட்டேன், reset link அனுப்புங்க."]}
 {"id": "tanglish-13-mixed", "category": "tanglish", "spoken_text": "Rate கொஞ்சம் கம்மி பண்ணுங்க அண்ணா, bulk-ஆ வாங்குறேன்.", "accepted_answers": ["Rate கொஞ்சம் கம்மி பண்ணுங்க அண்ணா, bulk-ஆ வாங்குறேன்."]}
 {"id": "tanglish-14-mixed", "category": "tanglish", "spoken_text": "Weekend-ல ECR பக்கம் ஒரு drive போலாமா?", "accepted_answers": ["Weekend-ல ECR பக்கம் ஒரு drive போலாமா?"]}
