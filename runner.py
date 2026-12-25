@@ -8,7 +8,7 @@ import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from normaliser import check, normalise
+from normaliser import judge, normalise
 from sarvam_api import (ROOT, STT_PRICE_PER_MINUTE, TTS_PRICE_PER_1000_CHARS, ApiError,
                         is_spoken, speak, transcribe)
 
@@ -17,7 +17,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 # Bulbul needs preprocessing switched on to read printed numbers properly.
 PREPROCESS = {"money", "datetime", "digits"}
 SMALL_RUN = 10
-WORKERS = 4  # stays well under the 150 requests/minute limit
+WORKERS = 6  # stays well under the 150 requests/minute limit
 SECONDS_PER_CLIP = 6  # rough guess, used only for the estimate
 
 
@@ -43,7 +43,7 @@ def run_case(case, label):
     heard = transcribe(audio, label)
     return {
         "id": case["id"], "category": case["category"], "model": label,
-        "passed": check(heard, case["accepted_answers"]),
+        "result": judge(heard, case["accepted_answers"]),
         "spoken_text": case["spoken_text"], "accepted_answers": case["accepted_answers"],
         "heard": heard, "heard_normalised": normalise(heard),
         "audio": audio.relative_to(ROOT).as_posix(),
@@ -55,6 +55,13 @@ def try_case(case, label):
         return run_case(case, label)
     except ApiError as error:
         return {"id": case["id"], "error": str(error)}
+
+
+def show_summary(results):
+    print(f"{'':10} pass  alike  fail")
+    for category in [*dict.fromkeys(r["category"] for r in results), "total"]:
+        group = [r["result"] for r in results if category in (r["category"], "total")]
+        print(f"{category:10} {group.count('pass'):4} {group.count('alike'):6} {group.count('fail'):5}")
 
 
 def main():
@@ -86,15 +93,16 @@ def main():
             print(f"ERROR {result['id']}: {result['error']}\n")
             continue
         results.append(result)
-        print(f"{'PASS' if result['passed'] else 'FAIL'} {result['id']}\n"
+        print(f"{result['result'].upper()} {result['id']}\n"
               f"  spoken: {result['spoken_text']}\n  heard:  {result['heard']}\n")
 
     folder = ROOT / ("private" if args.model == "beta" else "results")
     folder.mkdir(exist_ok=True)
     text = "\n".join(json.dumps(r, ensure_ascii=False) for r in results)
     (folder / f"{args.model}.jsonl").write_text(text + "\n", encoding="utf-8")
-    print(f"{sum(r['passed'] for r in results)} of {len(results)} passed, "
-          f"{len(cases) - len(results)} errors")
+    show_summary(results)
+    if len(results) < len(cases):
+        print(f"{len(cases) - len(results)} errors")
 
 
 if __name__ == "__main__":

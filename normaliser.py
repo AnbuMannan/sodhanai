@@ -135,7 +135,7 @@ def _clean(text):
     text = "".join(str(ord(c) - 0x0BE6) if "௦" <= c <= "௯" else c for c in text)
     text = text.replace("ஶ்ரீ", "ஸ்ரீ").replace("ஃப", "ப")       # ஆஃபீஸ் = ஆபீஸ்
     text = DATE.sub(_date_to_words, text)
-    text = CLOCK.sub(r"\1:\2", text)
+    text = CLOCK.sub(lambda m: f"{int(m[1])}:{m[2]}", text)    # 09.30 மணி -> 9:30 மணி
     text = re.sub(r"(?<=\d),(?=\d)", "", text)                 # 5,00,000 -> 500000
     text = re.sub(r"(?<=\d)\s*-?\s*(ஆம்|ம்)\s+தேதி", " ", text)  # 15ஆம் தேதி -> 15
     text = re.sub(r"(?<!\d)[.:]|[.:](?!\d)", " ", text)        # keep 42.5 and 6:45
@@ -201,10 +201,10 @@ def normalise(text):
     return " ".join(_numbers_to_digits(_clean(text)))
 
 
-def contains_answer(heard, answer):
+def _contains(heard, answer):
     """True if the answer appears in the heard text. Spacing does not matter,
     but 500 must not match inside 1500."""
-    heard, answer = (normalise(t).replace(" ", "") for t in (heard, answer))
+    heard, answer = heard.replace(" ", ""), answer.replace(" ", "")
     if not answer:
         return False
     before = r"(?<!\d)(?<!\d\.)" if answer[0].isdigit() else ""
@@ -212,6 +212,24 @@ def contains_answer(heard, answer):
     return re.search(before + re.escape(answer) + after, heard) is not None
 
 
-def check(heard, accepted_answers):
-    """True if any accepted answer appears in the heard text."""
-    return any(contains_answer(heard, answer) for answer in accepted_answers)
+def _same_sound(text):
+    """Merge spellings that sound alike in everyday Tamil.
+
+    Only these three: ற = ர, ந = ன, and the optional linking consonant between words
+    (கசடறக் கற்பவை = கசடற கற்பவை). Letters with clearly different sounds,
+    such as ல/ள/ழ and ன/ண, are never merged.
+    """
+    text = re.sub("([கசதப])் (?=\\1)", " ", text)
+    text = re.sub("(?<!ற்)ற(?!்)", "ர", text)      # ற்ற and ற் have their own sound
+    return text.replace("ந", "ன")
+
+
+def judge(heard, accepted_answers):
+    """Return "pass", "alike" (sounds the same, spelled differently) or "fail"."""
+    heard = normalise(heard)
+    answers = [normalise(answer) for answer in accepted_answers]
+    if any(_contains(heard, answer) for answer in answers):
+        return "pass"
+    if any(_contains(_same_sound(heard), _same_sound(answer)) for answer in answers):
+        return "alike"
+    return "fail"

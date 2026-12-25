@@ -6,9 +6,9 @@
 # Beta model audio and results stay on this computer
 private/
 
-# Saved API responses and run outputs
+# Saved API responses and the usage log
 cache/
-results/
+results/usage.jsonl
 
 __pycache__/
 *.pyc

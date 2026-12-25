@@ -27,6 +27,21 @@ python runner.py --limit 5
 
 Every API response is saved in `cache/`, so running the same case again costs nothing.
 
+## First results (Day 1)
+
+40 cases on Bulbul v4 Flash with Saaras v4, one clip each. Not yet checked by ear.
+
+| Category | Pass | Sounds alike | Fail |
+|---|---|---|---|
+| Money | 7 | 0 | 0 |
+| Dates and times | 7 | 0 | 0 |
+| Digits | 7 | 0 | 0 |
+| Place names | 7 | 0 | 0 |
+| Tanglish | 4 | 0 | 2 |
+| Thirukkural | 1 | 1 | 4 |
+
+Every result is in [results/flash.jsonl](results/flash.jsonl).
+
 ## Files
 
 | File | What it does |
@@ -39,8 +54,13 @@ Every API response is saved in `cache/`, so running the same case again costs no
 ## Limits
 
 - A failure can come from Bulbul, from Saaras or from our checker. Failures are labelled by ear before any claim is made.
+- "Sounds alike" means the heard spelling differs but sounds the same in everyday Tamil, such as கசடறக் and கசடரக். It is counted apart from failures.
 - A pass does not prove perfect audio, because Saaras may correct a small slip.
 - Bulbul's output varies, so one clip is one sample.
+
+## Sources
+
+Thirukkural lines are public classic text, checked against [tk120404/thirukkural](https://github.com/tk120404/thirukkural).
 
 ## About
 

@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 import os
+import threading
 import time
 import wave
 from datetime import datetime
@@ -45,6 +46,16 @@ class ApiError(Exception):
     pass
 
 
+_thread = threading.local()
+
+
+def _session():
+    """One open connection per worker, so each call skips the slow connection setup."""
+    if not hasattr(_thread, "session"):
+        _thread.session = requests.Session()
+    return _thread.session
+
+
 def _hide_secrets(text):
     for name in ("SARVAM_API_KEY", "BETA_TTS_MODEL"):
         if os.environ.get(name):
@@ -58,10 +69,10 @@ def _post(path, **kwargs):
         raise ApiError("SARVAM_API_KEY is empty. Paste it into .env")
     for attempt in range(5):
         try:
-            response = requests.post(
+            response = _session().post(
                 BASE_URL + path, headers={"api-subscription-key": key}, timeout=90, **kwargs
             )
-        except requests.ConnectionError:    # internet dropped, so nothing was billed
+        except requests.ConnectionError:    # internet dropped
             if attempt == 4:
                 raise ApiError("No connection to api.sarvam.ai")
             time.sleep(2**attempt)
