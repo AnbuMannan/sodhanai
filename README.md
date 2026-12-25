@@ -53,8 +53,8 @@ Who got it wrong, by ear:
 
 | Label | Bulbul v4 Flash | Bulbul v3 |
 |---|---|---|
-| Bulbul spoke it wrong | 23 | 15 |
-| Saaras wrote it wrong | 6 | 7 |
+| Bulbul spoke it wrong | 22 | 15 |
+| Saaras wrote it wrong | 7 | 7 |
 | Our checker was wrong | 0 | 0 |
 | Unsure | 8 | 8 |
 
