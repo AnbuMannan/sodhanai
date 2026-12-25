@@ -1,0 +1,217 @@
+"""Make two Tamil texts comparable, so only real mistakes count as failures.
+
+Examples that must become equal:
+    ஐநூறு             -> 500
+    ₹5,00,000         -> 500000
+    ஐந்து லட்சம்        -> 500000
+    15/03/2026        -> 15 மார்ச் 2026
+"""
+import re
+import unicodedata
+from decimal import Decimal
+
+# ---------- Number words ----------
+
+UNITS = {
+    1: ["ஒன்று", "ஒண்ணு", "one"],
+    2: ["இரண்டு", "ரெண்டு", "two"],
+    3: ["மூன்று", "மூணு", "three"],
+    4: ["நான்கு", "நாலு", "four"],
+    5: ["ஐந்து", "அஞ்சு", "five"],
+    6: ["ஆறு", "six"],
+    7: ["ஏழு", "seven"],
+    8: ["எட்டு", "eight"],
+    9: ["ஒன்பது", "nine"],
+}
+TEENS = {
+    10: ["பத்து", "ten"],
+    11: ["பதினொன்று", "பதினொன்னு", "eleven"],
+    12: ["பன்னிரண்டு", "பன்னிரெண்டு", "twelve"],
+    13: ["பதிமூன்று", "பதிமூணு", "thirteen"],
+    14: ["பதினான்கு", "பதினாலு", "fourteen"],
+    15: ["பதினைந்து", "பதினஞ்சு", "fifteen"],
+    16: ["பதினாறு", "sixteen"],
+    17: ["பதினேழு", "seventeen"],
+    18: ["பதினெட்டு", "eighteen"],
+    19: ["பத்தொன்பது", "nineteen"],
+}
+# value: (plain word, stem used when another number follows, English)
+TENS = {
+    20: ("இருபது", "இருபத்த", "twenty"),
+    30: ("முப்பது", "முப்பத்த", "thirty"),
+    40: ("நாற்பது", "நாற்பத்த", "forty"),
+    50: ("ஐம்பது", "ஐம்பத்த", "fifty"),
+    60: ("அறுபது", "அறுபத்த", "sixty"),
+    70: ("எழுபது", "எழுபத்த", "seventy"),
+    80: ("எண்பது", "எண்பத்த", "eighty"),
+    90: ("தொண்ணூறு", "தொண்ணூற்ற", "ninety"),
+}
+# Endings that join to a tens stem: இருபத்த + ைந்து = இருபத்தைந்து
+JOINED_UNITS = {
+    1: ["ொன்று", "ொண்ணு"],
+    2: ["ிரண்டு", "ிரெண்டு"],
+    3: ["ுமூன்று", "ிமூன்று", "ிமூணு"],
+    4: ["ுநான்கு", "ிநான்கு", "ிநாலு"],
+    5: ["ைந்து", "ஞ்சு"],
+    6: ["ாறு"],
+    7: ["ேழு"],
+    8: ["ெட்டு"],
+    9: ["ொன்பது"],
+}
+HUNDREDS = {
+    100: ["நூறு"],
+    200: ["இருநூறு", "இரண்டுநூறு"],
+    300: ["முந்நூறு", "முன்னூறு"],
+    400: ["நானூறு"],
+    500: ["ஐநூறு", "ஐந்நூறு"],
+    600: ["அறுநூறு"],
+    700: ["எழுநூறு"],
+    800: ["எண்ணூறு", "எண்நூறு"],
+}
+
+
+def _build_number_words():
+    words = {w: 0 for w in ("பூஜ்யம்", "பூஜ்ஜியம்", "சைபர்", "zero")}
+    for table in (UNITS, TEENS):
+        for value, names in table.items():
+            words.update({name: value for name in names})
+    for value, (plain, stem, english) in TENS.items():
+        words.update({plain: value, stem + "ு": value, stem + "ி": value, english: value})
+        for unit, endings in JOINED_UNITS.items():
+            words.update({stem + ending: value + unit for ending in endings})
+
+    # Words ending in ு join with "thousand" and "half":
+    # பத்து -> பத்தாயிரம் (10,000), இரண்டு -> இரண்டரை (2.5)
+    for word, value in list(words.items()):
+        if value and word.endswith("ு"):
+            for ending in ("ாயிரம்", "ாயிரத்து", "ாயிரத்தி"):
+                words[word[:-1] + ending] = value * 1000
+            words[word[:-1] + "ரை"] = Decimal(value) + Decimal("0.5")
+    words.update({"மூவாயிரம்": 3000, "ஐயாயிரம்": 5000, "ஐயாயிரத்து": 5000, "அரை": Decimal("0.5")})
+
+    for value, names in HUNDREDS.items():
+        for name in names:
+            stem = name[: -len("று")]
+            words.update({name: value, stem + "ற்று": value, stem + "ற்றி": value, stem + "த்தி": value})
+    words.update({"தொள்ளாயிரம்": 900, "தொள்ளாயிரத்து": 900, "தொள்ளாயிரத்தி": 900})
+    return words
+
+
+NUMBER_WORDS = _build_number_words()
+
+MULTIPLIERS = {
+    "hundred": 100,
+    "ஆயிரம்": 1000, "ஆயிரத்து": 1000, "ஆயிரத்தி": 1000, "thousand": 1000,
+    "லட்சம்": 10**5, "லட்சத்து": 10**5, "லட்சத்தி": 10**5, "லட்ச": 10**5,
+    "lakh": 10**5, "lakhs": 10**5,
+    "கோடி": 10**7, "கோடியே": 10**7, "crore": 10**7, "crores": 10**7,
+}
+
+# ---------- Dates and spelling variants ----------
+
+MONTHS = [
+    ["ஜனவரி", "january"], ["பிப்ரவரி", "பெப்ரவரி", "february"], ["மார்ச்", "march"],
+    ["ஏப்ரல்", "april"], ["மே", "may"], ["ஜூன்", "june"], ["ஜூலை", "july"],
+    ["ஆகஸ்ட்", "ஆகஸ்டு", "august"], ["செப்டம்பர்", "september"],
+    ["அக்டோபர்", "october"], ["நவம்பர்", "november"], ["டிசம்பர்", "december"],
+]
+VARIANTS = {name: names[0] for names in MONTHS for name in names}
+VARIANTS.update({"இலட்சம்": "லட்சம்", "இலட்சத்து": "லட்சத்து"})
+
+DATE = re.compile(r"(?<!\d)(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?!\d)")
+CLOCK = re.compile(r"(?<!\d)(\d{1,2})[.:](\d{2})(?=\s*மணி)")
+
+
+def _date_to_words(match):
+    day, month, year = (int(part) for part in match.groups())
+    if not 1 <= month <= 12:
+        return match.group(0)
+    return f" {day} {MONTHS[month - 1][0]} {year} "
+
+
+def _clean(text):
+    text = unicodedata.normalize("NFC", text).lower()
+    text = re.sub("[\u200b-\u200f\ufeff]", "", text)          # invisible characters
+    text = "".join(str(ord(c) - 0x0BE6) if "௦" <= c <= "௯" else c for c in text)
+    text = text.replace("ஶ்ரீ", "ஸ்ரீ").replace("ஃப", "ப")       # ஆஃபீஸ் = ஆபீஸ்
+    text = DATE.sub(_date_to_words, text)
+    text = CLOCK.sub(r"\1:\2", text)
+    text = re.sub(r"(?<=\d),(?=\d)", "", text)                 # 5,00,000 -> 500000
+    text = re.sub(r"(?<=\d)\s*-?\s*(ஆம்|ம்)\s+தேதி", " ", text)  # 15ஆம் தேதி -> 15
+    text = re.sub(r"(?<!\d)[.:]|[.:](?!\d)", " ", text)        # keep 42.5 and 6:45
+    text = re.sub(r"[^\w\s.:\u0B80-\u0BFF]|_", " ", text)
+    text = re.sub(r"(?<=\d)(?=[^\W\d]|[\u0B80-\u0BFF])", " ", text)   # tn4821 -> tn 4821
+    text = re.sub(r"(?<=[^\W\d]|[\u0B80-\u0BFF])(?=\d)", " ", text)
+    return [VARIANTS.get(word, word) for word in text.split() if word != "மாதம்"]
+
+
+def _plain(number):
+    text = format(Decimal(number), "f")
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
+def _numbers_to_digits(words):
+    """Turn runs of number words into digits. Digits read one by one stay separate."""
+    out = []
+    total, current, last_multiplier, literal = 0, None, None, None
+
+    def flush():
+        nonlocal total, current, last_multiplier, literal
+        if literal is not None and last_multiplier is None:
+            # Keep leading zeros in IDs, but make 42.50 equal 42.5
+            out.append(_plain(literal) if "." in literal else literal)
+        elif current is not None or last_multiplier is not None:
+            out.append(_plain(total + (current or 0)))
+        total, current, last_multiplier, literal = 0, None, None, None
+
+    for i, word in enumerate(words):
+        following = words[i + 1] if i + 1 < len(words) else ""
+        if word in MULTIPLIERS:
+            size = MULTIPLIERS[word]
+            if size == 100:
+                current = (current or 1) * 100
+            else:
+                if last_multiplier is not None and size >= last_multiplier:
+                    flush()
+                total += (1 if current is None else current) * size
+                current, last_multiplier = None, size
+            literal = None
+        elif re.fullmatch(r"\d+(\.\d+)?", word):
+            if current is not None:
+                flush()
+            current, literal = Decimal(word), word
+        elif word in NUMBER_WORDS or (word == "ஒரு" and following in MULTIPLIERS):
+            value = NUMBER_WORDS.get(word, 1)
+            adds_on = current is not None and literal is None and current > 0 and value > 0 and (
+                (current % 100 == 0 and value < 100) or (current % 10 == 0 and value < 10)
+                or (current % 1000 == 0 and value < 1000)
+            )
+            if current is not None and not adds_on:
+                flush()
+            current = value if current is None else current + value
+        else:
+            flush()
+            out.append(word)
+    flush()
+    return out
+
+
+def normalise(text):
+    """Readable normalised text, with single spaces."""
+    return " ".join(_numbers_to_digits(_clean(text)))
+
+
+def contains_answer(heard, answer):
+    """True if the answer appears in the heard text. Spacing does not matter,
+    but 500 must not match inside 1500."""
+    heard, answer = (normalise(t).replace(" ", "") for t in (heard, answer))
+    if not answer:
+        return False
+    before = r"(?<!\d)(?<!\d\.)" if answer[0].isdigit() else ""
+    after = r"(?!\d|[.:]\d)" if answer[-1].isdigit() else ""
+    return re.search(before + re.escape(answer) + after, heard) is not None
+
+
+def check(heard, accepted_answers):
+    """True if any accepted answer appears in the heard text."""
+    return any(contains_answer(heard, answer) for answer in accepted_answers)

@@ -1,0 +1,15 @@
+# Secrets: API key and beta model ID
+.env
+.env.*
+!.env.example
+
+# Beta model audio and results stay on this computer
+private/
+
+# Saved API responses and run outputs
+cache/
+results/
+
+__pycache__/
+*.pyc
+.venv/

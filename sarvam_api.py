@@ -1,0 +1,153 @@
+"""The Sarvam API calls: Bulbul (speech), Saaras (transcription), Sarvam 105B (text).
+
+Every response is saved to disk. Asking for the same thing again costs nothing.
+"""
+import base64
+import hashlib
+import json
+import os
+import time
+import wave
+from datetime import datetime
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).parent
+BASE_URL = "https://api.sarvam.ai"
+RETRY_STATUSES = {429, 500, 502, 503, 504}
+
+# Pay-as-you-go list prices in rupees, before GST (docs, Dec 2026).
+TTS_PRICE_PER_1000_CHARS = {"flash": 2.00, "v3": 3.00}
+STT_PRICE_PER_MINUTE = 0.49
+
+
+def _load_env():
+    env_file = ROOT / ".env"
+    if env_file.exists():
+        for line in env_file.read_text(encoding="utf-8-sig").splitlines():
+            name, separator, value = line.partition("=")
+            if separator and not name.strip().startswith("#"):
+                os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
+
+
+_load_env()
+
+# The early-access model ID lives only in .env. Its files stay in private/.
+TTS_MODELS = {
+    "flash": {"model": "bulbul:v4-flash", "speaker": "gokul_ta_narration"},
+    "v3": {"model": "bulbul:v3", "speaker": "gokul"},
+    "beta": {"model": os.environ.get("BETA_TTS_MODEL", ""), "speaker": "gokul_ta_narration"},
+}
+
+
+class ApiError(Exception):
+    pass
+
+
+def _hide_secrets(text):
+    for name in ("SARVAM_API_KEY", "BETA_TTS_MODEL"):
+        if os.environ.get(name):
+            text = text.replace(os.environ[name], f"<{name}>")
+    return text
+
+
+def _post(path, **kwargs):
+    key = os.environ.get("SARVAM_API_KEY")
+    if not key:
+        raise ApiError("SARVAM_API_KEY is empty. Paste it into .env")
+    for attempt in range(5):
+        try:
+            response = requests.post(
+                BASE_URL + path, headers={"api-subscription-key": key}, timeout=90, **kwargs
+            )
+        except requests.ConnectionError:    # internet dropped, so nothing was billed
+            if attempt == 4:
+                raise ApiError("No connection to api.sarvam.ai")
+            time.sleep(2**attempt)
+            continue
+        except requests.Timeout:            # may have been billed, so do not repeat it
+            raise ApiError("No reply within 90 seconds")
+        if response.ok:
+            return response.json()
+        if response.status_code not in RETRY_STATUSES or attempt == 4:
+            raise ApiError(f"{response.status_code}: {_hide_secrets(response.text[:500])}")
+        time.sleep(float(response.headers.get("Retry-After") or 2**attempt))
+
+
+def _cache_path(label, kind, request):
+    folder = ROOT / ("private/cache" if label == "beta" else "cache") / kind
+    folder.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(request, sort_keys=True, ensure_ascii=False)
+    return folder / hashlib.sha256(text.encode("utf-8")).hexdigest()[:20]
+
+
+def _save_json(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _log_usage(label, kind, amount, unit, rupees):
+    folder = ROOT / ("private" if label == "beta" else "results")
+    folder.mkdir(exist_ok=True)
+    entry = {"time": datetime.now().isoformat(timespec="seconds"), "model": label,
+             "kind": kind, "amount": amount, "unit": unit, "estimated_rupees": rupees}
+    with open(folder / "usage.jsonl", "a", encoding="utf-8") as log:
+        log.write(json.dumps(entry) + "\n")
+
+
+def _seconds(audio_path):
+    with wave.open(str(audio_path)) as audio:
+        return audio.getnframes() / audio.getframerate()
+
+
+def _speak_request(text, label, preprocess, take):
+    request = {"text": text, "language_code": "ta-IN", "enable_preprocessing": preprocess,
+               **TTS_MODELS[label]}
+    # take > 1 asks for a fresh recording of the same text
+    return request, _cache_path(label, "tts", {**request, "take": take}).with_suffix(".wav")
+
+
+def is_spoken(text, label, preprocess=False, take=1):
+    return _speak_request(text, label, preprocess, take)[1].exists()
+
+
+def speak(text, label, preprocess=False, take=1):
+    """Text to speech. Returns the path of the saved wav file."""
+    request, audio_path = _speak_request(text, label, preprocess, take)
+    if not request["model"]:
+        raise ApiError("BETA_TTS_MODEL is empty. Paste it into .env")
+    if not audio_path.exists():
+        response = _post("/text-to-speech", json=request)
+        audio = base64.b64decode(response.pop("audios")[0])
+        _save_json(audio_path.with_suffix(".json"), response)
+        audio_path.write_bytes(audio)
+        price = TTS_PRICE_PER_1000_CHARS.get(label)
+        _log_usage(label, "tts", len(text), "characters", price and round(len(text) * price / 1000, 4))
+    return audio_path
+
+
+def transcribe(audio_path, label, mode="transcribe"):
+    """Speech to text with Saaras v4. Returns the transcript."""
+    audio = Path(audio_path).read_bytes()
+    request = {"model": "saaras:v4", "language_code": "ta-IN", "mode": mode}
+    path = _cache_path(label, "stt", {**request, "audio": hashlib.sha256(audio).hexdigest()})
+    path = path.with_suffix(".json")
+    if not path.exists():
+        files = {"file": (Path(audio_path).name, audio, "audio/wav")}
+        _save_json(path, _post("/speech-to-text", data=request, files=files))
+        seconds = _seconds(audio_path)
+        _log_usage(label, "stt", round(seconds, 2), "seconds",
+                   round(seconds * STT_PRICE_PER_MINUTE / 60, 4))
+    return json.loads(path.read_text(encoding="utf-8"))["transcript"]
+
+
+def chat(prompt, model="sarvam-105b-conversations"):
+    """Ask Sarvam 105B. Returns the reply text."""
+    request = {"model": model, "temperature": 0, "max_tokens": 200,
+               "messages": [{"role": "user", "content": prompt}]}
+    path = _cache_path("public", "chat", request).with_suffix(".json")
+    if not path.exists():
+        response = _post("/v2/chat/completions", json=request)
+        _save_json(path, response)
+        _log_usage(model, "chat", response.get("usage", {}).get("total_tokens"), "tokens", None)
+    return json.loads(path.read_text(encoding="utf-8"))["choices"][0]["message"]["content"]
