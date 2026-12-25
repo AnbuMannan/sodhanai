@@ -2,7 +2,7 @@
 
 A stress test for Sarvam AI in real Tamil. It is a stress test, **not a benchmark**.
 
-**Status:** Day 1 of the Sarvam Year-End Hackathon (Dec 25-29, 2026). Work in progress.
+**Status:** Built for the Sarvam Year-End Hackathon (Dec 25-30, 2026). Work in progress.
 
 **Report with playable clips:** https://anbumannan.github.io/sodhanai/
 
@@ -19,19 +19,50 @@ The test sentences cover money, dates and times, long digit strings, Tamil Nadu 
 
 ## Run it
 
-Needs Python 3.10+ and a [Sarvam API key](https://indus.sarvam.ai/key-management).
+**You need:** Python 3.10 or newer, and a [Sarvam API key](https://indus.sarvam.ai/key-management). Building the report also needs
+[ffmpeg](https://ffmpeg.org/download.html).
+
+**1. Get the code**
 
 ```
+git clone https://github.com/AnbuMannan/sodhanai.git
+cd sodhanai
 pip install -r requirements.txt
-cp .env.example .env          # then paste your key into .env
-python test_normaliser.py     # free, no API calls
-python runner.py --plan       # shows cost and what is already saved
-python runner.py --limit 5
-python text_tasks.py          # shows cost, add --go to run
-python product_tests.py mayura          # tries 5 items, add --go for all
 ```
 
-Every API response is saved in `cache/`, so running the same case again costs nothing.
+**2. Check that it works, free and without a key**
+
+```
+python test_normaliser.py
+```
+
+The last line should say `52 of 52 correct`.
+
+**3. Add your key**
+
+Copy `.env.example` to `.env` (`cp .env.example .env`, or `copy .env.example .env` on Windows), open `.env`, and paste your key
+after `SARVAM_API_KEY=`. Git ignores this file.
+
+**4. Try five sentences**, which costs less than ₹1
+
+```
+python runner.py --limit 5
+```
+
+Each sentence prints what was spoken, what was heard, and PASS, ALIKE or FAIL.
+
+**5. Run everything.** Without `--go` (or `--plan` for the first one), these show the cost or try a few items.
+
+| Command | What it runs |
+|---|---|
+| `python runner.py --plan`, then `--go` | 150 sentences on Bulbul v4 Flash. Add `--model v3` for v3 |
+| `python text_tasks.py --go` | 30 questions for Sarvam 105B |
+| `python product_tests.py mayura --go` | One added product. Run it without a name to list them |
+| `python language_test.py --go` | Numbers, amounts and a date in ten languages |
+| `python build_report.py` | Rebuilds `docs/index.html` from the saved results. Free |
+
+Every API response is saved in `cache/`, so running the same thing again costs nothing.
+Files in `results/` change only after a full run with no errors.
 
 ## First results (Day 1)
 
@@ -95,12 +126,42 @@ and never added extra words. The four it missed:
 
 Each question was asked once. Results are in [results/text_tasks.jsonl](results/text_tasks.jsonl).
 
+## Is it only Tamil? Ten languages
+
+The same six values, in simple sentences in ten Indian languages. Bulbul speaks, Saaras writes. Shown as right / total.
+
+| Value | Bulbul v4 Flash (9 languages) | Bulbul v3 (10 languages) |
+|---|---|---|
+| 1111 2222 3333 4444 | 6 / 9 | 7 / 10 |
+| 1000 0000 0001 | **0 / 9** | **0 / 10** |
+| 7777777 | 5 / 9 | 5 / 10 |
+| ₹10,05,00,050 | **0 / 9** | 1 / 10 |
+| ₹25,50,000 | 9 / 9 | 10 / 10 |
+| 15/03/2026 | 9 / 9 | 10 / 10 |
+
+| Language, out of 6 | Bulbul v4 Flash | Bulbul v3 |
+|---|---|---|
+| Hindi | 4 | 3 |
+| Bengali | 2 | 3 |
+| Telugu | 4 | 4 |
+| Kannada | 4 | 3 |
+| Malayalam | 3 | 3 |
+| Marathi | 4 | 3 |
+| Gujarati | 3 | 4 |
+| Punjabi | 3 | 3 |
+| Odia | no voice | 3 |
+| Tamil | 2 | 4 |
+
+Each clip was recorded once and compared by script, not by ear, so a miss can come from Bulbul or from Saaras.
+AI wrote the sentences in the nine other languages, and native speakers have not checked them.
+Sentences are in [languages.json](languages.json), results in [results/languages.jsonl](results/languages.jsonl).
+
 ## Nine Sarvam products
 
 | Product | Model or endpoint | Where it is used |
 |---|---|---|
 | Bulbul | `bulbul:v4-flash`, `bulbul:v3` | `runner.py` |
-| Saaras | `saaras:v4` | `runner.py`, `voice_check.py` |
+| Saaras | `saaras:v4` | `runner.py`, `language_test.py`, `voice_check.py` |
 | Sarvam 105B | `sarvam-105b-conversations` | `text_tasks.py` |
 | Mayura | `mayura:v1` | `product_tests.py` |
 | Sarvam Translate | `sarvam-translate:v1` | `product_tests.py` |
@@ -161,6 +222,7 @@ These clips were not checked by ear, so a miss can come from Bulbul or from Saar
 | `text_tasks.py`, `text_tasks.jsonl` | Runs and checks the Sarvam 105B questions |
 | `voice_check.py`, `voice_clips.md` | Transcribes the human recordings. The list has 20 sentences, and 5 were recorded |
 | `product_tests.py`, `translation_facts.json` | Tests the six added products, and repeats failed digit clips |
+| `language_test.py`, `languages.json` | The same values in ten languages |
 | `make_pages.py`, `doc_pages/` | Draws the printed pages for Document AI |
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `labels.csv` | Failures labelled by listening: speech error or transcript error |

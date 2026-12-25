@@ -10,6 +10,7 @@ import subprocess
 import sys
 from collections import Counter
 
+from language_test import VALUES
 from sarvam_api import ROOT
 
 # Only public models. Beta results must never be added here.
@@ -56,6 +57,9 @@ PRODUCTS = [
 ]
 
 
+LANGUAGE_CLIPS = ["v3-hi-IN-reference", "flash-bn-IN-account", "v3-od-IN-account", "v3-kn-IN-profit"]
+
+
 def load_results(name):
     lines = (ROOT / "results" / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines if line]
@@ -98,6 +102,30 @@ def summarise_repeats():
         passed[0] += row["result"] == "pass"
         passed[1] += 1
     return list(table.values())
+
+
+def summarise_languages(out):
+    """Passes per value and per language, plus a few clips to play."""
+    rows = load_results("languages")
+    names = {code: entry["name"] for code, entry in
+             json.loads((ROOT / "languages.json").read_text(encoding="utf-8")).items()}
+
+    def count(field, key):
+        cells = {}
+        for model in MODELS:
+            chosen = [r["result"] == "pass" for r in rows if r["model"] == model and r[field] == key]
+            cells[model] = [sum(chosen), len(chosen)]
+        return cells
+
+    clips = []
+    for row in rows:
+        if row["id"] in LANGUAGE_CLIPS:
+            name = f"audio/language-{row['id']}.mp3"
+            save_mp3(ROOT / row["audio"], out / name)
+            clips.append({"title": f"{names[row['language']]}, {MODELS[row['model']]}", "audio": name, "lang": row["language"],
+                          "expected": row["text"], "heard": mark_changes(row["text"], row["heard"])})
+    return {"values": [[value, count("kind", kind)] for kind, value in VALUES.items()],
+            "languages": [[name, count("language", code)] for code, name in names.items()], "clips": clips}
 
 
 def save_mp3(wav, mp3):
@@ -148,7 +176,7 @@ def main():
 
     data = json.dumps({"models": MODELS, "categories": CATEGORIES, "scores": scores,
                        "failures": failures, "human": human, "text": text,
-                       "products": [summarise_product(p) for p in PRODUCTS], "repeats": summarise_repeats(),
+                       "products": [summarise_product(p) for p in PRODUCTS], "repeats": summarise_repeats(), "languages": summarise_languages(out),
                        "labelling": labelling}, ensure_ascii=False)
     page = (ROOT / "report_template.html").read_text(encoding="utf-8")
     (out / "index.html").write_text(page.replace("__DATA__", data.replace("</", "<\\/")), encoding="utf-8")

@@ -46,6 +46,8 @@ def main():
                         "audio": wav.relative_to(ROOT).as_posix()})
         print(f"{result.upper()} {case_id}\n  read:  {case['spoken_text']}\n  heard: {heard}")
 
+    if not results:
+        sys.exit("No recordings found in private/voice/.")
     text = "\n".join(json.dumps(r, ensure_ascii=False) for r in results)
     (ROOT / "results" / "human.jsonl").write_text(text + "\n", encoding="utf-8")
 

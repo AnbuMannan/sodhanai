@@ -59,10 +59,11 @@ def main():
         results = list(pool.map(run_task, tasks))
     for r in results:
         print(f"{r['result'].upper()} {r['id']}: expected {r['answer']}, got {r['reply']}")
-    done = [r for r in results if r["result"] != "error"]
-    text = "\n".join(json.dumps(r, ensure_ascii=False) for r in done)
-    (ROOT / "results" / "text_tasks.jsonl").write_text(text + "\n", encoding="utf-8")
     print({name: sum(r["result"] == name for r in results) for name in ("pass", "wordy", "fail", "error")})
+    if any(r["result"] == "error" for r in results):
+        sys.exit("Some calls failed, so nothing was saved. Run it again: finished calls are free.")
+    text = "\n".join(json.dumps(r, ensure_ascii=False) for r in results)
+    (ROOT / "results" / "text_tasks.jsonl").write_text(text + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

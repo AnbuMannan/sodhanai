@@ -123,9 +123,11 @@ def _seconds(audio_path):
         return audio.getnframes() / audio.getframerate()
 
 
-def _speak_request(text, label, preprocess, take):
-    request = {"text": text, "language_code": "ta-IN", "enable_preprocessing": preprocess,
+def _speak_request(text, label, preprocess, take, language="ta-IN", speaker=None):
+    request = {"text": text, "language_code": language, "enable_preprocessing": preprocess,
                **TTS_MODELS[label]}
+    if speaker:
+        request["speaker"] = speaker
     # take > 1 asks for a fresh recording of the same text
     return request, _cache_path(label, "tts", {**request, "take": take}).with_suffix(".wav")
 
@@ -134,9 +136,9 @@ def is_spoken(text, label, preprocess=False, take=1):
     return _speak_request(text, label, preprocess, take)[1].exists()
 
 
-def speak(text, label, preprocess=False, take=1):
+def speak(text, label, preprocess=False, take=1, language="ta-IN", speaker=None):
     """Text to speech. Returns the path of the saved wav file."""
-    request, audio_path = _speak_request(text, label, preprocess, take)
+    request, audio_path = _speak_request(text, label, preprocess, take, language, speaker)
     if not request["model"]:
         raise ApiError("BETA_TTS_MODEL is empty. Paste it into .env")
     if not audio_path.exists():
@@ -149,10 +151,10 @@ def speak(text, label, preprocess=False, take=1):
     return audio_path
 
 
-def transcribe(audio_path, label, mode="transcribe"):
+def transcribe(audio_path, label, mode="transcribe", language="ta-IN"):
     """Speech to text with Saaras v4. Returns the transcript."""
     audio = Path(audio_path).read_bytes()
-    request = {"model": "saaras:v4", "language_code": "ta-IN", "mode": mode}
+    request = {"model": "saaras:v4", "language_code": language, "mode": mode}
     path = _cache_path(label, "stt", {**request, "audio": hashlib.sha256(audio).hexdigest()})
     path = path.with_suffix(".json")
     if not path.exists():

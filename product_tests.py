@@ -168,8 +168,9 @@ def main():
         print(json.dumps(r, ensure_ascii=False))
     print({kind: sum(r["result"] == kind for r in results) for kind in sorted({r["result"] for r in results})})
     if "--go" in sys.argv:
-        good = [r for r in results if r["result"] != "error"]
-        text = "\n".join(json.dumps(r, ensure_ascii=False) for r in good)
+        if any(r["result"] == "error" for r in results):
+            sys.exit("Some calls failed, so nothing was saved. Run it again: finished calls are free.")
+        text = "\n".join(json.dumps(r, ensure_ascii=False) for r in results)
         (ROOT / "results" / f"{name}.jsonl").write_text(text + "\n", encoding="utf-8")
 
 

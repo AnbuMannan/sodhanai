@@ -96,13 +96,16 @@ def main():
         print(f"{result['result'].upper()} {result['id']}\n"
               f"  spoken: {result['spoken_text']}\n  heard:  {result['heard']}\n")
 
+    show_summary(results)
+    if len(results) < len(cases):
+        print(f"{len(cases) - len(results)} errors")
+    if len(results) < len(load_cases()):
+        print("Partial run, so the saved results were left as they are.")
+        return
     folder = ROOT / ("private" if args.model == "beta" else "results")
     folder.mkdir(exist_ok=True)
     text = "\n".join(json.dumps(r, ensure_ascii=False) for r in results)
     (folder / f"{args.model}.jsonl").write_text(text + "\n", encoding="utf-8")
-    show_summary(results)
-    if len(results) < len(cases):
-        print(f"{len(cases) - len(results)} errors")
 
 
 if __name__ == "__main__":

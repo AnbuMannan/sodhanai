@@ -1,0 +1,302 @@
+{
+ "hi-IN": {
+  "name": "Hindi",
+  "flash_voice": "roopa_hi_narration",
+  "sentences": {
+   "account": "खाता संख्या {} है।",
+   "reference": "संदर्भ संख्या {} है।",
+   "registration": "पंजीकरण संख्या {} है।",
+   "profit": "कंपनी का लाभ {} है।",
+   "loan": "बैंक से {} का कर्ज मिला।",
+   "date": "अगली बैठक {} को होगी।"
+  },
+  "words": {
+   "hundred": [
+    "सौ"
+   ],
+   "thousand": [
+    "हजार",
+    "हज़ार"
+   ],
+   "lakh": [
+    "लाख"
+   ],
+   "crore": [
+    "करोड़",
+    "करोड"
+   ],
+   "march": [
+    "मार्च"
+   ]
+  }
+ },
+ "bn-IN": {
+  "name": "Bengali",
+  "flash_voice": "arnab_bn_conversation",
+  "sentences": {
+   "account": "অ্যাকাউন্ট নম্বর {}।",
+   "reference": "রেফারেন্স নম্বর {}।",
+   "registration": "রেজিস্ট্রেশন নম্বর {}।",
+   "profit": "কোম্পানির লাভ {}।",
+   "loan": "ব্যাংক থেকে {} ঋণ পাওয়া গেছে।",
+   "date": "পরের সভা {} তারিখে হবে।"
+  },
+  "words": {
+   "hundred": [
+    "শো",
+    "শত",
+    "শ"
+   ],
+   "thousand": [
+    "হাজার"
+   ],
+   "lakh": [
+    "লাখ",
+    "লক্ষ"
+   ],
+   "crore": [
+    "কোটি"
+   ],
+   "march": [
+    "মার্চ"
+   ]
+  }
+ },
+ "te-IN": {
+  "name": "Telugu",
+  "flash_voice": "tarun_te_narration",
+  "sentences": {
+   "account": "ఖాతా నంబర్ {}.",
+   "reference": "రిఫరెన్స్ నంబర్ {}.",
+   "registration": "రిజిస్ట్రేషన్ నంబర్ {}.",
+   "profit": "కంపెనీ లాభం {}.",
+   "loan": "బ్యాంకు నుండి {} రుణం వచ్చింది.",
+   "date": "తదుపరి సమావేశం {} న జరుగుతుంది."
+  },
+  "words": {
+   "hundred": [
+    "వంద"
+   ],
+   "thousand": [
+    "వేల",
+    "వెయ్యి"
+   ],
+   "lakh": [
+    "లక్ష"
+   ],
+   "crore": [
+    "కోటి",
+    "కోట్ల"
+   ],
+   "march": [
+    "మార్చి"
+   ]
+  }
+ },
+ "kn-IN": {
+  "name": "Kannada",
+  "flash_voice": "chaitra_kn_narration",
+  "sentences": {
+   "account": "ಖಾತೆ ಸಂಖ್ಯೆ {}.",
+   "reference": "ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ {}.",
+   "registration": "ನೋಂದಣಿ ಸಂಖ್ಯೆ {}.",
+   "profit": "ಕಂಪನಿಯ ಲಾಭ {}.",
+   "loan": "ಬ್ಯಾಂಕಿನಿಂದ {} ಸಾಲ ಸಿಕ್ಕಿತು.",
+   "date": "ಮುಂದಿನ ಸಭೆ {} ರಂದು ನಡೆಯಲಿದೆ."
+  },
+  "words": {
+   "hundred": [
+    "ನೂರ"
+   ],
+   "thousand": [
+    "ಸಾವಿರ"
+   ],
+   "lakh": [
+    "ಲಕ್ಷ"
+   ],
+   "crore": [
+    "ಕೋಟಿ"
+   ],
+   "march": [
+    "ಮಾರ್ಚ್"
+   ]
+  }
+ },
+ "ml-IN": {
+  "name": "Malayalam",
+  "flash_voice": "sreejith_ml_customer",
+  "sentences": {
+   "account": "അക്കൗണ്ട് നമ്പർ {}.",
+   "reference": "റഫറൻസ് നമ്പർ {}.",
+   "registration": "രജിസ്ട്രേഷൻ നമ്പർ {}.",
+   "profit": "കമ്പനിയുടെ ലാഭം {}.",
+   "loan": "ബാങ്കിൽ നിന്ന് {} വായ്പ ലഭിച്ചു.",
+   "date": "അടുത്ത യോഗം {} ന് നടക്കും."
+  },
+  "words": {
+   "hundred": [
+    "നൂറ"
+   ],
+   "thousand": [
+    "ആയിര"
+   ],
+   "lakh": [
+    "ലക്ഷ"
+   ],
+   "crore": [
+    "കോടി"
+   ],
+   "march": [
+    "മാർച്ച്"
+   ]
+  }
+ },
+ "mr-IN": {
+  "name": "Marathi",
+  "flash_voice": "soham_mr_narration",
+  "sentences": {
+   "account": "खाते क्रमांक {}.",
+   "reference": "संदर्भ क्रमांक {}.",
+   "registration": "नोंदणी क्रमांक {}.",
+   "profit": "कंपनीचा नफा {} आहे.",
+   "loan": "बँकेकडून {} कर्ज मिळाले.",
+   "date": "पुढील बैठक {} रोजी होईल."
+  },
+  "words": {
+   "hundred": [
+    "शे",
+    "शंभर"
+   ],
+   "thousand": [
+    "हजार"
+   ],
+   "lakh": [
+    "लाख"
+   ],
+   "crore": [
+    "कोटी"
+   ],
+   "march": [
+    "मार्च"
+   ]
+  }
+ },
+ "gu-IN": {
+  "name": "Gujarati",
+  "flash_voice": "bhavik_gu_conversation",
+  "sentences": {
+   "account": "ખાતા નંબર {}.",
+   "reference": "સંદર્ભ નંબર {}.",
+   "registration": "નોંધણી નંબર {}.",
+   "profit": "કંપનીનો નફો {} છે.",
+   "loan": "બેંકમાંથી {} ની લોન મળી.",
+   "date": "આગામી બેઠક {} ના રોજ થશે."
+  },
+  "words": {
+   "hundred": [
+    "સો"
+   ],
+   "thousand": [
+    "હજાર"
+   ],
+   "lakh": [
+    "લાખ"
+   ],
+   "crore": [
+    "કરોડ"
+   ],
+   "march": [
+    "માર્ચ"
+   ]
+  }
+ },
+ "pa-IN": {
+  "name": "Punjabi",
+  "flash_voice": "harpreet_pa_narration",
+  "sentences": {
+   "account": "ਖਾਤਾ ਨੰਬਰ {}।",
+   "reference": "ਹਵਾਲਾ ਨੰਬਰ {}।",
+   "registration": "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨੰਬਰ {}।",
+   "profit": "ਕੰਪਨੀ ਦਾ ਮੁਨਾਫ਼ਾ {} ਹੈ।",
+   "loan": "ਬੈਂਕ ਤੋਂ {} ਦਾ ਕਰਜ਼ਾ ਮਿਲਿਆ।",
+   "date": "ਅਗਲੀ ਮੀਟਿੰਗ {} ਨੂੰ ਹੋਵੇਗੀ।"
+  },
+  "words": {
+   "hundred": [
+    "ਸੌ"
+   ],
+   "thousand": [
+    "ਹਜ਼ਾਰ",
+    "ਹਜਾਰ"
+   ],
+   "lakh": [
+    "ਲੱਖ"
+   ],
+   "crore": [
+    "ਕਰੋੜ"
+   ],
+   "march": [
+    "ਮਾਰਚ"
+   ]
+  }
+ },
+ "od-IN": {
+  "name": "Odia",
+  "flash_voice": null,
+  "sentences": {
+   "account": "ଖାତା ନମ୍ବର {}।",
+   "reference": "ରେଫରେନ୍ସ ନମ୍ବର {}।",
+   "registration": "ପଞ୍ଜୀକରଣ ନମ୍ବର {}।",
+   "profit": "କମ୍ପାନୀର ଲାଭ {}।",
+   "loan": "ବ୍ୟାଙ୍କରୁ {} ଋଣ ମିଳିଲା।",
+   "date": "ପରବର୍ତ୍ତୀ ବୈଠକ {} ରେ ହେବ।"
+  },
+  "words": {
+   "hundred": [
+    "ଶହ"
+   ],
+   "thousand": [
+    "ହଜାର"
+   ],
+   "lakh": [
+    "ଲକ୍ଷ"
+   ],
+   "crore": [
+    "କୋଟି"
+   ],
+   "march": [
+    "ମାର୍ଚ୍ଚ",
+    "ମାର୍ଚ"
+   ]
+  }
+ },
+ "ta-IN": {
+  "name": "Tamil",
+  "flash_voice": "gokul_ta_narration",
+  "sentences": {
+   "account": "கணக்கு எண் {}.",
+   "reference": "குறிப்பு எண் {}.",
+   "registration": "பதிவு எண் {}.",
+   "profit": "நிறுவனத்தின் லாபம் {} ஆக உயர்ந்தது.",
+   "loan": "வங்கியில் {} வீட்டுக் கடன் கிடைத்தது.",
+   "date": "அடுத்த கூட்டம் {} அன்று நடக்கும்."
+  },
+  "words": {
+   "hundred": [
+    "நூறு"
+   ],
+   "thousand": [
+    "ஆயிர"
+   ],
+   "lakh": [
+    "லட்ச"
+   ],
+   "crore": [
+    "கோடி"
+   ],
+   "march": [
+    "மார்ச்"
+   ]
+  }
+ }
+}

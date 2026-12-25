@@ -39,7 +39,8 @@ mark { background:none; color:inherit; font-weight:700; text-decoration:underlin
 table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
 th, td { text-align:left; padding:.55rem .8rem .55rem 0; border-top:1px solid var(--line); vertical-align:middle; }
 td span { white-space:nowrap; }
-#scores, #labels, #repeats { table-layout:fixed; }
+#language-values, #language-scores { margin:.4rem 0 1.4rem; }
+#scores, #labels, #repeats, #language-values, #language-scores { table-layout:fixed; }
 thead th { border-top:0; font-weight:600; }
 .bar { display:flex; gap:2px; height:10px; margin-top:.25rem; }
 .bar i { display:block; border-radius:2px; }
@@ -76,7 +77,7 @@ This is a stress test, not a benchmark.</p>
 <h2>What Sarvam could fix first</h2>
 <ol>
 <li><strong>Repeated digits in Bulbul.</strong> Of v4 Flash’s eight digit failures, five were Bulbul speaking it wrong, such as 7777777 spoken with 10 to 11 sevens. In five more takes of 1111 2222 3333 4444, Flash got none right and v3 got one, judged by transcript. That can give a customer a wrong account or phone number.</li>
-<li><strong>Long numbers in Saaras.</strong> When a person read 1000 0000 0001 aloud, Saaras dropped two zeros. It also wrote ₹10,05,50,000 for ₹10,05,00,050. It wrote the same two wrong numbers for both Bulbul models.</li>
+<li><strong>Long numbers in Saaras.</strong> When a person read 1000 0000 0001 aloud, Saaras dropped two zeros. It also wrote ₹10,05,50,000 for ₹10,05,00,050. It wrote the same two wrong numbers for both Bulbul models. Both numbers also fail in nearly every one of the ten languages we tried.</li>
 <li><strong>The ¾ sign.</strong> Bulbul v4 Flash and v3 both skip it without a sound. When a person said <span lang="ta">முக்கால்</span>, Saaras wrote it down. Developers can write <span lang="ta">முக்கால்</span> in words for now.</li>
 <li><strong>Dictate’s tidy-up step.</strong> It heard 1111 2222 3333 4444 correctly, then dropped one 4 while tidying the text. Numbers should pass through that step unchanged.</li>
 <li><strong>Amounts and names in translation.</strong> Sarvam Translate turned ₹12.5 <span lang="ta">லட்சம்</span> into $1.25 million. Mayura replaced Virudhachalam with Virudhunagar, a different town.</li>
@@ -100,6 +101,17 @@ This is a stress test, not a benchmark.</p>
 <h2>Does it happen every time?</h2>
 <p>We recorded the nine digit sentences that had failed five more times on each model. Bulbul v4 Flash passed 17 of 45 and v3 passed 24 of 45. Some fail every time, others only sometimes. These clips were not checked by ear, so a miss can come from Bulbul or from Saaras. For 1000 0000 0001 we know Saaras drops zeros by itself.</p>
 <table id="repeats"></table>
+</section>
+
+<section>
+<h2>Is it only Tamil? No.</h2>
+<p>We put the same six values into simple sentences in ten Indian languages. The date and ₹25,50,000 were right every time. 1000 0000 0001 was wrong every time, in every language, on both Bulbul models.</p>
+<h3>By value, all languages together</h3>
+<table id="language-values"></table>
+<h3>By language, out of six values</h3>
+<table id="language-scores"></table>
+<p>v4 Flash has no Odia voice, so Odia ran on v3 only. Each clip was recorded once and compared by script, not by ear, so a miss can come from Bulbul or Saaras. AI wrote the sentences in the nine other languages, and native speakers have not checked them.</p>
+<div id="language-clips"></div>
 </section>
 
 <section>
@@ -163,7 +175,7 @@ This is a stress test, not a benchmark.</p>
 
 <script id="data" type="application/json">__DATA__</script>
 <script>
-const { models, categories, scores, failures, human, text, products, repeats, labelling } = JSON.parse(document.getElementById("data").textContent);
+const { models, categories, scores, failures, human, text, products, repeats, languages, labelling } = JSON.parse(document.getElementById("data").textContent);
 const $ = id => document.getElementById(id);
 const LABELS = { speech: "Bulbul spoke it wrong", transcript: "Saaras wrote it wrong", checker: "Our checker was wrong", unsure: "Unsure which side" };
 const saved = JSON.parse(localStorage.getItem("sodhanai-labels") || "{}");
@@ -246,6 +258,34 @@ for (const r of repeats) {
   const row = add(repeatBody, "tr"), name = add(row, "th", r.sentence);
   name.scope = "row"; name.lang = "ta";
   for (const model in models) add(row, "td", `${r[model][0]} of ${r[model][1]} right`);
+}
+
+function scoreTable(id, first, rows) {
+  const head = add(add($(id), "thead"), "tr"), body = add($(id), "tbody");
+  [first, ...Object.values(models)].forEach(t => add(head, "th", t).scope = "col");
+  for (const [name, byModel] of rows) {
+    const row = add(body, "tr");
+    add(row, "th", name).scope = "row";
+    for (const model in models) {
+      const [right, total] = byModel[model];
+      add(row, "td", total ? `${right} of ${total}` : "No voice");
+    }
+  }
+}
+scoreTable("language-values", "Value", languages.values);
+scoreTable("language-scores", "Language", languages.languages);
+for (const c of languages.clips) {
+  const row = add($("language-clips"), "article", "", "clip"), text = add(row, "div");
+  add(text, "h3", c.title);
+  const dl = add(text, "dl");
+  add(dl, "dt", "Expected"); add(dl, "dd", c.expected).lang = c.lang;
+  add(dl, "dt", "Transcript");
+  const heard = add(dl, "dd");
+  heard.lang = c.lang;
+  for (const [word, changed] of c.heard) { add(heard, changed ? "mark" : "span", word); heard.append(" "); }
+  const audio = add(row, "audio");
+  audio.controls = true; audio.preload = "none"; audio.src = c.audio;
+  audio.setAttribute("aria-label", `${c.title}: ${c.expected}`);
 }
 
 for (const p of products) {
