@@ -21,6 +21,10 @@ RETRY_STATUSES = {408, 429, 500, 502, 503, 504}
 # Pay-as-you-go list prices in rupees, before GST (docs, Dec 2026).
 TTS_PRICE_PER_1000_CHARS = {"flash": 2.00, "v3": 3.00}
 STT_PRICE_PER_MINUTE = 0.49
+CHAT_PRICE_PER_MILLION = {"input": 10, "output": 25}
+
+CHAT_MODEL = "sarvam-105b-conversations"
+MAX_REPLY_TOKENS = 200
 
 
 def _load_env():
@@ -47,6 +51,7 @@ class ApiError(Exception):
 
 
 _thread = threading.local()
+_log_lock = threading.Lock()
 
 
 def _session():
@@ -102,7 +107,7 @@ def _log_usage(label, kind, amount, unit, rupees):
     folder.mkdir(exist_ok=True)
     entry = {"time": datetime.now().isoformat(timespec="seconds"), "model": label,
              "kind": kind, "amount": amount, "unit": unit, "estimated_rupees": rupees}
-    with open(folder / "usage.jsonl", "a", encoding="utf-8") as log:
+    with _log_lock, open(folder / "usage.jsonl", "a", encoding="utf-8") as log:
         log.write(json.dumps(entry) + "\n")
 
 
@@ -152,13 +157,28 @@ def transcribe(audio_path, label, mode="transcribe"):
     return json.loads(path.read_text(encoding="utf-8"))["transcript"]
 
 
-def chat(prompt, model="sarvam-105b-conversations"):
-    """Ask Sarvam 105B. Returns the reply text."""
-    request = {"model": model, "temperature": 0, "max_tokens": 200,
+def _chat_request(prompt, model):
+    request = {"model": model, "temperature": 0, "max_tokens": MAX_REPLY_TOKENS,
                "messages": [{"role": "user", "content": prompt}]}
-    path = _cache_path("public", "chat", request).with_suffix(".json")
+    return request, _cache_path("public", "chat", request).with_suffix(".json")
+
+
+def is_answered(prompt, model=CHAT_MODEL):
+    return _chat_request(prompt, model)[1].exists()
+
+
+def chat_cost(input_tokens, output_tokens):
+    price = CHAT_PRICE_PER_MILLION
+    return (input_tokens * price["input"] + output_tokens * price["output"]) / 1_000_000
+
+
+def chat(prompt, model=CHAT_MODEL):
+    """Ask Sarvam 105B. Returns the reply text."""
+    request, path = _chat_request(prompt, model)
     if not path.exists():
         response = _post("/v2/chat/completions", json=request)
         _save_json(path, response)
-        _log_usage(model, "chat", response.get("usage", {}).get("total_tokens"), "tokens", None)
+        usage = response.get("usage", {})
+        cost = chat_cost(usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
+        _log_usage(model, "chat", usage.get("total_tokens"), "tokens", round(cost, 5))
     return json.loads(path.read_text(encoding="utf-8"))["choices"][0]["message"]["content"]

@@ -25,6 +25,7 @@ cp .env.example .env          # then paste your key into .env
 python test_normaliser.py     # free, no API calls
 python runner.py --plan       # shows cost and what is already saved
 python runner.py --limit 5
+python text_tasks.py          # shows cost, add --go to run
 ```
 
 Every API response is saved in `cache/`, so running the same case again costs nothing.
@@ -56,6 +57,20 @@ Confirmed by ear so far:
 
 Every result is in [results/](results/).
 
+## Text tasks on Sarvam 105B
+
+30 short questions about Tamil messages, each with one exact answer. `sarvam-105b-conversations` got **26 of 30** right,
+and never added extra words. The four it missed:
+
+| Question | Expected | Answer given |
+|---|---|---|
+| Bus time, given as ஏழேகால் மணி | 07:15 | 07:45 |
+| Town a misdelivered parcel should have gone to | விருதுநகர் | விருத்தசேலம் |
+| Last four digits of 10482 75936 | 5936 | 75936 |
+| How many zeros in 1000 0000 0001 | 10 | 10000000001 |
+
+Each question was asked once. Results are in [results/text_tasks.jsonl](results/text_tasks.jsonl).
+
 ## Files
 
 | File | What it does |
@@ -64,6 +79,8 @@ Every result is in [results/](results/).
 | `sarvam_api.py` | API calls, retries, saved responses, usage log |
 | `normaliser.py` | Makes spoken and heard text comparable |
 | `runner.py` | Runs the cases and prints pass or fail |
+| `text_tasks.py`, `text_tasks.jsonl` | Runs and checks the Sarvam 105B questions |
+| `voice_clips.md` | Sentences a person will read, to separate speech errors from transcript errors |
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `labels.csv` | Failures labelled by listening: speech error or transcript error |
 
