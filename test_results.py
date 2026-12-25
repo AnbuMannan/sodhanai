@@ -1,0 +1,53 @@
+"""Check that the published results are consistent. Free: no key and no API calls.
+
+    python test_results.py
+
+1. Every saved score still matches what the checker says today.
+2. Every failed Tamil sentence has been labelled by a listener.
+3. Every clip on the public pages exists.
+"""
+import json
+import re
+import sys
+
+from build_report import load_labels, load_results
+from normaliser import judge
+from runner import load_cases
+from sarvam_api import ROOT
+
+sys.stdout.reconfigure(encoding="utf-8")
+
+# file: which field holds the score of the whole clip
+SCORED = {"flash": "result", "v3": "result", "human": "result", "repeat": "result", "workaround": "result",
+          "settings-listen": "result", "settings-speak": "result", "settings-safe": "whole_result"}
+
+problems = []
+answers = {case["id"]: case["accepted_answers"] for case in load_cases()}
+
+checked = 0
+for name, field in SCORED.items():
+    for row in load_results(name):
+        accepted = row.get("accepted_answers") or answers[row["case_id"]]
+        now = judge(row.get("heard") or row["output"], accepted)
+        checked += 1
+        if now != row[field]:
+            problems.append(f"{name} {row['id']}: saved as {row[field]}, the checker now says {now}")
+print(f"{checked} saved scores checked")
+
+labels = load_labels()
+failures = [(model, row["id"]) for model in ("flash", "v3") for row in load_results(model) if row["result"] == "fail"]
+problems += [f"No label for {model} {case}" for model, case in failures if (model, case) not in labels]
+print(f"{len(failures)} failures checked for a label")
+
+clips = 0
+for page in ("docs/index.html", "docs/app/index.html"):
+    folder = (ROOT / page).parent
+    data = (ROOT / page).read_text(encoding="utf-8")
+    for clip in sorted(set(re.findall(r'"((?:app/)?audio/[^"]+\.mp3)"', data))):
+        clips += 1
+        if not (folder / clip).exists():
+            problems.append(f"{page}: {clip} is missing")
+print(f"{clips} clips on the public pages checked")
+
+print("\n".join(problems) or "All consistent")
+sys.exit(bool(problems))

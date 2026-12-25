@@ -56,9 +56,11 @@ pip install -r requirements.txt
 
 ```
 python test_normaliser.py
+python test_results.py
 ```
 
-The last line should say `56 of 56 correct`.
+The first should end with `56 of 56 correct`. The second checks that every published score, label and clip is consistent,
+and should end with `All consistent`.
 
 **3. Add your key**
 
@@ -346,6 +348,7 @@ Results are in `results/settings-*.jsonl`. They were scored by script, not by ea
 | `cases.jsonl` | Test sentences and accepted answers |
 | `sarvam_api.py` | API calls, retries, saved responses, usage log |
 | `normaliser.py` | Makes spoken and heard text comparable |
+| `test_normaliser.py`, `test_results.py` | Free checks of the checker and of the published results |
 | `runner.py` | Runs the cases and prints pass or fail |
 | `text_tasks.py`, `text_tasks.jsonl` | Runs and checks the Sarvam 105B questions |
 | `voice_check.py`, `voice_clips.md` | Transcribes the human recordings. The list has 20 sentences, and 5 were recorded |
@@ -371,6 +374,11 @@ Results are in `results/settings-*.jsonl`. They were scored by script, not by ea
 ## Sources
 
 Thirukkural lines are public classic text, checked against [tk120404/thirukkural](https://github.com/tk120404/thirukkural).
+
+## Licence
+
+The code and test sentences are under the [MIT licence](LICENSE), so you can reuse them. The licence does not cover the audio:
+most clips are output from Sarvam's products, and five are recordings of the author's voice.
 
 ## About
 
