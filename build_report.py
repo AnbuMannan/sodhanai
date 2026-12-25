@@ -54,6 +54,14 @@ PRODUCTS = [
      "test": "The 5 human clips and 50 Bulbul digit clips that Saaras had already heard.",
      "good": "Its raw transcript was the same as Saaras's on all 55 clips, so it repeats the same mistakes.",
      "unit": "clips right", "show": ["v3-digits-08"]},
+    {"file": "prism", "name": "Sarvam Prism",
+     "test": "Can it replace our checker? It compared the original and the transcript for 200 money, date, digit and place clips.",
+     "good": "It caught 12 of the 19 wrong transcripts and accepted 173 of the 181 good ones. We asked one question wording, so a better one may score higher.",
+     "unit": "clips judged right", "show": ["v3-digits-09", "flash-digits-08", "flash-datetime-17"]},
+    {"file": "dubbing", "name": "Content Studio (Dubbing API)",
+     "test": "Dub six Tamil clips into English with a stock voice. Does the number, amount or date survive? Saaras wrote down the English audio.",
+     "good": "The subtitles had four of six right. For 1111 2222 3333 4444 and 7777777 the subtitle was right, but Saaras heard one extra digit in the voice. Nobody has checked these by ear.",
+     "unit": "values right", "show": ["v3-ta-IN-reference", "v3-ta-IN-account", "v3-ta-IN-registration"]},
 ]
 
 
@@ -82,7 +90,7 @@ def mark_changes(expected, heard):
     return [[word, flag] for word, flag in zip(words, changed)]
 
 
-def summarise_product(product):
+def summarise_product(product, out):
     """Count the passes and pick the misses to show, straight from the saved results."""
     rows = load_results(product["file"])
     if product["file"] == "document-ai":
@@ -90,8 +98,14 @@ def summarise_product(product):
     by_id = {row["id"]: row for row in rows}
     misses = [by_id[name] for name in product["show"]]
     assert all(row["result"] == "fail" for row in misses)
+    shown = []
+    for row in misses:
+        shown.append({"input": row["input"], "output": row["output"]})
+        if product["file"] == "dubbing":  # the only product here that makes audio of its own
+            shown[-1].update(subtitle=row["subtitle"], audio=f"audio/dubbing-{row['id']}.mp3")
+            save_mp3(ROOT / row["audio"], out / shown[-1]["audio"])
     return {**product, "passed": sum(row["result"] == "pass" for row in rows), "total": len(rows),
-            "misses": [{"input": row["input"], "output": row["output"]} for row in misses]}
+            "misses": shown}
 
 
 def summarise_repeats():
@@ -176,7 +190,7 @@ def main():
 
     data = json.dumps({"models": MODELS, "categories": CATEGORIES, "scores": scores,
                        "failures": failures, "human": human, "text": text,
-                       "products": [summarise_product(p) for p in PRODUCTS], "repeats": summarise_repeats(), "languages": summarise_languages(out),
+                       "products": [summarise_product(p, out) for p in PRODUCTS], "repeats": summarise_repeats(), "languages": summarise_languages(out),
                        "labelling": labelling}, ensure_ascii=False)
     page = (ROOT / "report_template.html").read_text(encoding="utf-8")
     (out / "index.html").write_text(page.replace("__DATA__", data.replace("</", "<\\/")), encoding="utf-8")

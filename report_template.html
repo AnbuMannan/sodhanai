@@ -31,6 +31,7 @@ a { color:inherit; }
 .product dt { color:var(--muted); }
 .product dd { margin:0; overflow-wrap:anywhere; }
 .product dd.got { margin-bottom:.6rem; }
+.product audio { width:100%; max-width:22rem; }
 #number th { width:11rem; }
 .clip audio { width:100%; height:40px; }
 mark { background:none; color:inherit; font-weight:700; text-decoration:underline 2px var(--fail); text-underline-offset:4px; }
@@ -65,7 +66,7 @@ textarea { width:100%; min-height:5rem; font:14px/1.4 monospace; margin-top:.8re
 <p>Bulbul spoke 150 Tamil sentences, Saaras wrote down what it heard, and we compared the two.
 Then a Tamil speaker listened to all 67 failures to find which side went wrong.
 This is a stress test, not a benchmark.</p>
-<p>The same sentences also went through six more Sarvam products and Sarvam 105B, nine products in all.</p>
+<p>The same sentences also went through eight more Sarvam products and Sarvam 105B, eleven products in all.</p>
 
 <section id="confirmed-section">
 <h2>Hear it yourself</h2>
@@ -77,7 +78,7 @@ This is a stress test, not a benchmark.</p>
 <h2>What Sarvam could fix first</h2>
 <ol>
 <li><strong>Repeated digits in Bulbul.</strong> Of v4 Flash’s eight digit failures, five were Bulbul speaking it wrong, such as 7777777 spoken with 10 to 11 sevens. In five more takes of 1111 2222 3333 4444, Flash got none right and v3 got one, judged by transcript. That can give a customer a wrong account or phone number.</li>
-<li><strong>Long numbers in Saaras.</strong> When a person read 1000 0000 0001 aloud, Saaras dropped two zeros. It also wrote ₹10,05,50,000 for ₹10,05,00,050. It wrote the same two wrong numbers for both Bulbul models. Both numbers also fail in nearly every one of the ten languages we tried.</li>
+<li><strong>Long numbers in Saaras.</strong> When a person read 1000 0000 0001 aloud, Saaras dropped two zeros. It also wrote ₹10,05,50,000 for ₹10,05,00,050. It wrote the same two wrong numbers for both Bulbul models. Both numbers also fail in nearly every one of the ten languages we tried. The loss also carries into dubbing: the English subtitles had the same two mistakes.</li>
 <li><strong>The ¾ sign.</strong> Bulbul v4 Flash and v3 both skip it without a sound. When a person said <span lang="ta">முக்கால்</span>, Saaras wrote it down. Developers can write <span lang="ta">முக்கால்</span> in words for now.</li>
 <li><strong>Dictate’s tidy-up step.</strong> It heard 1111 2222 3333 4444 correctly, then dropped one 4 while tidying the text. Numbers should pass through that step unchanged.</li>
 <li><strong>Amounts and names in translation.</strong> Sarvam Translate turned ₹12.5 <span lang="ta">லட்சம்</span> into $1.25 million. Mayura replaced Virudhachalam with Virudhunagar, a different town.</li>
@@ -115,7 +116,7 @@ This is a stress test, not a benchmark.</p>
 </section>
 
 <section>
-<h2>One number, seven products</h2>
+<h2>One number, nine products</h2>
 <p>We gave 1000 0000 0001 to every product that could take it. It has ten zeros in a row.</p>
 <table id="number"><tbody>
 <tr><th scope="row">Document AI</th><td>Right, on the clean and the blurred page</td></tr>
@@ -126,11 +127,13 @@ This is a stress test, not a benchmark.</p>
 <tr><th scope="row">Saaras</th><td>Wrong: two zeros short, even with a human voice</td></tr>
 <tr><th scope="row">Dictate</th><td>Wrong: two zeros short, the same as Saaras</td></tr>
 <tr><th scope="row">Sarvam 105B</th><td>Wrong: could not count the zeros</td></tr>
+<tr><th scope="row">Dubbing API</th><td>Wrong: two zeros short in the English subtitles</td></tr>
+<tr><th scope="row">Sarvam Prism</th><td>Wrong: 97% sure a transcript two zeros short was the same</td></tr>
 </tbody></table>
 </section>
 
 <section>
-<h2>Six more Sarvam products</h2>
+<h2>Eight more Sarvam products</h2>
 <p>Each item ran once, and a script did the scoring. No Tamil speaker has checked these results yet.</p>
 <div id="products"></div>
 </section>
@@ -166,6 +169,7 @@ This is a stress test, not a benchmark.</p>
 
 <section>
 <h2>How it works</h2>
+<p>Sarvam 105B and Sarvam Prism were called through Sarvam’s Token Factory API.</p>
 <p>Bulbul speaks each sentence and Saaras v4 transcribes the audio. A checker treats different ways of writing the same thing as equal, such as ₹5,00,000 and <span lang="ta">ஐந்து லட்சம்</span>. “Sounds alike” means the spelling differs but everyday Tamil sounds the same.</p>
 <p>A pass does not prove perfect audio, because Saaras may correct a small slip. Clips here are compressed to MP3; Saaras heard the original WAV.</p>
 <p><a href="https://github.com/AnbuMannan/sodhanai">Code, test sentences and every result</a>. Built by Anbalagan Mannan
@@ -297,7 +301,14 @@ for (const p of products) {
   const dl = add(box, "dl");
   for (const miss of p.misses) {
     add(dl, "dt", "Given"); add(dl, "dd", miss.input).lang = "ta";
-    add(dl, "dt", "Got"); add(dl, "dd", miss.output, "got");
+    if (miss.subtitle) { add(dl, "dt", "Subtitle"); add(dl, "dd", miss.subtitle); }
+    add(dl, "dt", miss.audio ? "Heard" : "Got"); add(dl, "dd", miss.output, "got");
+    if (miss.audio) {
+      add(dl, "dt", "Dub");
+      const audio = add(add(dl, "dd"), "audio");
+      audio.controls = true; audio.preload = "none"; audio.src = miss.audio;
+      audio.setAttribute("aria-label", `English dub: ${miss.subtitle}`);
+    }
   }
 }
 

@@ -3,7 +3,7 @@
     python product_tests.py mayura            try 5 items
     python product_tests.py mayura --go       run everything
 
-Tests: mayura, sarvam-translate, transliterate, language-id, dictate, document-ai, repeat
+Tests: mayura, sarvam-translate, transliterate, language-id, dictate, document-ai, repeat, prism, dubbing
 """
 import difflib
 import json
@@ -13,7 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 from normaliser import _contains, judge, normalise
 from runner import load_cases
-from sarvam_api import (ROOT, ApiError, dictate, identify_language, parse_page, speak,
+from language_test import is_right
+from sarvam_api import (ROOT, ApiError, ask_yes_no, dictate, dub, identify_language, parse_page, speak,
                         transcribe, translate, transliterate)
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -132,6 +133,46 @@ def test_repeat(item):
             "audio": audio.relative_to(ROOT).as_posix(), "result": judge(heard, item["accepted_answers"])}
 
 
+# ---------- Prism: can it replace our checker? ----------
+
+QUESTION = ("A Tamil sentence was read aloud and transcribed. Is every number, amount, date, time and place name "
+            "in the transcript the same as in the original? Different spelling, spacing or number words are fine. "
+            "A missing, extra or changed digit is not.")
+
+
+def prism_items():
+    return [{**row, "id": f"{row['model']}-{row['id']}"} for model in ("flash", "v3") for row in load_results(model)
+            if row["category"] in FACT_CATEGORIES]
+
+
+def test_prism(item):
+    """Our own result is the answer key: every failure in it was checked by ear."""
+    chance = ask_yes_no({"original": item["spoken_text"], "transcript": item["heard"]}, QUESTION)
+    same = item["result"] != "fail"
+    return {"input": item["spoken_text"], "output": f"{item['heard']} (Prism: {chance:.0%} sure it is the same)", "same": same, "chance_same": round(chance, 3),
+            "result": "pass" if (chance >= 0.5) == same else "fail"}
+
+
+# ---------- Dubbing: do the six values survive a Tamil -> English dub? ----------
+
+ENGLISH_WORDS = {"hundred": ["hundred"], "thousand": ["thousand"], "lakh": ["lakh"], "crore": ["crore"], "march": ["March"]}
+
+
+def dubbing_items():
+    return [{**row, "category": row["kind"]} for row in load_results("languages") if row["id"].startswith("v3-ta-IN")]
+
+
+def test_dubbing(item):
+    """The subtitles show what the dub meant to say. Saaras writes down what it said."""
+    files = dub(ROOT / item["audio"], "en-IN")
+    lines = files["srt"].read_text(encoding="utf-8-sig").splitlines()
+    subtitle = " ".join(line for line in lines if line and "-->" not in line and not line.isdigit())
+    heard = transcribe(files["wav"], "v3", language="en-IN")
+    return {"input": item["text"], "source_heard": item["heard"], "subtitle": subtitle, "output": heard,
+            "source_audio": item["audio"], "audio": files["wav"].relative_to(ROOT).as_posix(),
+            "result": "pass" if is_right(heard, item["kind"], ENGLISH_WORDS) else "fail"}
+
+
 def tanglish(only_roman=False):
     return [c for c in load_cases() if c["category"] == "tanglish" and (not only_roman or c["id"].endswith("roman"))]
 
@@ -144,6 +185,8 @@ TESTS = {
     "dictate": (dictate_items, test_dictate),
     "document-ai": (lambda: [{"id": f"{c}-{look}", "category": c} for look in ("clean", "blurred") for c in PAGES], test_page),
     "repeat": (repeat_items, test_repeat),
+    "prism": (prism_items, test_prism),
+    "dubbing": (dubbing_items, test_dubbing),
 }
 
 

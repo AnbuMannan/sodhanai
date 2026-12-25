@@ -24,6 +24,9 @@ STT_PRICE_PER_MINUTE = 0.49
 TEXT_PRICE_PER_1000_CHARS = {"translate": 2.00, "transliterate": 2.00, "text-lid": 0.35}
 DICTATE_PRICE_PER_MINUTE = 0.50
 PARSE_PRICE_PER_PAGE = 0.50
+PRISM_PRICE_PER_MILLION = 4
+DUBBING_PRICE_PER_MINUTE = 40
+DUBBING_VOICE = "shubh"
 CHAT_PRICE_PER_MILLION = {"input": 10, "output": 25}
 
 CHAT_MODEL = "sarvam-105b-conversations"
@@ -259,3 +262,60 @@ def parse_page(image_path):
             raise ApiError("Document AI job took over 5 minutes")
         _save_json(path, _call("get", f"/doc-ai/v1/job/{job}/results"))
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def ask_yes_no(state, question):
+    """Ask Sarvam Prism a yes/no question about some data. Returns the chance of yes, 0 to 1."""
+    request = {"model": "sarvam-prism", "state": state,
+               "questions": {"answer": {"type": "noul", "instructions": question}}}
+    path = _cache_path("public", "prism", request).with_suffix(".json")
+    if not path.exists():
+        response = _post("/v2/systemone", json=request)
+        _save_json(path, response)
+        tokens = response["usage"]["input_tokens"]
+        _log_usage("sarvam-prism", "prism", tokens, "tokens", round(tokens * PRISM_PRICE_PER_MILLION / 1e6, 5))
+    return json.loads(path.read_text(encoding="utf-8"))["answers"]["answer"]["noul"]
+
+
+def dub(audio_path, target, source="ta-IN"):
+    """Dub one audio file with a preset voice (no voice cloning). Returns {export type: file path}."""
+    audio = Path(audio_path).read_bytes()
+    request = {"src_lang": source, "target_langs": [target], "voice_cloning": False, "voice_id": DUBBING_VOICE, "num_speakers": 1,
+               "export_options": ["audio", "srt"]}
+    path = _cache_path("public", "dubbing", {**request, "audio": hashlib.sha256(audio).hexdigest()})
+    done = path.with_suffix(".json")
+    started = path.with_suffix(".job")  # remember a paid job, so a rerun picks it up
+    if not done.exists():
+        if not started.exists():
+            job = _post("/dubbing/jobs", json=request)["data"]
+            upload = requests.put(job["upload_url"], data=audio, timeout=90,
+                                  headers={"Content-Type": "audio/wav", "x-ms-blob-type": "BlockBlob"})
+            if not upload.ok:
+                raise ApiError(f"Upload failed: {upload.status_code}")
+            _call("post", f"/dubbing/jobs/{job['job_id']}/start")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            started.write_text(job["job_id"], encoding="utf-8")
+            seconds = _seconds(audio_path)
+            _log_usage("dubbing", "dubbing", round(seconds), "seconds",
+                       round(round(seconds) * DUBBING_PRICE_PER_MINUTE / 60, 2))
+        job_id = started.read_text(encoding="utf-8")
+        for _ in range(60):
+            exports = _call("get", f"/dubbing/jobs/{job_id}/export-status")["data"]["exports"]
+            if len(exports) >= 2 and all(e["status"] != "in_progress" for e in exports):
+                break
+            if _call("get", f"/dubbing/jobs/{job_id}/live-status")["data"]["status"] == "failed":
+                raise ApiError("Dubbing job failed")
+            time.sleep(5)
+        else:
+            raise ApiError("Dubbing took over 5 minutes. Run it again to pick up the same job")
+        files = {}
+        for export in exports:
+            if export["status"] != "completed":
+                raise ApiError(f"Dubbing export {export['export_type']} {export['status']}")
+            kind = "srt" if export["export_type"] == "srt" else "wav"
+            reply = requests.get(export["download_url"], timeout=90)
+            reply.raise_for_status()
+            path.with_suffix(f".{kind}").write_bytes(reply.content)
+            files[kind] = path.with_suffix(f".{kind}").name
+        _save_json(done, files)
+    return {kind: path.parent / name for kind, name in json.loads(done.read_text(encoding="utf-8")).items()}

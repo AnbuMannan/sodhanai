@@ -13,7 +13,7 @@ A stress test for Sarvam AI in real Tamil. It is a stress test, **not a benchmar
 3. A normaliser compares the two, so ₹5,00,000 and ஐந்து லட்சம் count as the same.
 4. Failures go into a report with playable audio.
 
-The same sentences then go through six more Sarvam products and Sarvam 105B.
+The same sentences then go through eight more Sarvam products and Sarvam 105B.
 
 The test sentences cover money, dates and times, long digit strings, Tamil Nadu place names, Tanglish and Thirukkural.
 
@@ -156,7 +156,7 @@ Each clip was recorded once and compared by script, not by ear, so a miss can co
 AI wrote the sentences in the nine other languages, and native speakers have not checked them.
 Sentences are in [languages.json](languages.json), results in [results/languages.jsonl](results/languages.jsonl).
 
-## Nine Sarvam products
+## Eleven Sarvam products
 
 | Product | Model or endpoint | Where it is used |
 |---|---|---|
@@ -169,8 +169,12 @@ Sentences are in [languages.json](languages.json), results in [results/languages
 | Language Identification | `/text-lid` | `product_tests.py` |
 | Dictate | `/v2/dictate` | `product_tests.py` |
 | Document AI | `/doc-ai/v1/job/parse` (Sarvam Vision) | `product_tests.py` |
+| Sarvam Prism | `sarvam-prism` | `product_tests.py` |
+| Content Studio | Dubbing API, `/dubbing/jobs` | `product_tests.py` |
 
-### Results for the six added products
+Sarvam 105B and Sarvam Prism are called through [Token Factory](https://docs.sarvam.ai/api/token-factory), Sarvam's `/v2` model API.
+
+### Results for the eight added products
 
 Each item ran once and was scored by a script. No Tamil speaker has checked these results yet.
 
@@ -182,6 +186,8 @@ Each item ran once and was scored by a script. No Tamil speaker has checked thes
 | Transliteration | Tanglish to Tamil script, then spoken by Bulbul v4 Flash | 7 of 11 lines pass, against 4 of 11 without it |
 | Language Identification | Is Tanglish recognised as Tamil? | 25 of 25 |
 | Dictate | Clips that Saaras had already heard | 40 of 55, with the same transcript as Saaras every time |
+| Sarvam Prism | Can it replace our checker? Original against transcript, 200 clips | 185 of 200. It caught 12 of 19 wrong transcripts and accepted 173 of 181 good ones |
+| Content Studio | Dub six Tamil clips into English: does the value survive? | 2 of 6 in the voice, 4 of 6 in the subtitles |
 
 What broke:
 
@@ -189,6 +195,9 @@ What broke:
 - **Sarvam Translate** turned ₹12.5 லட்சம் into $1.25 million, and ஆறேகால் (6:15) into 6:45.
 - **Mayura** wrote 1000 0000 0001 one zero short, and replaced Virudhachalam with Virudhunagar.
 - **Document AI** cut the end off one line on the money page and one on the digits page, and read a blurred ¾ as ¼.
+- **Sarvam Prism** was 97% sure that 1000 0000 0001 and a transcript two zeros short were the same.
+- **Content Studio** lost the same two zeros and got ₹10,05,00,050 wrong, as Saaras does. For 1111 2222 3333 4444 and 7777777
+  the subtitles were right, but Saaras heard one extra digit in the dubbed voice.
 
 The translation test scores only the facts listed in `translation_facts.json`. A sentence can pass and still be a poor translation:
 Sarvam Translate kept the name Hogenakkal but turned "high water flow" into "nothing but a trickle".
@@ -221,7 +230,7 @@ These clips were not checked by ear, so a miss can come from Bulbul or from Saar
 | `runner.py` | Runs the cases and prints pass or fail |
 | `text_tasks.py`, `text_tasks.jsonl` | Runs and checks the Sarvam 105B questions |
 | `voice_check.py`, `voice_clips.md` | Transcribes the human recordings. The list has 20 sentences, and 5 were recorded |
-| `product_tests.py`, `translation_facts.json` | Tests the six added products, and repeats failed digit clips |
+| `product_tests.py`, `translation_facts.json` | Tests the eight added products, and repeats failed digit clips |
 | `language_test.py`, `languages.json` | The same values in ten languages |
 | `make_pages.py`, `doc_pages/` | Draws the printed pages for Document AI |
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
