@@ -1,4 +1,4 @@
-"""The Sarvam API calls: Bulbul (speech), Saaras (transcription), Sarvam 105B (text).
+"""The Sarvam API calls, one function per product.
 
 Every response is saved to disk. Asking for the same thing again costs nothing.
 """
@@ -21,6 +21,9 @@ RETRY_STATUSES = {408, 429, 500, 502, 503, 504}
 # Pay-as-you-go list prices in rupees, before GST (docs, Dec 2026).
 TTS_PRICE_PER_1000_CHARS = {"flash": 2.00, "v3": 3.00}
 STT_PRICE_PER_MINUTE = 0.49
+TEXT_PRICE_PER_1000_CHARS = {"translate": 2.00, "transliterate": 2.00, "text-lid": 0.35}
+DICTATE_PRICE_PER_MINUTE = 0.50
+PARSE_PRICE_PER_PAGE = 0.50
 CHAT_PRICE_PER_MILLION = {"input": 10, "output": 25}
 
 CHAT_MODEL = "sarvam-105b-conversations"
@@ -69,13 +72,17 @@ def _hide_secrets(text):
 
 
 def _post(path, **kwargs):
+    return _call("post", path, **kwargs)
+
+
+def _call(method, path, **kwargs):
     key = os.environ.get("SARVAM_API_KEY")
     if not key:
         raise ApiError("SARVAM_API_KEY is empty. Paste it into .env")
     for attempt in range(5):
         try:
-            response = _session().post(
-                BASE_URL + path, headers={"api-subscription-key": key}, timeout=90, **kwargs
+            response = _session().request(
+                method, BASE_URL + path, headers={"api-subscription-key": key}, timeout=90, **kwargs
             )
         except requests.ConnectionError:    # internet dropped
             if attempt == 4:
@@ -182,3 +189,71 @@ def chat(prompt, model=CHAT_MODEL):
         cost = chat_cost(usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
         _log_usage(model, "chat", usage.get("total_tokens"), "tokens", round(cost, 5))
     return json.loads(path.read_text(encoding="utf-8"))["choices"][0]["message"]["content"]
+
+
+def _text_api(name, request):
+    """The short-text APIs share one shape: send JSON, get JSON, pay per character."""
+    path = _cache_path("public", name, request).with_suffix(".json")
+    if not path.exists():
+        _save_json(path, _post(f"/{name}", json=request))
+        characters = len(request["input"])
+        price = TEXT_PRICE_PER_1000_CHARS[name]
+        _log_usage(request.get("model", name), name, characters, "characters", round(characters * price / 1000, 4))
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def translate(text, model):
+    """Tamil to English with mayura:v1 or sarvam-translate:v1."""
+    request = {"input": text, "source_language_code": "ta-IN", "target_language_code": "en-IN",
+               "model": model, "mode": "formal"}
+    return _text_api("translate", request)["translated_text"]
+
+
+def transliterate(text):
+    """Write romanised Tamil in Tamil script."""
+    request = {"input": text, "source_language_code": "en-IN", "target_language_code": "ta-IN"}
+    return _text_api("transliterate", request)["transliterated_text"]
+
+
+def identify_language(text):
+    """Returns (language code, script code)."""
+    reply = _text_api("text-lid", {"input": text})
+    return reply["language_code"], reply["script_code"]
+
+
+def dictate(audio_path):
+    """Dictate returns two texts: transcript (words as heard) and text (tidied up)."""
+    audio = Path(audio_path).read_bytes()
+    request = {"language_code": "ta-IN"}
+    path = _cache_path("public", "dictate", {**request, "audio": hashlib.sha256(audio).hexdigest()})
+    path = path.with_suffix(".json")
+    if not path.exists():
+        files = {"file": (Path(audio_path).name, audio, "audio/wav")}
+        _save_json(path, _post("/v2/dictate", data=request, files=files))
+        seconds = _seconds(audio_path)
+        _log_usage("dictate", "dictate", round(seconds, 2), "seconds",
+                   round(seconds * DICTATE_PRICE_PER_MINUTE / 60, 4))
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def parse_page(image_path):
+    """Read one page image with Document AI Parse. Returns the raw result."""
+    image = Path(image_path).read_bytes()
+    request = {"language": "ta-IN", "output_format": "md"}
+    path = _cache_path("public", "doc-ai", {**request, "image": hashlib.sha256(image).hexdigest()})
+    path = path.with_suffix(".json")
+    if not path.exists():
+        files = {"file": (Path(image_path).name, image, "image/png")}
+        job = _post("/doc-ai/v1/job/parse", data=request, files=files)["job_id"]
+        _log_usage("document-ai", "parse", 1, "pages", PARSE_PRICE_PER_PAGE)
+        for _ in range(60):
+            status = _call("get", f"/doc-ai/v1/job/{job}/status")["status"]
+            if status in ("completed", "partially_completed"):
+                break
+            if status in ("failed", "rejected"):
+                raise ApiError(f"Document AI job {status}")
+            time.sleep(5)
+        else:
+            raise ApiError("Document AI job took over 5 minutes")
+        _save_json(path, _call("get", f"/doc-ai/v1/job/{job}/results"))
+    return json.loads(path.read_text(encoding="utf-8"))

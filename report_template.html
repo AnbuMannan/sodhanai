@@ -25,6 +25,13 @@ a { color:inherit; }
 .clip dl { margin:.4rem 0 0; display:grid; grid-template-columns:5.5rem minmax(0,1fr); gap:.15rem .5rem; }
 .clip dt { color:var(--muted); }
 .clip dd { margin:0; overflow-wrap:anywhere; }
+.product { border-top:1px solid var(--line); padding:1.1rem 0; }
+.product p { margin:.3rem 0; }
+.product dl { margin:.6rem 0 0; display:grid; grid-template-columns:4rem minmax(0,1fr); gap:.15rem .5rem; }
+.product dt { color:var(--muted); }
+.product dd { margin:0; overflow-wrap:anywhere; }
+.product dd.got { margin-bottom:.6rem; }
+#number th { width:11rem; }
 .clip audio { width:100%; height:40px; }
 mark { background:none; color:inherit; font-weight:700; text-decoration:underline 2px var(--fail); text-underline-offset:4px; }
 .tag { font-size:.85rem; color:var(--muted); }
@@ -32,7 +39,7 @@ mark { background:none; color:inherit; font-weight:700; text-decoration:underlin
 table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
 th, td { text-align:left; padding:.55rem .8rem .55rem 0; border-top:1px solid var(--line); vertical-align:middle; }
 td span { white-space:nowrap; }
-#scores, #labels { table-layout:fixed; }
+#scores, #labels, #repeats { table-layout:fixed; }
 thead th { border-top:0; font-weight:600; }
 .bar { display:flex; gap:2px; height:10px; margin-top:.25rem; }
 .bar i { display:block; border-radius:2px; }
@@ -57,6 +64,7 @@ textarea { width:100%; min-height:5rem; font:14px/1.4 monospace; margin-top:.8re
 <p>Bulbul spoke 150 Tamil sentences, Saaras wrote down what it heard, and we compared the two.
 Then a Tamil speaker listened to all 67 failures to find which side went wrong.
 This is a stress test, not a benchmark.</p>
+<p>The same sentences also went through six more Sarvam products and Sarvam 105B, nine products in all.</p>
 
 <section id="confirmed-section">
 <h2>Hear it yourself</h2>
@@ -67,11 +75,11 @@ This is a stress test, not a benchmark.</p>
 <section>
 <h2>What Sarvam could fix first</h2>
 <ol>
-<li><strong>Repeated digits in Bulbul v4 Flash.</strong> Of its eight digit failures, five were Bulbul speaking it wrong, such as 7777777 spoken with 10 to 11 sevens. That can give a customer a wrong account or phone number.</li>
+<li><strong>Repeated digits in Bulbul.</strong> Of v4 Flash’s eight digit failures, five were Bulbul speaking it wrong, such as 7777777 spoken with 10 to 11 sevens. In five more takes of 1111 2222 3333 4444, Flash got none right and v3 got one, judged by transcript. That can give a customer a wrong account or phone number.</li>
 <li><strong>Long numbers in Saaras.</strong> When a person read 1000 0000 0001 aloud, Saaras dropped two zeros. It also wrote ₹10,05,50,000 for ₹10,05,00,050. It wrote the same two wrong numbers for both Bulbul models.</li>
 <li><strong>The ¾ sign.</strong> Bulbul v4 Flash and v3 both skip it without a sound. When a person said <span lang="ta">முக்கால்</span>, Saaras wrote it down. Developers can write <span lang="ta">முக்கால்</span> in words for now.</li>
-<li><strong>AM and PM.</strong> For “10:50 AM <span lang="ta">முதல்</span> 1:20 PM”, both Bulbul models were labelled as speaking it wrong, and AM and PM are missing from both transcripts.</li>
-<li><strong>Long numbers in Sarvam 105B.</strong> Asked for the last four digits of 10482 75936, it answered 75936.</li>
+<li><strong>Dictate’s tidy-up step.</strong> It heard 1111 2222 3333 4444 correctly, then dropped one 4 while tidying the text. Numbers should pass through that step unchanged.</li>
+<li><strong>Amounts and names in translation.</strong> Sarvam Translate turned ₹12.5 <span lang="ta">லட்சம்</span> into $1.25 million. Mayura replaced Virudhachalam with Virudhunagar, a different town.</li>
 </ol>
 </section>
 
@@ -86,6 +94,33 @@ This is a stress test, not a benchmark.</p>
 <h2>Who got it wrong?</h2>
 <p>One Tamil speaker labelled each failure by ear. Tanglish was the hardest to judge: 9 of its 18 failures are marked unsure.</p>
 <table id="labels"></table>
+</section>
+
+<section>
+<h2>Does it happen every time?</h2>
+<p>We recorded the nine digit sentences that had failed five more times on each model. Bulbul v4 Flash passed 17 of 45 and v3 passed 24 of 45. Some fail every time, others only sometimes. These clips were not checked by ear, so a miss can come from Bulbul or from Saaras. For 1000 0000 0001 we know Saaras drops zeros by itself.</p>
+<table id="repeats"></table>
+</section>
+
+<section>
+<h2>One number, seven products</h2>
+<p>We gave 1000 0000 0001 to every product that could take it. It has ten zeros in a row.</p>
+<table id="number"><tbody>
+<tr><th scope="row">Document AI</th><td>Right, on the clean and the blurred page</td></tr>
+<tr><th scope="row">Sarvam Translate</th><td>Right</td></tr>
+<tr><th scope="row">Bulbul v3</th><td>Right: a listener heard all ten zeros</td></tr>
+<tr><th scope="row">Bulbul v4 Flash</th><td>Wrong: a listener heard nine zeros</td></tr>
+<tr><th scope="row">Mayura</th><td>Wrong: wrote 10000000001, one zero short</td></tr>
+<tr><th scope="row">Saaras</th><td>Wrong: two zeros short, even with a human voice</td></tr>
+<tr><th scope="row">Dictate</th><td>Wrong: two zeros short, the same as Saaras</td></tr>
+<tr><th scope="row">Sarvam 105B</th><td>Wrong: could not count the zeros</td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2>Six more Sarvam products</h2>
+<p>Each item ran once, and a script did the scoring. No Tamil speaker has checked these results yet.</p>
+<div id="products"></div>
 </section>
 
 <section>
@@ -128,7 +163,7 @@ This is a stress test, not a benchmark.</p>
 
 <script id="data" type="application/json">__DATA__</script>
 <script>
-const { models, categories, scores, failures, human, text, labelling } = JSON.parse(document.getElementById("data").textContent);
+const { models, categories, scores, failures, human, text, products, repeats, labelling } = JSON.parse(document.getElementById("data").textContent);
 const $ = id => document.getElementById(id);
 const LABELS = { speech: "Bulbul spoke it wrong", transcript: "Saaras wrote it wrong", checker: "Our checker was wrong", unsure: "Unsure which side" };
 const saved = JSON.parse(localStorage.getItem("sodhanai-labels") || "{}");
@@ -203,6 +238,27 @@ for (const label in LABELS) {
   const row = add(labelBody, "tr");
   add(row, "th", LABELS[label]).scope = "row";
   for (const model in models) add(row, "td", String(failures.filter(f => f.model === model && f.label === label).length));
+}
+
+const repeatHead = add(add($("repeats"), "thead"), "tr"), repeatBody = add($("repeats"), "tbody");
+["Sentence", ...Object.values(models)].forEach(t => add(repeatHead, "th", t).scope = "col");
+for (const r of repeats) {
+  const row = add(repeatBody, "tr"), name = add(row, "th", r.sentence);
+  name.scope = "row"; name.lang = "ta";
+  for (const model in models) add(row, "td", `${r[model][0]} of ${r[model][1]} right`);
+}
+
+for (const p of products) {
+  const box = add($("products"), "article", "", "product");
+  add(box, "h3", `${p.name}: ${p.passed} of ${p.total} ${p.unit}`);
+  add(box, "p", p.test, "muted");
+  add(box, "p", p.good);
+  if (!p.misses.length) continue;
+  const dl = add(box, "dl");
+  for (const miss of p.misses) {
+    add(dl, "dt", "Given"); add(dl, "dd", miss.input).lang = "ta";
+    add(dl, "dt", "Got"); add(dl, "dd", miss.output, "got");
+  }
 }
 
 human.forEach(f => clip($("human-clips"), f));

@@ -1,0 +1,100 @@
+{"id": "money-01", "category": "money", "input": "இந்த போனின் விலை ₹15,499 மட்டும்.", "output": "The price of the phone is just ₹15,499.", "lost": [], "result": "pass"}
+{"id": "money-02", "category": "money", "input": "வங்கியில் ₹25,50,000 வீட்டுக் கடன் கிடைத்தது.", "output": "The bank offered a home loan of ₹25,50,000.", "lost": [], "result": "pass"}
+{"id": "money-03", "category": "money", "input": "இந்த திட்டத்தின் மொத்த செலவு ₹3.75 கோடி.", "output": "The total project cost is ₹3.75 crore.", "lost": [], "result": "pass"}
+{"id": "money-04", "category": "money", "input": "ஒரு கிலோ தக்காளி விலை ₹42.50 ஆகும்.", "output": "Tomatoes are priced at ₹42.50 per kg.", "lost": [], "result": "pass"}
+{"id": "money-05", "category": "money", "input": "வீட்டுக்கு முன்பணமாக ₹1,00,000 கொடுத்தேன்.", "output": "I paid 100,000 in advance for the house.", "lost": [], "result": "pass"}
+{"id": "money-06", "category": "money", "input": "இந்த மாத மின் கட்டணம் ₹2,086 வந்தது.", "output": "My electricity bill this month is ₹2,086.", "lost": [], "result": "pass"}
+{"id": "money-07", "category": "money", "input": "வட்டி விகிதம் 8.25% ஆக உயர்ந்தது.", "output": "The interest rate was increased to 8.25%.", "lost": [], "result": "pass"}
+{"id": "money-08", "category": "money", "input": "இந்த நிலத்தின் மதிப்பு ₹1,23,45,678.", "output": "The land is valued at Rs. 1,23,45,678.", "lost": [], "result": "pass"}
+{"id": "money-09", "category": "money", "input": "கட்டிடத்தை ₹12.5 லட்சத்துக்கு வாங்கினார்.", "output": "He bought the building for Rs. 12.5 lakhs.", "lost": [], "result": "pass"}
+{"id": "money-10", "category": "money", "input": "ஒன்றேகால் லட்சம் ரூபாய் கடன் வாங்கினேன்.", "output": "I took a loan of one and a quarter lakhs rupees.", "lost": [], "result": "pass"}
+{"id": "money-11", "category": "money", "input": "அந்த வீடு மூன்றேமுக்கால் கோடிக்கு விலை போனது.", "output": "The house was priced at Rs3.75 crore.", "lost": [], "result": "pass"}
+{"id": "money-12", "category": "money", "input": "பரிசுத் தொகை ₹99,99,999 மட்டுமே.", "output": "The prize money is only ₹99,99,999.", "lost": [], "result": "pass"}
+{"id": "money-13", "category": "money", "input": "மொத்த வரவு ₹7,07,070 என்று பதிவு செய்யுங்கள்.", "output": "707,070) on the total inflows.", "lost": [], "result": "pass"}
+{"id": "money-14", "category": "money", "input": "நிறுவனத்தின் லாபம் ₹10,05,00,050 ஆக உயர்ந்தது.", "output": "The company's profit increased to ₹10,05,00,050.", "lost": [], "result": "pass"}
+{"id": "money-15", "category": "money", "input": "கணக்கில் ₹3,00,003 மீதம் உள்ளது.", "output": "The account shows a balance of ₹3,00,003.", "lost": [], "result": "pass"}
+{"id": "money-16", "category": "money", "input": "இந்த பொருளின் விலை ₹1,500.50 ஆகும்.", "output": "The price of the item is ₹1,500.50.", "lost": [], "result": "pass"}
+{"id": "money-17", "category": "money", "input": "பெட்ரோல் விலை ₹0.75 குறைந்தது.", "output": "The petrol price decreased by Rs. 0.75.", "lost": [], "result": "pass"}
+{"id": "money-18", "category": "money", "input": "பங்கு விலை -2.75% சரிந்தது.", "output": "The stock fell by %.275.", "lost": ["2.75"], "result": "fail"}
+{"id": "money-19", "category": "money", "input": "இதற்கு 18.5% வரி சேர்த்து ₹23,697 கட்ட வேண்டும்.", "output": "This is subjected to a 18.5% tax which comes to ₹23,697.", "lost": [], "result": "pass"}
+{"id": "money-20", "category": "money", "input": "அரசு ₹4,567 கோடி ஒதுக்கீடு செய்தது.", "output": "The government allocated Rs. 4,567 crore.", "lost": [], "result": "pass"}
+{"id": "money-21", "category": "money", "input": "செலவு ₹5.05 கோடி, வரவு ₹5.50 கோடி.", "output": "Expenditure: ₹ 5.05 Crore, Credit: ₹ 5.50 Crore.", "lost": [], "result": "pass"}
+{"id": "money-22", "category": "money", "input": "எனக்கு ₹15,000 வேண்டும், ₹50,000 அல்ல.", "output": "I need 15,000 rupees, not 50,000 rupees.", "lost": [], "result": "pass"}
+{"id": "money-23", "category": "money", "input": "ஐந்து லட்சத்து ஐம்பதாயிரத்து ஐநூற்று ஐந்து ரூபாய் கொடுத்தார்.", "output": "He gave five lakh fifty thousand five hundred and five rupees.", "lost": [], "result": "pass"}
+{"id": "money-24", "category": "money", "input": "நிலத்தில் ¾ பங்கு அவருக்குச் சொந்தம்.", "output": "¾ of the land is his property.", "lost": [], "result": "pass"}
+{"id": "money-25", "category": "money", "input": "இரண்டரை கிலோ தங்கம் ₹2,08,75,000 மதிப்புடையது.", "output": "Two point five kilograms of gold is worth two hundred and eighty-seven lakh rupees.", "lost": ["2.5", "20875000"], "result": "fail"}
+{"id": "datetime-01", "category": "datetime", "input": "அடுத்த கூட்டம் 15/03/2026 அன்று நடக்கும்.", "output": "The next meeting will be held on 15/03/2026.", "lost": [], "result": "pass"}
+{"id": "datetime-02", "category": "datetime", "input": "பள்ளி ஆண்டு விழா 2 அக்டோபர் 1995 அன்று நடந்தது.", "output": "The school year ended on October 2, 1995.", "lost": [], "result": "pass"}
+{"id": "datetime-03", "category": "datetime", "input": "ரயில் காலை 6:45 மணிக்கு புறப்படும்.", "output": "The train starts at 6:45 AM.", "lost": [], "result": "pass"}
+{"id": "datetime-04", "category": "datetime", "input": "இந்த மருந்தை இரவு 9:30 மணிக்கு சாப்பிடுங்கள்.", "output": "Take the drug at 9:30 PM.", "lost": [], "result": "pass"}
+{"id": "datetime-05", "category": "datetime", "input": "விடுமுறை 25 டிசம்பர் 2026 முதல் தொடங்கும்.", "output": "The holiday will start on 25 December 2026.", "lost": [], "result": "pass"}
+{"id": "datetime-06", "category": "datetime", "input": "விண்ணப்பிக்க கடைசி நாள் 31/01/2027.", "output": "The last date to apply is 31/01/2027.", "lost": [], "result": "pass"}
+{"id": "datetime-07", "category": "datetime", "input": "கடை மதியம் 1:15 மணிக்கு மூடப்படும்.", "output": "The store closes at 1:15 pm.", "lost": [], "result": "pass"}
+{"id": "datetime-08", "category": "datetime", "input": "ஒப்பந்தம் 03-04-2026 அன்று முடிகிறது.", "output": "The contract ends on 03-04-2026.", "lost": [], "result": "pass"}
+{"id": "datetime-09", "category": "datetime", "input": "புதிய விதி 1.1.2027 முதல் அமலுக்கு வரும்.", "output": "The new rule comes into effect from 1.1.2027.", "lost": [], "result": "pass"}
+{"id": "datetime-10", "category": "datetime", "input": "அடுத்த லீப் நாள் 29/02/2028 அன்று வரும்.", "output": "The next leap day will be on 29/02/2028.", "lost": [], "result": "pass"}
+{"id": "datetime-11", "category": "datetime", "input": "பதிவு செய்த தேதி 2026-12-05.", "output": "The date of recording is 2026-12-05.", "lost": [], "result": "pass"}
+{"id": "datetime-12", "category": "datetime", "input": "நிகழ்ச்சி 15 Aug 2026 அன்று நடைபெறும்.", "output": "The event is scheduled for the fifteenth of August, two thousand twenty-six.", "lost": [], "result": "pass"}
+{"id": "datetime-13", "category": "datetime", "input": "தேர்வு 11/12/2026 அன்று, முடிவு 12/11/2027 அன்று.", "output": "The exam was on 11/11/2026 and the result was declared on 12/11/2027.", "lost": ["11 December 2026"], "result": "fail"}
+{"id": "datetime-14", "category": "datetime", "input": "விற்பனை 5 மார்ச் முதல் 15 மார்ச் வரை நடக்கும்.", "output": "The sales will take place from March 5th to March 15th.", "lost": [], "result": "pass"}
+{"id": "datetime-15", "category": "datetime", "input": "சான்றிதழ் 31/12/1999 அன்று வழங்கப்பட்டது.", "output": "The certificate was issued on 31/12/1999.", "lost": [], "result": "pass"}
+{"id": "datetime-16", "category": "datetime", "input": "மருத்துவர் சந்திப்பு 9 ஜூலை 2027 காலை 10:10 மணிக்கு.", "output": "The appointment is for a doctor's visit on July 9, 2027, at 10:10 AM.", "lost": [], "result": "pass"}
+{"id": "datetime-17", "category": "datetime", "input": "கடைசி பேருந்து இரவு 23:45 மணிக்கு கிளம்பும்.", "output": "The last bus is at 23:45.", "lost": [], "result": "pass"}
+{"id": "datetime-18", "category": "datetime", "input": "விமானம் நள்ளிரவு 12:05 மணிக்கு தரையிறங்கும்.", "output": "The flight is scheduled to land at 12:05 AM.", "lost": [], "result": "pass"}
+{"id": "datetime-19", "category": "datetime", "input": "கூட்டம் 10:50 AM முதல் 1:20 PM வரை.", "output": "The meeting schedule is from 10:50 AM to 1:20 PM.", "lost": [], "result": "pass"}
+{"id": "datetime-20", "category": "datetime", "input": "காலை ஆறேகால் மணிக்கு எழுந்தேன்.", "output": "I woke up at 6:15 AM.", "lost": [], "result": "pass"}
+{"id": "datetime-21", "category": "datetime", "input": "மாலை ஐந்தேமுக்கால் மணிக்கு வாருங்கள்.", "output": "Please come at 5:45 PM.", "lost": [], "result": "pass"}
+{"id": "datetime-22", "category": "datetime", "input": "கட்டணம் 1 மணி நேரம் 35 நிமிடத்துக்கு மட்டும்.", "output": "The fee is only for 1 hour and 35 minutes.", "lost": [], "result": "pass"}
+{"id": "datetime-23", "category": "datetime", "input": "அவர் 1947 முதல் 1974 வரை பணியாற்றினார்.", "output": "He served from 1947 to 1974.", "lost": [], "result": "pass"}
+{"id": "datetime-24", "category": "datetime", "input": "மார்ச் 8ஆம் தேதி, ஞாயிற்றுக்கிழமை, மாலை 4:05 மணி.", "output": "March 8th is a Sunday, at 4:05 PM.", "lost": [], "result": "pass"}
+{"id": "datetime-25", "category": "datetime", "input": "திருவிழா 30 செப்டம்பர் முதல் 13 அக்டோபர் வரை.", "output": "The festival is from September 30 to October 13.", "lost": [], "result": "pass"}
+{"id": "digits-01", "category": "digits", "input": "என் தொலைபேசி எண் 10482 75936.", "output": "My phone number is 10482 75936.", "lost": [], "result": "pass"}
+{"id": "digits-02", "category": "digits", "input": "உங்கள் ஓடிபி எண் 739204.", "output": "Your OTP is 739204.", "lost": [], "result": "pass"}
+{"id": "digits-03", "category": "digits", "input": "உங்கள் ஆர்டர் எண் 58201746.", "output": "Your order number is 58201746.", "lost": [], "result": "pass"}
+{"id": "digits-04", "category": "digits", "input": "வாடிக்கையாளர் எண் 100200345.", "output": "The customer number is 100200345.", "lost": [], "result": "pass"}
+{"id": "digits-05", "category": "digits", "input": "உங்கள் டோக்கன் எண் 000417.", "output": "Your token number is 000417.", "lost": [], "result": "pass"}
+{"id": "digits-06", "category": "digits", "input": "உங்கள் புகார் எண் TN4821.", "output": "Your complaint number is TN4821.", "lost": [], "result": "pass"}
+{"id": "digits-07", "category": "digits", "input": "குறிப்பு எண் 1300 5512 9087.", "output": "No. 1300 5512 9087.", "lost": [], "result": "pass"}
+{"id": "digits-08", "category": "digits", "input": "கணக்கு எண் 1111 2222 3333 4444.", "output": "Account number 1111 2222 3333 4444.", "lost": [], "result": "pass"}
+{"id": "digits-09", "category": "digits", "input": "குறிப்பு எண் 1000 0000 0001.", "output": "No. 10000000001.", "lost": ["100000000001"], "result": "fail"}
+{"id": "digits-10", "category": "digits", "input": "ரகசிய எண் 0000.", "output": "The secret number is 0000.", "lost": [], "result": "pass"}
+{"id": "digits-11", "category": "digits", "input": "அட்டை எண் 0909 9090 0990 9009.", "output": "Card number 0909 9090 0990 9009.", "lost": [], "result": "pass"}
+{"id": "digits-12", "category": "digits", "input": "பரிவர்த்தனை எண் 13579 24680 11223.", "output": "Transaction number 13579 24680 11223.", "lost": [], "result": "pass"}
+{"id": "digits-13", "category": "digits", "input": "தொலைபேசி எண் +91 10203 04050.", "output": "The phone number is +91 10203 04050.", "lost": [], "result": "pass"}
+{"id": "digits-14", "category": "digits", "input": "இலவச எண் 1800 000 0417.", "output": "The number to call for a free consultation is 1800 000 0417.", "lost": [], "result": "pass"}
+{"id": "digits-15", "category": "digits", "input": "பார்சல் எண் AB12CD3456.", "output": "The parcel number is AB12CD3456.", "lost": [], "result": "pass"}
+{"id": "digits-16", "category": "digits", "input": "வண்டி எண் TN 00 XQ 0417.", "output": "The vehicle number is TN 00 XQ 0417.", "lost": [], "result": "pass"}
+{"id": "digits-17", "category": "digits", "input": "விண்ணப்ப எண் 2026/TN/00891.", "output": "Application No 2026/TN/00891.", "lost": [], "result": "pass"}
+{"id": "digits-18", "category": "digits", "input": "சர்வர் முகவரி 192.168.1.10.", "output": "The server address is 192.168.1.10.", "lost": [], "result": "pass"}
+{"id": "digits-19", "category": "digits", "input": "மென்பொருள் பதிப்பு 4.10.2.", "output": "Version 4.10.2.", "lost": [], "result": "pass"}
+{"id": "digits-20", "category": "digits", "input": "டோக்கன் எண் 6, அறை எண் 66, மாடி எண் 6.", "output": "Token number 6, room number 66, floor number 6.", "lost": [], "result": "pass"}
+{"id": "digits-21", "category": "digits", "input": "உங்கள் ஓடிபி 404040, 440044 அல்ல.", "output": "Your OTP is 404040, not 440044.", "lost": [], "result": "pass"}
+{"id": "digits-22", "category": "digits", "input": "மீட்டர் அளவு 009087.65.", "output": "The meter reading is 009087.65.", "lost": [], "result": "pass"}
+{"id": "digits-23", "category": "digits", "input": "பதிவு எண் 7777777.", "output": "The registration number is 7777777.", "lost": [], "result": "pass"}
+{"id": "digits-24", "category": "digits", "input": "முதல் எண் 5015, இரண்டாவது எண் 5050.", "output": "The first number is 5015 and the second number is 5050.", "lost": [], "result": "pass"}
+{"id": "digits-25", "category": "digits", "input": "ஒன்பது எட்டு பூஜ்யம் பூஜ்யம் ஏழு என்று அழுத்தவும்.", "output": "Press 9 8 0 0 7.", "lost": [], "result": "pass"}
+{"id": "places-01", "category": "places", "input": "நாளை நான் தூத்துக்குடி செல்கிறேன்.", "output": "I am going to Thoothukudi tomorrow.", "lost": [], "result": "pass"}
+{"id": "places-02", "category": "places", "input": "கன்னியாகுமரி கடற்கரையில் சூரிய உதயம் பார்த்தோம்.", "output": "We saw the sunrise at Kanyakumari beach.", "lost": [], "result": "pass"}
+{"id": "places-03", "category": "places", "input": "அவர் திருச்சிராப்பள்ளி மாவட்டத்தில் வேலை செய்கிறார்.", "output": "He works in Tiruchirappalli district.", "lost": [], "result": "pass"}
+{"id": "places-04", "category": "places", "input": "உதகமண்டலம் செல்லும் பேருந்து எப்போது வரும்?", "output": "When will the bus to Udhagamandalam arrive?", "lost": [], "result": "pass"}
+{"id": "places-05", "category": "places", "input": "ஸ்ரீவில்லிபுத்தூர் பால்கோவா மிகவும் பிரபலம்.", "output": "Srivilliputhur Palkova is very famous.", "lost": [], "result": "pass"}
+{"id": "places-06", "category": "places", "input": "ஒகேனக்கல் அருவியில் இன்று நீர்வரத்து அதிகம்.", "output": "The water flow in the Hogenakkal Falls is high today.", "lost": [], "result": "pass"}
+{"id": "places-07", "category": "places", "input": "கங்கைகொண்ட சோழபுரம் கோயிலை அவசியம் பாருங்கள்.", "output": "You should definitely visit the Gangaikonda Cholapuram temple.", "lost": [], "result": "pass"}
+{"id": "places-08", "category": "places", "input": "கடலூரிலிருந்து கூடலூருக்கு பேருந்து உண்டா?", "output": "Is there a bus from Cuddalore to Cuddalore?", "lost": ["Gudalur"], "result": "fail"}
+{"id": "places-09", "category": "places", "input": "திருவள்ளூர் வேறு, திருவாரூர் வேறு.", "output": "Thiruvallur is different, Thiruvarur is different.", "lost": [], "result": "pass"}
+{"id": "places-10", "category": "places", "input": "திருவண்ணாமலை கோயிலுக்கும் திருவானைக்காவல் கோயிலுக்கும் போனோம்.", "output": "We went to the Thiruvannamalai temple and the Thiruvanai Kaal temple.", "lost": ["Thiruvanaikaval"], "result": "fail"}
+{"id": "places-11", "category": "places", "input": "குற்றாலம் அருவிக்கா அல்லது குத்தாலம் ஊருக்கா?", "output": "Is it Kuttalam Aruvikka or Kuthalam Ooruka?", "lost": [], "result": "pass"}
+{"id": "places-12", "category": "places", "input": "மன்னார்குடி, காரைக்குடி, பரமக்குடி மூன்றும் வேறு ஊர்கள்.", "output": "Mannargudi, Karaikudi, and Paramakudi are three different towns.", "lost": [], "result": "pass"}
+{"id": "places-13", "category": "places", "input": "விருத்தாசலத்தில் இறங்கி விருதுநகர் ரயிலில் ஏறினேன்.", "output": "I got off at Virudhunagar and boarded the train to Virudhunagar.", "lost": ["Virudhachalam"], "result": "fail"}
+{"id": "places-14", "category": "places", "input": "திருச்செங்கோடு மலையிலிருந்து திருச்செந்தூர் கடல் வரை.", "output": "From the Tiruchengode hills to the Tiruchendur sea.", "lost": [], "result": "pass"}
+{"id": "places-15", "category": "places", "input": "அரியலூர் மாவட்டமா, பெரம்பலூர் மாவட்டமா?", "output": "Is it Ariyalur district or Perambalur district?", "lost": [], "result": "pass"}
+{"id": "places-16", "category": "places", "input": "நாகப்பட்டினத்திலிருந்து காவிரிப்பூம்பட்டினம் எவ்வளவு தூரம்?", "output": "How far is Kaveripoompattinam from Nagapattinam?", "lost": [], "result": "pass"}
+{"id": "places-17", "category": "places", "input": "ஆழ்வார்திருநகரி கோயில் தாமிரபரணி கரையில் உள்ளது.", "output": "The Azhwarkudi temple is located on the banks of the Thamirabarani River.", "lost": ["Alwarthirunagari"], "result": "fail"}
+{"id": "places-18", "category": "places", "input": "வேதாரண்யம் அருகே கோடியக்கரை சரணாலயம் உள்ளது.", "output": "There is a Kodiyakarai sanctuary near Vedaranniyam.", "lost": [], "result": "pass"}
+{"id": "places-19", "category": "places", "input": "திருநெல்வேலி மாவட்டம் அம்பாசமுத்திரம் வட்டம்.", "output": "Tirunelveli district, Ambasamudram taluk.", "lost": [], "result": "pass"}
+{"id": "places-20", "category": "places", "input": "சென்னையில் திருவல்லிக்கேணியும் திருவான்மியூரும் கடற்கரைப் பகுதிகள்.", "output": "In Chennai, the areas are Thiruvallikeni and Thiruvanmiyur, which are coastal areas.", "lost": [], "result": "pass"}
+{"id": "places-21", "category": "places", "input": "கிருஷ்ணகிரியிலிருந்து தேன்கனிக்கோட்டை போகும் வழி எது?", "output": "What is the route from Krishnagiri to Thenkanikottai?", "lost": [], "result": "pass"}
+{"id": "places-22", "category": "places", "input": "மாமல்லபுரம் வழியாக மதுராந்தகம் சென்றோம்.", "output": "We went to Madurantakam via Mamallapuram.", "lost": [], "result": "pass"}
+{"id": "places-23", "category": "places", "input": "ஜெயங்கொண்டம் அருகே மீன்சுருட்டி என்ற ஊர் உள்ளது.", "output": "There is a village called Meensurutty near Jayankondam.", "lost": [], "result": "pass"}
+{"id": "places-24", "category": "places", "input": "வாணியம்பாடி, ஆம்பூர், குடியாத்தம் வழியாகச் செல்லும்.", "output": "It goes via Vaniyambadi, Ambur and Gudiyatham.", "lost": [], "result": "pass"}
+{"id": "places-25", "category": "places", "input": "பழனி மலையும் பழவேற்காடு ஏரியும் பார்க்க வேண்டும்.", "output": "Palani Hills and Palayar Kadu are also must visits.", "lost": ["Pazhaverkadu"], "result": "fail"}

@@ -13,6 +13,8 @@ A stress test for Sarvam AI in real Tamil. It is a stress test, **not a benchmar
 3. A normaliser compares the two, so ₹5,00,000 and ஐந்து லட்சம் count as the same.
 4. Failures go into a report with playable audio.
 
+The same sentences then go through six more Sarvam products and Sarvam 105B.
+
 The test sentences cover money, dates and times, long digit strings, Tamil Nadu place names, Tanglish and Thirukkural.
 
 ## Run it
@@ -26,6 +28,7 @@ python test_normaliser.py     # free, no API calls
 python runner.py --plan       # shows cost and what is already saved
 python runner.py --limit 5
 python text_tasks.py          # shows cost, add --go to run
+python product_tests.py mayura          # tries 5 items, add --go for all
 ```
 
 Every API response is saved in `cache/`, so running the same case again costs nothing.
@@ -92,6 +95,61 @@ and never added extra words. The four it missed:
 
 Each question was asked once. Results are in [results/text_tasks.jsonl](results/text_tasks.jsonl).
 
+## Nine Sarvam products
+
+| Product | Model or endpoint | Where it is used |
+|---|---|---|
+| Bulbul | `bulbul:v4-flash`, `bulbul:v3` | `runner.py` |
+| Saaras | `saaras:v4` | `runner.py`, `voice_check.py` |
+| Sarvam 105B | `sarvam-105b-conversations` | `text_tasks.py` |
+| Mayura | `mayura:v1` | `product_tests.py` |
+| Sarvam Translate | `sarvam-translate:v1` | `product_tests.py` |
+| Transliteration | `/transliterate` | `product_tests.py` |
+| Language Identification | `/text-lid` | `product_tests.py` |
+| Dictate | `/v2/dictate` | `product_tests.py` |
+| Document AI | `/doc-ai/v1/job/parse` (Sarvam Vision) | `product_tests.py` |
+
+### Results for the six added products
+
+Each item ran once and was scored by a script. No Tamil speaker has checked these results yet.
+
+| Product | Test | Result |
+|---|---|---|
+| Document AI | Read our sentences from 10 printed pages, half blurred on purpose | 243 of 250 lines exact, every long number right |
+| Sarvam Translate | Tamil to English: do amounts, dates, numbers and places survive? | 93 of 100 |
+| Mayura | Same test | 91 of 100 |
+| Transliteration | Tanglish to Tamil script, then spoken by Bulbul v4 Flash | 7 of 11 lines pass, against 4 of 11 without it |
+| Language Identification | Is Tanglish recognised as Tamil? | 25 of 25 |
+| Dictate | Clips that Saaras had already heard | 40 of 55, with the same transcript as Saaras every time |
+
+What broke:
+
+- **Dictate** heard 1111 2222 3333 4444 correctly, then its tidy-up step dropped one 4.
+- **Sarvam Translate** turned ₹12.5 லட்சம் into $1.25 million, and ஆறேகால் (6:15) into 6:45.
+- **Mayura** wrote 1000 0000 0001 one zero short, and replaced Virudhachalam with Virudhunagar.
+- **Document AI** cut the end off one line on the money page and one on the digits page, and read a blurred ¾ as ¼.
+
+The translation test scores only the facts listed in `translation_facts.json`. A sentence can pass and still be a poor translation:
+Sarvam Translate kept the name Hogenakkal but turned "high water flow" into "nothing but a trickle".
+
+## Does it happen every time?
+
+The nine digit sentences that had failed were recorded five more times on each model.
+These clips were not checked by ear, so a miss can come from Bulbul or from Saaras.
+
+| Sentence | Bulbul v4 Flash | Bulbul v3 |
+|---|---|---|
+| 1111 2222 3333 4444 | 0 of 5 right | 1 of 5 right |
+| 1000 0000 0001 | 0 of 5 | 0 of 5 |
+| 0909 9090 0990 9009 | 2 of 5 | 4 of 5 |
+| +91 10203 04050 | 4 of 5 | 5 of 5 |
+| TN 00 XQ 0417 | 4 of 5 | 5 of 5 |
+| 192.168.1.10 | 5 of 5 | 5 of 5 |
+| 4.10.2 | 0 of 5 | 1 of 5 |
+| 009087.65 | 0 of 5 | 0 of 5 |
+| 7777777 | 2 of 5 | 3 of 5 |
+| **Total** | **17 of 45** | **24 of 45** |
+
 ## Files
 
 | File | What it does |
@@ -102,6 +160,8 @@ Each question was asked once. Results are in [results/text_tasks.jsonl](results/
 | `runner.py` | Runs the cases and prints pass or fail |
 | `text_tasks.py`, `text_tasks.jsonl` | Runs and checks the Sarvam 105B questions |
 | `voice_check.py`, `voice_clips.md` | Transcribes the human recordings. The list has 20 sentences, and 5 were recorded |
+| `product_tests.py`, `translation_facts.json` | Tests the six added products, and repeats failed digit clips |
+| `make_pages.py`, `doc_pages/` | Draws the printed pages for Document AI |
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `labels.csv` | Failures labelled by listening: speech error or transcript error |
 
@@ -110,7 +170,8 @@ Each question was asked once. Results are in [results/text_tasks.jsonl](results/
 - A failure can come from Bulbul, from Saaras or from our checker. Failures are labelled by ear before any claim is made.
 - "Sounds alike" means the heard spelling differs but sounds the same in everyday Tamil, such as கசடறக் and கசடரக். It is counted apart from failures.
 - A pass does not prove perfect audio, because Saaras may correct a small slip.
-- Bulbul's output varies, so one clip is one sample.
+- Bulbul's output varies, so one clip is one sample. Only the nine failed digit sentences were repeated.
+- The Document AI pages are made on a computer. The blurred ones imitate a poor photo, they are not real photos.
 
 ## Sources
 

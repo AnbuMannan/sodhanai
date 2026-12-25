@@ -27,6 +27,35 @@ HUMAN_NOTES = {
 }
 
 
+# The other Sarvam products: what was tested, what went well, and which misses to show
+PRODUCTS = [
+    {"file": "document-ai", "name": "Document AI (Parse)",
+     "test": "Read the same sentences from 10 printed pages, 5 clean and 5 blurred on purpose.",
+     "good": "Every long number was read correctly, even on the blurred page.",
+     "unit": "lines read exactly", "show": ["money-23-clean", "money-24-blurred", "kural-0616-clean"]},
+    {"file": "sarvam-translate", "name": "Sarvam Translate",
+     "test": "Tamil to English: does every amount, date, number and place survive? Only these facts are scored, not the rest of the meaning.",
+     "good": "All 25 digit sentences kept every digit.",
+     "unit": "sentences kept every fact", "show": ["money-09", "datetime-20", "places-11"]},
+    {"file": "mayura", "name": "Mayura",
+     "test": "The same 100 sentences and the same scoring.",
+     "good": "It kept amounts that Sarvam Translate got wrong, such as ₹12.5 லட்சம்.",
+     "unit": "sentences kept every fact", "show": ["money-18", "digits-09", "places-13"]},
+    {"file": "transliterate", "name": "Transliteration",
+     "test": "Turn Tanglish in English letters into Tamil script, then let Bulbul v4 Flash speak it.",
+     "good": "Without this step, only 4 of the 11 lines passed. One clip per line, so this is a hint, not proof.",
+     "unit": "lines passed", "show": ["tanglish-06-roman", "tanglish-11-roman"]},
+    {"file": "language-id", "name": "Language Identification",
+     "test": "Is Tanglish recognised as Tamil, in English letters and in mixed script?",
+     "good": "It named Tamil every time.",
+     "unit": "lines recognised", "show": []},
+    {"file": "dictate", "name": "Dictate",
+     "test": "The 5 human clips and 50 Bulbul digit clips that Saaras had already heard.",
+     "good": "Its raw transcript was the same as Saaras's on all 55 clips, so it repeats the same mistakes.",
+     "unit": "clips right", "show": ["v3-digits-08"]},
+]
+
+
 def load_results(name):
     lines = (ROOT / "results" / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines if line]
@@ -47,6 +76,28 @@ def mark_changes(expected, heard):
         for i in range(block.b, block.b + block.size):
             changed[i] = False
     return [[word, flag] for word, flag in zip(words, changed)]
+
+
+def summarise_product(product):
+    """Count the passes and pick the misses to show, straight from the saved results."""
+    rows = load_results(product["file"])
+    if product["file"] == "document-ai":
+        rows = [{**line, "id": f"{line['id']}-{page['id'].split('-')[1]}"} for page in rows for line in page["lines"]]
+    by_id = {row["id"]: row for row in rows}
+    misses = [by_id[name] for name in product["show"]]
+    assert all(row["result"] == "fail" for row in misses)
+    return {**product, "passed": sum(row["result"] == "pass" for row in rows), "total": len(rows),
+            "misses": [{"input": row["input"], "output": row["output"]} for row in misses]}
+
+
+def summarise_repeats():
+    """For each digit sentence: how many of the five fresh takes passed, per model."""
+    table = {}
+    for row in load_results("repeat"):
+        passed = table.setdefault(row["case_id"], {"sentence": row["input"], **{m: [0, 0] for m in MODELS}})[row["model"]]
+        passed[0] += row["result"] == "pass"
+        passed[1] += 1
+    return list(table.values())
 
 
 def save_mp3(wav, mp3):
@@ -96,7 +147,9 @@ def main():
                        for t in tasks if t["result"] != "pass"]}
 
     data = json.dumps({"models": MODELS, "categories": CATEGORIES, "scores": scores,
-                       "failures": failures, "human": human, "text": text, "labelling": labelling}, ensure_ascii=False)
+                       "failures": failures, "human": human, "text": text,
+                       "products": [summarise_product(p) for p in PRODUCTS], "repeats": summarise_repeats(),
+                       "labelling": labelling}, ensure_ascii=False)
     page = (ROOT / "report_template.html").read_text(encoding="utf-8")
     (out / "index.html").write_text(page.replace("__DATA__", data.replace("</", "<\\/")), encoding="utf-8")
     print(f"{out / 'index.html'}: {len(failures)} failures, {sum(bool(f['label']) for f in failures)} labelled by ear")

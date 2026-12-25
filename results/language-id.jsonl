@@ -1,0 +1,25 @@
+{"id": "tanglish-01-roman", "category": "tanglish", "input": "Naan office ku late aa varuven.", "output": "ta-IN Latn", "result": "pass"}
+{"id": "tanglish-01-mixed", "category": "tanglish", "input": "நான் office-க்கு late-ஆ வருவேன்.", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-02-roman", "category": "tanglish", "input": "Bus la semma kootam da.", "output": "ta-IN Latn", "result": "pass"}
+{"id": "tanglish-02-mixed", "category": "tanglish", "input": "Bus-ல செம்ம கூட்டம் டா.", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-03-roman", "category": "tanglish", "input": "Naalaikku meeting cancel aayiduchu.", "output": "ta-IN Latn", "result": "pass"}
+{"id": "tanglish-03-mixed", "category": "tanglish", "input": "நாளைக்கு meeting cancel ஆயிடுச்சு.", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-04-roman", "category": "tanglish", "input": "Traffic romba adhigama irukku, konjam wait pannunga.", "output": "ta-IN Latn", "result": "pass"}
+{"id": "tanglish-04-mixed", "category": "tanglish", "input": "Traffic ரொம்ப அதிகமா இருக்கு, கொஞ்சம் wait பண்ணுங்க.", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-05-roman", "category": "tanglish", "input": "Innaikku evening free ah iruntha call pannu.", "output": "ta-IN Latn", "result": "pass"}
+{"id": "tanglish-05-mixed", "category": "tanglish", "input": "இன்னைக்கு evening free-ஆ இருந்தா call பண்ணு.", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-06-roman", "category": "tanglish", "input": "Enna machan, saaptiya illaiya?", "output": "ta-IN Latn", "result": "pass"}
+{"id": "tanglish-06-mixed", "category": "tanglish", "input": "என்ன மச்சான், சாப்டியா இல்லையா?", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-07-roman", "category": "tanglish", "input": "Mobile charge theernthu pochu, charger kudu.", "output": "ta-IN Latn", "result": "pass"}
+{"id": "tanglish-07-mixed", "category": "tanglish", "input": "Mobile charge தீர்ந்து போச்சு, charger குடு.", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-08-roman", "category": "tanglish", "input": "Auto kaaran romba over ah kekkuraan.", "output": "ta-IN Latn", "result": "pass"}
+{"id": "tanglish-08-mixed", "category": "tanglish", "input": "Auto காரன் ரொம்ப over-ஆ கேக்குறான்.", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-09-roman", "category": "tanglish", "input": "Naan ippo thaan station la iranginen.", "output": "ta-IN Latn", "result": "pass"}
+{"id": "tanglish-09-mixed", "category": "tanglish", "input": "நான் இப்போ தான் station-ல இறங்கினேன்.", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-10-roman", "category": "tanglish", "input": "Project deadline naalaikku, innum code mudiyala.", "output": "ta-IN Latn", "result": "pass"}
+{"id": "tanglish-10-mixed", "category": "tanglish", "input": "Project deadline நாளைக்கு, இன்னும் code முடியல.", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-11-roman", "category": "tanglish", "input": "Un number ku OTP varalanna sollu.", "output": "ta-IN Latn", "result": "pass"}
+{"id": "tanglish-11-mixed", "category": "tanglish", "input": "உன் number-க்கு OTP வரலன்னா சொல்லு.", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-12-mixed", "category": "tanglish", "input": "Password மறந்துட்டேன், reset link அனுப்புங்க.", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-13-mixed", "category": "tanglish", "input": "Rate கொஞ்சம் கம்மி பண்ணுங்க அண்ணா, bulk-ஆ வாங்குறேன்.", "output": "ta-IN Taml", "result": "pass"}
+{"id": "tanglish-14-mixed", "category": "tanglish", "input": "Weekend-ல ECR பக்கம் ஒரு drive போலாமா?", "output": "ta-IN Taml", "result": "pass"}
