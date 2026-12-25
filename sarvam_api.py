@@ -16,7 +16,7 @@ import requests
 
 ROOT = Path(__file__).parent
 BASE_URL = "https://api.sarvam.ai"
-RETRY_STATUSES = {429, 500, 502, 503, 504}
+RETRY_STATUSES = {408, 429, 500, 502, 503, 504}
 
 # Pay-as-you-go list prices in rupees, before GST (docs, Dec 2026).
 TTS_PRICE_PER_1000_CHARS = {"flash": 2.00, "v3": 3.00}

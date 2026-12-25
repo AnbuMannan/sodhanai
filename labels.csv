@@ -1,0 +1,10 @@
+﻿model,case_id,expected,heard,label,note,checked_by
+flash,money-14,"நிறுவனத்தின் லாபம் ₹10,05,00,050 ஆக உயர்ந்தது.","நிறுவனத்தின் லாபம் 10,05,50,000 ரூபீஸ் ஆக உயர்ந்தது.",transcript,Amount spoken correctly,"Anbalagan, by ear"
+flash,money-24,நிலத்தில் ¾ பங்கு அவருக்குச் சொந்தம்.,நிலத்தில் பங்கு அவருக்குச் சொந்தம்.,speech,முக்கால் not spoken,"Anbalagan, by ear"
+flash,digits-23,பதிவு எண் 7777777.,பதிவு எண் 7777777777.,speech,7 spoken 10 to 11 times instead of 7,"Anbalagan, by ear"
+flash,digits-09,குறிப்பு எண் 1000 0000 0001.,குறிப்பு எண் 1000000001.,speech,Two zeros missing,"Anbalagan, by ear"
+flash,digits-08,கணக்கு எண் 1111 2222 3333 4444.,கணக்கு எண் 11111222233334444.,speech,Five 1s instead of four,"Anbalagan, by ear"
+flash,digits-13,தொலைபேசி எண் +91 10203 04050.,தொலைபேசி எண் +9111020304050.,speech,Extra 1 spoken,"Anbalagan, by ear"
+flash,places-11,குற்றாலம் அருவிக்கா அல்லது குத்தாலம் ஊருக்கா?,குற்றாலம் அறிவிக்கா அல்லது குற்றாலம் ஊருக்கா?,transcript,Both place names spoken correctly,"Anbalagan, by ear"
+v3,money-24,நிலத்தில் ¾ பங்கு அவருக்குச் சொந்தம்.,நிலத்தில் பங்கு அவருக்குச் சொந்தம்.,speech,முக்கால் not spoken,"Anbalagan, by ear"
+v3,digits-09,குறிப்பு எண் 1000 0000 0001.,குறிப்பு எண் 1000000001.,transcript,All ten zeros spoken,"Anbalagan, by ear"

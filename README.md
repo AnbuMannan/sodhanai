@@ -29,21 +29,30 @@ Every API response is saved in `cache/`, so running the same case again costs no
 
 ## First results (Day 1)
 
-> **Not yet checked by ear.** A failure below may come from Bulbul, Saaras or our checker.
+> **Mostly not yet checked by ear.** 9 failures have been labelled by listening ([labels.csv](labels.csv)).
+> Any other failure may come from Bulbul, Saaras or our checker.
 
-150 cases on Bulbul v4 Flash with Saaras v4, one clip each.
+150 cases, one clip each, transcribed by Saaras v4. Shown as pass / sounds alike / fail.
 
-| Category | Pass | Sounds alike | Fail |
-|---|---|---|---|
-| Money | 23 | 0 | 2 |
-| Dates and times | 24 | 0 | 1 |
-| Digits | 17 | 0 | 8 |
-| Place names | 24 | 0 | 1 |
-| Tanglish | 15 | 0 | 10 |
-| Thirukkural | 6 | 4 | 15 |
-| **Total** | **109** | **4** | **37** |
+| Category | Bulbul v4 Flash | Bulbul v3 |
+|---|---|---|
+| Money | 23 / 0 / 2 | 23 / 0 / 2 |
+| Dates and times | 24 / 0 / 1 | 24 / 0 / 1 |
+| Digits | 17 / 0 / 8 | 22 / 0 / 3 |
+| Place names | 24 / 0 / 1 | 23 / 1 / 1 |
+| Tanglish | 15 / 0 / 10 | 17 / 0 / 8 |
+| Thirukkural | 6 / 4 / 15 | 7 / 3 / 15 |
+| **Total** | **109 / 4 / 37** | **116 / 4 / 30** |
 
-Every result is in [results/flash.jsonl](results/flash.jsonl).
+The two models use different voices, and one clip each is too few to name a winner.
+
+Confirmed by ear so far:
+
+- v4 Flash added or dropped repeated digits in all four digit clips we listened to. For example, 7777777 was spoken with 10 to 11 sevens.
+- Both models skip the ¾ sign without saying முக்கால்.
+- Saaras wrote ₹10,05,50,000 for a correctly spoken ₹10,05,00,050.
+
+Every result is in [results/](results/).
 
 ## Files
 
@@ -53,6 +62,7 @@ Every result is in [results/flash.jsonl](results/flash.jsonl).
 | `sarvam_api.py` | API calls, retries, saved responses, usage log |
 | `normaliser.py` | Makes spoken and heard text comparable |
 | `runner.py` | Runs the cases and prints pass or fail |
+| `labels.csv` | Failures labelled by listening: speech error or transcript error |
 
 ## Limits
 

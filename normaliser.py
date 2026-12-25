@@ -133,7 +133,7 @@ LOANWORDS = {
     "ஆபீஸ்": "office", "ஆபிஸ்": "office", "பஸ்": "bus", "மீட்டிங்": "meeting", "கேன்சல்": "cancel",
     "டிராபிக்": "traffic", "ட்ராபிக்": "traffic", "வெயிட்": "wait", "ஈவினிங்": "evening",
     "ஈவ்னிங்": "evening", "ப்ரீயா": "free ஆ", "பிரீயா": "free ஆ", "கால் பண்ணு": "call பண்ணு",
-    "மொபைல்": "mobile", "சார்ஜர்": "charger", "சார்ஜ்": "charge", "ஆட்டோ": "auto",
+    "ஆட்டோக்காரன்": "auto காரன்", "மொபைல்": "mobile", "சார்ஜர்": "charger", "சார்ஜ்": "charge", "ஆட்டோ": "auto",
     "ஓவரா": "over ஆ", "ஸ்டேஷன்": "station", "ப்ராஜெக்ட்": "project", "புராஜெக்ட்": "project",
     "ப்ராஜக்ட்": "project", "டெட்லைன்": "deadline", "கோட்": "code", "நம்பருக்கு": "number க்கு",
     "நம்பர்": "number", "ஓடிபி": "otp", "பாஸ்வேர்டு": "password", "பாஸ்வேர்ட்": "password",
@@ -159,6 +159,8 @@ def _clean(text):
     text = re.sub("[\u200b-\u200f\ufeff]", "", text)          # invisible characters
     text = "".join(str(ord(c) - 0x0BE6) if "௦" <= c <= "௯" else c for c in text)
     text = text.replace("ஶ்ரீ", "ஸ்ரீ").replace("ஃப", "ப")       # ஆஃபீஸ் = ஆபீஸ்
+    for sign, part in (("¼", ".25"), ("½", ".5"), ("¾", ".75")):
+        text = re.sub(rf"(?<=\d){sign}", part, text)                  # 3¾ -> 3.75
     text = text.replace("½", "1/2").replace("¼", "1/4").replace("¾", "3/4")
     text = re.sub(r"ே (கால்|முக்கால்)(?=\s|$)", r"ே\1", text)        # ஒன்றே கால் -> ஒன்றேகால்
     text = YEAR_FIRST_DATE.sub(r"\3/\2/\1", text)
