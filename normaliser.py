@@ -86,8 +86,11 @@ def _build_number_words():
         if value and word.endswith("ு"):
             for ending in ("ாயிரம்", "ாயிரத்து", "ாயிரத்தி"):
                 words[word[:-1] + ending] = value * 1000
-            words[word[:-1] + "ரை"] = Decimal(value) + Decimal("0.5")
-    words.update({"மூவாயிரம்": 3000, "ஐயாயிரம்": 5000, "ஐயாயிரத்து": 5000, "அரை": Decimal("0.5")})
+            words[word[:-1] + "ரை"] = value + Decimal("0.5")          # ஒன்றரை
+            words[word[:-1] + "ேகால்"] = value + Decimal("0.25")       # ஒன்றேகால்
+            words[word[:-1] + "ேமுக்கால்"] = value + Decimal("0.75")    # ஒன்றேமுக்கால்
+    words.update({"மூவாயிரம்": 3000, "ஐயாயிரம்": 5000, "ஐயாயிரத்து": 5000, "அரை": Decimal("0.5"),
+                  "முக்கால்": Decimal("0.75")})
 
     for value, names in HUNDREDS.items():
         for name in names:
@@ -116,8 +119,30 @@ MONTHS = [
     ["அக்டோபர்", "october"], ["நவம்பர்", "november"], ["டிசம்பர்", "december"],
 ]
 VARIANTS = {name: names[0] for names in MONTHS for name in names}
-VARIANTS.update({"இலட்சம்": "லட்சம்", "இலட்சத்து": "லட்சத்து"})
+VARIANTS.update({name[:3]: names[0] for names in MONTHS for name in names if name.isascii()})
+VARIANTS.update({
+    "sept": "செப்டம்பர்", "இலட்சம்": "லட்சம்", "இலட்சத்து": "லட்சத்து",
+    "ருபீஸ்": "ரூபாய்", "ரூபீஸ்": "ரூபாய்", "rupees": "ரூபாய்", "rs": "ரூபாய்",
+    "பைசே": "பைசா", "paise": "பைசா", "percent": "சதவீதம்", "சதவிகிதம்": "சதவீதம்",
+})
 
+# English words that Saaras may write in Tamil letters. ஃப is already ப here.
+# A word ending in ா carries the Tamil ending ஆ: லேட்டா = late-ஆ.
+LOANWORDS = {
+    "லேட்டா": "late ஆ", "லேட்": "late", "ஆபீஸுக்கு": "office க்கு", "ஆபிஸுக்கு": "office க்கு",
+    "ஆபீஸ்": "office", "ஆபிஸ்": "office", "பஸ்": "bus", "மீட்டிங்": "meeting", "கேன்சல்": "cancel",
+    "டிராபிக்": "traffic", "ட்ராபிக்": "traffic", "வெயிட்": "wait", "ஈவினிங்": "evening",
+    "ஈவ்னிங்": "evening", "ப்ரீயா": "free ஆ", "பிரீயா": "free ஆ", "கால் பண்ணு": "call பண்ணு",
+    "மொபைல்": "mobile", "சார்ஜர்": "charger", "சார்ஜ்": "charge", "ஆட்டோ": "auto",
+    "ஓவரா": "over ஆ", "ஸ்டேஷன்": "station", "ப்ராஜெக்ட்": "project", "புராஜெக்ட்": "project",
+    "ப்ராஜக்ட்": "project", "டெட்லைன்": "deadline", "கோட்": "code", "நம்பருக்கு": "number க்கு",
+    "நம்பர்": "number", "ஓடிபி": "otp", "பாஸ்வேர்டு": "password", "பாஸ்வேர்ட்": "password",
+    "ரீசெட்": "reset", "லிங்க்": "link", "ரேட்": "rate", "பல்க்கா": "bulk ஆ", "பல்கா": "bulk ஆ",
+    "வீக்கெண்ட்": "weekend", "வீக்எண்ட்": "weekend", "டிரைவ்": "drive", "ட்ரைவ்": "drive",
+    "இசிஆர்": "ecr", "ஈசிஆர்": "ecr",
+}
+
+YEAR_FIRST_DATE = re.compile(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)")
 DATE = re.compile(r"(?<!\d)(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?!\d)")
 CLOCK = re.compile(r"(?<!\d)(\d{1,2})[.:](\d{2})(?=\s*மணி)")
 
@@ -134,8 +159,14 @@ def _clean(text):
     text = re.sub("[\u200b-\u200f\ufeff]", "", text)          # invisible characters
     text = "".join(str(ord(c) - 0x0BE6) if "௦" <= c <= "௯" else c for c in text)
     text = text.replace("ஶ்ரீ", "ஸ்ரீ").replace("ஃப", "ப")       # ஆஃபீஸ் = ஆபீஸ்
+    text = text.replace("½", "1/2").replace("¼", "1/4").replace("¾", "3/4")
+    text = re.sub(r"ே (கால்|முக்கால்)(?=\s|$)", r"ே\1", text)        # ஒன்றே கால் -> ஒன்றேகால்
+    text = YEAR_FIRST_DATE.sub(r"\3/\2/\1", text)
     text = DATE.sub(_date_to_words, text)
     text = CLOCK.sub(lambda m: f"{int(m[1])}:{m[2]}", text)    # 09.30 மணி -> 9:30 மணி
+    text = re.sub(r"(?<![\d:.])0(?=\d:\d\d)", "", text)         # 09:30 -> 9:30
+    for tamil in sorted(LOANWORDS, key=len, reverse=True):
+        text = text.replace(tamil, LOANWORDS[tamil])
     text = re.sub(r"(?<=\d),(?=\d)", "", text)                 # 5,00,000 -> 500000
     text = re.sub(r"(?<=\d)\s*-?\s*(ஆம்|ம்)\s+தேதி", " ", text)  # 15ஆம் தேதி -> 15
     text = re.sub(r"(?<!\d)[.:]|[.:](?!\d)", " ", text)        # keep 42.5 and 6:45
