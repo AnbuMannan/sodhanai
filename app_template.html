@@ -38,6 +38,7 @@ a { color:var(--pen); }
 header { display:flex; gap:4px; align-items:center; padding:10px max(16px,3vw); border-bottom:1px solid var(--line); flex-wrap:wrap; }
 header strong { font-size:21px; margin-right:16px; }
 header a { padding:8px 12px; border-radius:8px; min-height:44px; display:grid; place-items:center; color:inherit; text-decoration:none; }
+#menu { display:none; }
 header a[aria-current=page] { background:var(--pen-soft); color:var(--pen); font-weight:600; }
 #mode { margin-left:auto; font-size:15px; padding:4px 12px; border-radius:99px; background:var(--soft); }
 main { max-width:1440px; margin:auto; padding:26px max(16px,3vw) 64px; display:grid; gap:28px; }
@@ -124,7 +125,8 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
 @media (max-width:700px) {
   .groups { display:none; } .groups-menu { display:block; }
   .flow { grid-template-columns:minmax(0,1fr); gap:6px; } .flow li { padding:8px 12px; } .flow strong { display:inline; }
-  header strong { width:100%; } #mode { margin-left:0; } header a { padding:8px 9px; }
+  header { padding-block:6px; } header strong { margin-right:auto; } #menu { display:block; }
+  #menu[aria-expanded=false] ~ * { display:none; } #nav { width:100%; display:grid; grid-template-columns:1fr 1fr; } #mode { margin-left:0; } header a { place-items:center start; }
   .wall { gap:18px; } .wall > div { grid-template-columns:minmax(0,1fr) auto; gap:8px; } .strip { display:flex; grid-column:1/-1; }
   .cells { grid-column:1/-1; grid-template-columns:repeat(auto-fill,44px); gap:8px; } .cells .mark { font-size:18px; }
   .wall:not(.all) .cells .pass { display:none; } .show-passes { display:inline-block; }
@@ -142,6 +144,7 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
 <body>
 <header>
   <strong>Sodhanai <span lang="ta" class="muted">சோதனை</span></strong>
+  <button id="menu" class="btn line" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav" class="row" style="gap:4px"></nav>
   <span id="mode">Public view</span>
 </header>
@@ -746,6 +749,7 @@ function draw() {
   const focus = signature(document.activeElement), log = $("#log")?.scrollTop;
   const html = PAGES[S.page]();
   $("#nav").innerHTML = Object.entries(NAV).filter(([k]) => local || k !== "share").map(([k, t]) => `<a href="#${k}" ${S.page === k ? 'aria-current="page"' : ""} ${inTamil() ? 'lang="ta"' : ""}>${T(t)}</a>`).join("");
+  $("#menu").textContent = T("Menu"); $("#menu").lang = inTamil() ? "ta" : "en";
   $("#page").innerHTML = html;
   $("#page").lang = inTamil() ? "ta" : "en";
   for (const group of document.querySelectorAll(".cells")) {  // one Tab stop per row, arrows move inside it
@@ -927,7 +931,11 @@ function route() {
   S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
   if (tab === "back") $("#back")?.scrollIntoView();
 }
-addEventListener("hashchange", () => { route(); $("#page").focus({ preventScroll:true }); });
+const openMenu = open => $("#menu").setAttribute("aria-expanded", open);  // phones only: wider screens always show the links
+$("#menu").addEventListener("click", () => openMenu($("#menu").ariaExpanded !== "true"));
+$("#nav").addEventListener("click", event => { if (event.target.closest("a")) openMenu(false); });
+$("header").addEventListener("keydown", event => { if (event.key === "Escape" && $("#menu").ariaExpanded === "true") { openMenu(false); $("#menu").focus(); } });
+addEventListener("hashchange", () => { openMenu(false); route(); $("#page").focus({ preventScroll:true }); });
 
 (async () => {
   try { S.lang = localStorage.getItem("sodhanai-lang") === "ta" ? "ta" : "en"; } catch {}
