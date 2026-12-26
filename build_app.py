@@ -258,10 +258,13 @@ def long_number_pattern():
 
 
 def tamil_wording(out):
-    """tamil.json is the approved wording. A draft in private/ shows only in the preview."""
-    draft = ROOT / "private" / "tamil.json"
-    path = draft if out != PUBLIC and draft.exists() else ROOT / "tamil.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    """tamil.json has the lines built in code, tamil_pages.json the rest of each page. A draft in private/ shows only in the preview."""
+    wording = {}
+    for name in ("tamil_pages.json", "tamil.json"):
+        draft = ROOT / "private" / name
+        path = draft if out != PUBLIC and draft.exists() else ROOT / name
+        wording |= json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    return wording or None
 
 
 def build(out):

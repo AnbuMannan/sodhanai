@@ -46,7 +46,7 @@ voice says every digit. Saaras's answers were saved earlier. At the end, challen
 | **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed. [A GitHub Action](#check-every-push) can do it on every push |
 | **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it. After a model update, `python recheck.py` tries all nine again and says which look fixed. None did on Dec 26. Also [122 Tamil clips judged by a person](ear_set/README.md), to test speech to text |
 | **For developers** | [Check a sentence](https://anbumannan.github.io/sodhanai/app/#try) or [compare what came back](https://anbumannan.github.io/sodhanai/app/#try-back), free in the browser. [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and an [installable helper](#what-you-can-use-today) |
-| **In Tamil too** | [Start, Play, Try it, Tips](https://anbumannan.github.io/sodhanai/app/#start-ta) and the [blind test](https://anbumannan.github.io/sodhanai/app/#listen-blind-ta) can be read in Tamil |
+| **In Tamil too** | [Every page of the app](https://anbumannan.github.io/sodhanai/app/#start-ta) can be read in Tamil or English. Switch at the top, and your choice stays |
 | **Every result** | [Results in detail](RESULTS.md) |
 
 ## How it works

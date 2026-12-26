@@ -16,7 +16,7 @@
   --fail:#b3201a; --fail-soft:#fdeae8; --pass:#dbe6e0; --pass-ink:#1d5b3f; --alike:#f0b429; }
 * { box-sizing:border-box; min-width:0; }
 html, body { margin:0; }
-body { background:var(--bg); color:var(--ink); font:17px/1.5 "Anek Tamil","Nirmala UI","Noto Sans Tamil",system-ui,sans-serif; overflow-x:clip; }
+body { background:var(--bg); color:var(--ink); font:16px/1.5 "Anek Tamil","Nirmala UI","Noto Sans Tamil",system-ui,sans-serif; overflow-x:clip; }
 button, select, input { font:inherit; color:inherit; }
 button { cursor:pointer; background:none; border:0; padding:0; }
 :focus-visible { outline:3px solid var(--pen); outline-offset:2px; }
@@ -27,35 +27,36 @@ button { cursor:pointer; background:none; border:0; padding:0; }
 @media (prefers-reduced-motion:reduce) { [aria-busy=true] { animation:none; opacity:.6; } }
 h1, h2, h3, p, ul, ol, dl, dd { margin:0; padding:0; }
 ul, ol { list-style:none; }
-h1 { font-size:clamp(28px,4vw,44px); line-height:1.1; text-wrap:balance; }
-h2 { font-size:24px; line-height:1.2; }
-h3, .h3 { font-size:18px; }
+h1 { font-size:clamp(24px,2.4vw,32px); line-height:1.15; text-wrap:balance; }
+h2 { font-size:20px; line-height:1.25; }
+h3, .h3 { font-size:17px; }
 a { color:var(--pen); }
-.muted { color:var(--muted); } .small { font-size:15px; } .big { font-size:42px; font-weight:700; line-height:1; }
+.muted { color:var(--muted); } .small { font-size:14.500px; } .big { font-size:34px; font-weight:700; line-height:1; }
 .row { display:flex; gap:10px 12px; align-items:center; flex-wrap:wrap; } .spread { justify-content:space-between; }
 .stack { display:grid; gap:14px; align-content:start; } .loose { gap:24px; } .text { max-width:68ch; }
 
-header { display:flex; gap:4px; align-items:center; padding:10px max(16px,3vw); border-bottom:1px solid var(--line); flex-wrap:wrap; }
-header strong { font-size:21px; margin-right:16px; }
-header a { padding:8px 12px; border-radius:8px; min-height:44px; display:grid; place-items:center; color:inherit; text-decoration:none; }
-#menu { display:none; }
-header a[aria-current=page] { background:var(--pen-soft); color:var(--pen); font-weight:600; }
-#mode { margin-left:auto; font-size:15px; padding:4px 12px; border-radius:99px; background:var(--soft); }
-main { max-width:1440px; margin:auto; padding:26px max(16px,3vw) 64px; display:grid; gap:28px; }
-.two { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr); gap:36px; align-items:start; }
+header { display:flex; gap:6px 10px; align-items:center; padding:8px max(16px,3vw); border-bottom:1px solid var(--line); white-space:nowrap; }
+html { scrollbar-gutter:stable; } header > * { flex:none; } html[lang=ta] header:not(.compact) #nav a { font-size:14px; padding-inline:7px; } html[lang=ta] .facts > * { grid-template-columns:124px minmax(0,1fr); } header strong { font-size:19px; margin-right:auto; } #nav { display:flex; gap:2px; }
+#nav a { padding:6px 10px; border-radius:10px; min-height:44px; display:grid; align-items:center; color:inherit; text-decoration:none; font-size:15px; } #nav a[aria-current=page] { background:var(--pen-soft); color:var(--pen); }
+#menu { display:none; padding-inline:14px; } #menu i { font-style:normal; } #mode { font-size:14px; padding:3px 11px; border-radius:99px; background:var(--soft); }
+.langs { display:flex; flex:none; border:1.5px solid var(--line); border-radius:12px; padding:2px; background:#fff; color:var(--ink); } .langs button { min-width:44px; min-height:38px; padding:0 10px; border-radius:9px; font-size:15px; font-weight:600; } .langs [aria-pressed=true] { background:var(--ink); color:#fff; } .top .langs { display:none; }
+.compact { flex-wrap:wrap; } .compact #menu { display:inline-flex; } .compact #nav { order:9; width:100%; display:none; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); } .compact:has(#menu[aria-expanded=true]) #nav { display:grid; }
+@media (max-width:480px) { header strong span { display:none; } header { padding-inline:14px; gap:6px 8px; } #menu { padding-inline:9px; } .langs button { padding:0 7px; } html[lang=ta] #menu { font-size:14px; } } @media (max-width:372px) { #menu span { display:none; } }
+main { max-width:1280px; margin:auto; padding:20px max(16px,3vw) 64px; display:grid; gap:24px; }
+.two { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr); gap:40px; align-items:start; }
 .two.even { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .panel { background:var(--soft); border-radius:14px; padding:20px; display:grid; gap:14px; align-content:start; }
 .sticky { position:sticky; top:16px; }
 
-.btn { background:var(--pen); color:#fff; border-radius:8px; padding:9px 18px; min-height:44px; font-weight:600; }
+.btn { background:var(--pen); color:#fff; border-radius:12px; padding:8px 18px; min-height:44px; font-size:16px; font-weight:600; line-height:1.25; }
 .btn.line { background:none; color:var(--pen); box-shadow:inset 0 0 0 1.5px var(--pen); }
 .btn:disabled { background:var(--line); color:var(--muted); cursor:default; box-shadow:none; }
-.chip, select, input[type=text] { border:1px solid var(--line); border-radius:99px; padding:6px 15px; min-height:44px; background:#fff; }
+.chip, select, input[type=text] { border:1px solid var(--line); border-radius:12px; padding:6px 14px; min-height:44px; background:#fff; font-size:15px; } .chip { border-radius:99px; }
 a.chip { color:inherit; text-decoration:none; display:grid; place-items:center; } a.chip[aria-current] { background:var(--ink); border-color:var(--ink); color:#fff; }
 .groups { display:flex; flex-wrap:wrap; gap:14px 26px; } .groups .chip { padding:5px 11px; font-size:15px; } .groups p { margin:0 0 6px; } .groups .row { gap:6px; }
 .groups-menu { display:none; } .groups-menu select { width:100%; margin-top:4px; }
 .chip[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
-input[type=text] { border-radius:8px; width:100%; }
+input[type=text] { width:100%; font-size:16px; }
 
 /* Result marks: shape and lightness carry the meaning, colour only helps */
 .mark { border-radius:5px; display:grid; place-items:center; font:700 13px/1 system-ui,sans-serif; background:var(--pass); color:var(--pass-ink); }
@@ -73,12 +74,12 @@ input[type=text] { border-radius:8px; width:100%; }
 .play svg { width:20px; fill:#fff; }
 .wave { height:46px; flex:1; display:flex; gap:2px; align-items:center; cursor:pointer; }
 .wave i { flex:1; background:var(--pen); opacity:.3; border-radius:2px; min-height:2px; } .wave i.on { opacity:1; }
-.digits { display:flex; flex-wrap:wrap; gap:5px; font-size:clamp(20px,2.2vw,28px); font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
+.digits { display:flex; flex-wrap:wrap; gap:5px; font-size:clamp(19px,1.7vw,22px); font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
 .digits i { font-style:normal; width:1.3em; height:1.6em; display:grid; place-items:center; background:#fff; border-radius:5px; box-shadow:inset 0 0 0 1px var(--line); }
 .digits i.x { background:var(--fail-soft); color:var(--fail); box-shadow:inset 0 0 0 2px var(--fail); text-decoration:underline 3px; text-underline-offset:3px; }
-.said { font-size:20px; overflow-wrap:anywhere; } .said.x { color:var(--fail); }
+.said { font-size:18px; overflow-wrap:anywhere; } .said.x { color:var(--fail); }
 .choices { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.choices button { box-shadow:inset 0 0 0 1px var(--line); border-radius:8px; padding:9px 12px; text-align:left; min-height:48px; background:#fff; display:flex; gap:8px; justify-content:space-between; }
+.choices button { box-shadow:inset 0 0 0 1px var(--line); border-radius:12px; padding:9px 14px; text-align:left; min-height:48px; background:#fff; display:flex; gap:8px; justify-content:space-between; }
 .choices button[aria-pressed=true] { background:var(--pen); color:#fff; } kbd { font:inherit; opacity:.65; }
 
 .scroll { overflow-x:auto; }
@@ -94,21 +95,21 @@ details { border-bottom:1px solid var(--line); padding:12px 0; } summary { curso
 pre { background:var(--ink); color:#fff; border-radius:8px; padding:12px; margin:0; font:14px/1.5 Consolas,"Nirmala UI",monospace; max-height:320px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
 code { background:var(--ink); color:#fff; border-radius:6px; padding:3px 9px; font-size:15px; }
 .post { border-top:1px solid var(--line); padding:14px 0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; align-items:start; } .post p { white-space:pre-line; overflow-wrap:anywhere; }
-.steps li { display:grid; grid-template-columns:40px minmax(0,1fr); gap:10px; } .steps b.n { color:var(--pen); font-size:30px; line-height:1; }
+.steps li { display:grid; grid-template-columns:40px minmax(0,1fr); gap:10px; } .steps b.n { color:var(--pen); font-size:22px; line-height:1.1; }
 label.tick { display:grid; grid-template-columns:24px minmax(0,1fr) auto; gap:10px; min-height:44px; align-items:center; border-bottom:1px solid var(--line); } .tick input { width:20px; height:20px; accent-color:var(--pen); }
 dialog { border:0; border-radius:14px; padding:24px; max-width:440px; } dialog::backdrop { background:#0008; }
-textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:130px; padding:14px; border:1.5px solid var(--line); border-radius:10px; resize:vertical; }
+textarea { font:inherit; font-size:17px; color:inherit; width:100%; min-height:130px; padding:14px; border:1.5px solid var(--line); border-radius:10px; resize:vertical; }
 .found { border-top:1px solid var(--line); padding-top:14px; display:grid; gap:6px; }
 .cover { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; } .cover a { align-self:end; min-height:44px; display:flex; align-items:center; }
-.swap { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; align-items:baseline; } .swap dt { color:var(--muted); } .swap dd { font-size:20px; overflow-wrap:anywhere; } .swap dd.use { font-weight:600; color:var(--pen); }
+.swap { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; align-items:baseline; } .swap dt { color:var(--muted); } .swap dd { font-size:18px; overflow-wrap:anywhere; } .swap dd.use { font-weight:600; color:var(--pen); }
 .code { display:grid; background:#17191f; border-radius:8px; } .code pre { padding:14px; max-height:none; } .code .btn { justify-self:end; margin:0 10px 10px; }
 
 .game { width:100%; max-width:560px; margin:auto; }
-.scene { --tone:#2b3aa6; position:relative; overflow:hidden; color:#fff; border-radius:30px; background:radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--tone) 80%, #fff), var(--tone) 68%); }
+.scene { --tone:#2b3aa6; position:relative; overflow:hidden; color:#fff; border-radius:22px; background:radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--tone) 80%, #fff), var(--tone) 68%); }
 .kumar { --tone:#a8430f; } .selvi { --tone:#7d1f4c; } .chittu { --tone:#5a2d8c; } .saaras { --tone:#0c5a58; } .character { display:block; width:100%; } .scene :focus-visible { outline-color:#fff; }
 .scene .btn { background:#fff; color:var(--tone); }
-.phone { padding:34px 24px 26px; min-height:min(610px,76vh); display:grid; gap:4px; justify-items:center; grid-template-rows:repeat(3,auto) 1fr auto; text-align:center; } .phone h1, .phone h2 { font-size:clamp(32px,9vw,40px); }
-.halo { position:relative; width:min(250px,64vw); margin:22px 0 18px; align-self:end; } .halo::before { content:""; position:absolute; inset:8% 8% 0; border-radius:50%; animation:ring 1.6s infinite; background:#ffffff24; } .halo > * { position:relative; } .halo .buddy { position:absolute; width:44%; right:-20%; bottom:0; }
+.phone { padding:34px 24px 26px; min-height:min(520px,72vh); display:grid; gap:4px; justify-items:center; grid-template-rows:repeat(3,auto) 1fr auto; text-align:center; } .phone h1, .phone h2 { font-size:clamp(27px,7vw,32px); }
+.halo { position:relative; width:min(210px,58vw); margin:22px 0 18px; align-self:end; } .halo::before { content:""; position:absolute; inset:8% 8% 0; border-radius:50%; animation:ring 1.6s infinite; background:#ffffff24; } .halo > * { position:relative; } .halo .buddy { position:absolute; width:44%; right:-20%; bottom:0; }
 .cast { display:flex; justify-content:center; padding:26px 10px 0; } .cast .character { width:min(220px,40%); margin:0 -4%; }
 .open { display:none; } .talking .open { display:inline; } .talking .shut { display:none; } .blink, .open, .wing { transform-box:fill-box; transform-origin:center; } .wing { transform-origin:90% 20%; }
 @media (prefers-reduced-motion:no-preference) { .blink { animation:blink 4.2s infinite; } .talking .open { animation:speak .17s infinite alternate; } .halo .wing { animation:wave .5s infinite alternate; } .bit { animation:drop 2.2s var(--wait) cubic-bezier(.2,.6,.5,1) both; } }
@@ -123,16 +124,15 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
 .tag { font-weight:600; font-size:15px; border-radius:99px; padding:4px 13px; justify-self:start; } .k-helper { background:var(--fail); color:#fff; } .k-rewrite { background:var(--pen); color:#fff; } .k-fill { background:var(--ink); color:#fff; } .k-listen { background:var(--alike); color:#3d2c00; } .k-safe { background:var(--pass); color:var(--pass-ink); }
 .message { border-top:1px solid var(--line); padding:18px 0; display:grid; gap:8px; } .message .said { font-size:19px; } .message ul { display:grid; gap:4px; } .message .better { border-left:4px solid var(--pen); padding-left:14px; }
 .legend { display:flex; flex-wrap:wrap; gap:8px 10px; }
-.receipt { --tone:var(--pass-ink); padding:20px 0 0 22px; display:grid; grid-template-columns:1fr clamp(112px,34%,170px); gap:6px; align-items:end; } .receipt.no { --tone:var(--fail); } .receipt > :not(.bit) { position:relative; } .receipt .lines { display:grid; gap:6px; align-self:center; padding-bottom:20px; } .receipt h2 { font-size:clamp(26px,7vw,38px); line-height:1.12; display:flex; gap:10px; align-items:center; } .receipt h2 svg { width:32px; flex:none; } .receipt b { font-size:22px; }
+.receipt { --tone:var(--pass-ink); padding:20px 0 0 22px; display:grid; grid-template-columns:1fr clamp(112px,34%,170px); gap:6px; align-items:end; } .receipt.no { --tone:var(--fail); } .receipt > :not(.bit) { position:relative; } .receipt .lines { display:grid; gap:6px; align-self:center; padding-bottom:20px; } .receipt h2 { font-size:clamp(24px,6vw,30px); line-height:1.12; display:flex; gap:10px; align-items:center; } .receipt h2 svg { width:32px; flex:none; } .receipt b { font-size:22px; }
 .eight .digits { display:grid; grid-template-columns:repeat(8,minmax(0,42px)); gap:6px; margin-right:12px; } .eight .digits i { width:auto; } .eight .digits i:is(:nth-child(8n+5),:nth-child(8n+6),:nth-child(8n+7),:nth-child(8n)) { transform:translateX(12px); }
-.versus-calls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:14px; max-width:860px; } .versus-calls > div { border-radius:22px; padding:22px; display:grid; gap:14px; background:var(--pass); } .versus-calls > .no { background:var(--fail-soft); } .versus-calls strong { font-size:24px; color:var(--pass-ink); } .versus-calls .no strong { color:var(--fail); }
+.versus-calls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:14px; max-width:860px; } .versus-calls > div { border-radius:22px; padding:22px; display:grid; gap:14px; background:var(--pass); } .versus-calls > .no { background:var(--fail-soft); } .versus-calls strong { font-size:20px; color:var(--pass-ink); } .versus-calls .no strong { color:var(--fail); }
 .bill { display:flex; gap:28px; } .bill span { display:grid; } .bill b { font-size:20px; }
 #final:focus, #paid:focus { outline:none; } .digits i.gap { background:var(--fail-soft); box-shadow:none; border:2px dashed var(--fail); } .versus { display:flex; gap:44px; } .versus span { display:grid; font-weight:600; } .versus b { font-size:76px; line-height:1; }
 @media (max-width:1000px) { .two, .two.even { grid-template-columns:minmax(0,1fr); gap:26px; } .sticky { position:static; } }
 @media (max-width:700px) {
   .groups { display:none; } .groups-menu { display:block; }
-  header { padding-block:6px; } header strong { margin-right:auto; } #menu { display:block; }
-  #menu[aria-expanded=false] ~ * { display:none; } #nav { width:100%; display:grid; grid-template-columns:1fr 1fr; } #mode { margin-left:0; } header a { place-items:center start; }
+  .top .langs { display:flex; }
   .takes { gap:6px; flex-wrap:wrap; } .takes .mark { width:44px; height:44px; font-size:18px; }
   .cards thead { display:none; } .cards tr { display:grid; padding:12px 0; border-bottom:1px solid var(--line); } .cards th, .cards td { border:0; padding:4px 0; }
   .cards td { display:grid; grid-template-columns:86px minmax(0,1fr); gap:8px; align-items:center; } .cards td::before { content:attr(data-l); color:var(--muted); font-size:14px; }
@@ -146,64 +146,65 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
 
 /* One banner, one main button. The rest of a page folds away under a heading. */
 a.btn { text-decoration:none; } .btn { display:inline-flex; gap:10px; align-items:center; justify-content:center; text-align:center; } .btn svg { width:17px; fill:currentColor; flex:none; }
-.act { display:flex; gap:8px 16px; align-items:center; flex-wrap:wrap; } .act .btn { min-height:58px; padding:8px 28px; font-size:21px; font-weight:700; border-radius:16px; }
-.banner { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:0 20px; padding-left:36px; align-items:end; background:radial-gradient(circle at 84% 60%, color-mix(in srgb, var(--tone) 80%, #fff), var(--tone) 58%); }
-.banner > .stack { padding:26px 0 28px; gap:12px; align-self:center; } .banner p { font-size:19px; max-width:52ch; } .banner .btn:disabled { opacity:.75; background:#fff; color:var(--tone); }
-.banner .chip { background:#0000002b; border-color:#ffffff80; } .banner .chip[aria-pressed=true] { background:#fff; border-color:#fff; color:var(--tone); }
-.hero { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); min-height:350px; } .hero h1 { font-size:clamp(38px,5vw,66px); line-height:1.04; }
+.act { display:flex; gap:8px 16px; align-items:center; flex-wrap:wrap; } .act .btn { min-height:50px; padding:8px 24px; font-size:17px; font-weight:700; }
+.banner { display:grid; grid-template-columns:minmax(0,1fr) 132px; gap:0 20px; padding:0 20px 0 28px; align-items:end; background:radial-gradient(circle at 84% 60%, color-mix(in srgb, var(--tone) 80%, #fff), var(--tone) 58%); }
+.banner > .stack { padding:18px 0 20px; gap:8px; align-self:center; } .banner p { font-size:16px; max-width:52ch; } .banner .btn:disabled { opacity:.75; background:#fff; color:var(--tone); }
+.hero { grid-template-columns:minmax(0,1fr) minmax(0,460px); min-height:230px; } .hero h1 { font-size:clamp(30px,3.4vw,44px); line-height:1.08; }
 .group { display:flex; justify-content:center; align-items:flex-end; } .group .character { width:40%; flex:none; margin:0 -7.5%; } .group .character:nth-child(4) { width:28%; margin-left:-11%; }
 .tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; } .asks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-.tile { border-radius:22px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; gap:8px; color:#fff; text-decoration:none; } .tile.meena { --tone:#2b3aa6; } .tile strong { align-self:stretch; padding:14px 14px 0; font-size:19px; line-height:1.2; overflow-wrap:anywhere; } .tile .character { width:min(86%,170px); } .tile:hover strong { text-decoration:underline; } .tile:focus-visible { outline-color:var(--pen); }
-.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .pair > div { border-radius:22px; padding:12px 12px 18px; display:grid; gap:4px; justify-items:center; align-content:start; text-align:center; } .pair .puzzled { background:var(--fail-soft); } .pair .happy { background:var(--pass); } .pair .character { width:92px; } .pair .play { width:78px; height:78px; margin-bottom:6px; } .pair .play svg { width:28px; } .pair strong { font-size:19px; }
+.tile { border-radius:22px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; gap:8px; color:#fff; text-decoration:none; } .tile.meena { --tone:#2b3aa6; } .tile strong { align-self:stretch; padding:14px 14px 0; font-size:17px; line-height:1.25; overflow-wrap:anywhere; } .tile .character { width:min(78%,132px); } .tile:hover strong { text-decoration:underline; } .tile:focus-visible { outline-color:var(--pen); }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .pair > div { border-radius:22px; padding:12px 12px 18px; display:grid; gap:4px; justify-items:center; align-content:start; text-align:center; } .pair .puzzled { background:var(--fail-soft); } .pair .happy { background:var(--pass); } .pair .character { width:76px; } .pair .play { width:68px; height:68px; margin-bottom:6px; } .pair .play svg { width:28px; } .pair strong { font-size:17px; }
 .dark { background:var(--ink); color:#fff; } .dark a:not(.btn) { color:#c5cffc; } .dark :focus-visible { outline-color:#fff; }
-.facts { display:grid; grid-template-columns:1fr 1fr; gap:12px; } .facts a { color:inherit; text-decoration:none; border:1.5px solid var(--line); border-radius:16px; padding:12px 16px; font-size:15px; line-height:1.35; } .facts b { display:block; font-size:30px; line-height:1.15; color:var(--pen); } .facts a:hover span { text-decoration:underline; }
-.more { display:block; border-bottom:1px solid var(--line); padding:0; } a.more { color:inherit; text-decoration:none; font-size:18px; font-weight:600; position:relative; padding:16px 34px 16px 2px; } .more > summary { display:block; position:relative; padding:16px 34px 16px 2px; list-style:none; } .more > summary::-webkit-details-marker { display:none; }
-.more > summary::after, a.more::after { content:"›"; position:absolute; right:8px; top:50%; font:700 28px/1 system-ui,sans-serif; color:var(--pen); transform:translateY(-55%); } .more[open] > summary::after { transform:translateY(-50%) rotate(90deg); } .more > .stack { padding:4px 0 24px; } .more .h3 b.n { color:var(--pen); font-size:26px; margin-right:14px; } .more .two.even { width:100%; }
-.shares { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; } .shares .btn { min-height:52px; border-radius:14px; background:#fff; } @media (max-width:700px) { .shares { grid-template-columns:1fr 1fr; } .shares .btn:last-child:nth-child(odd) { grid-column:1/-1; } }
+.facts { display:grid; } .facts a { color:inherit; text-decoration:none; display:grid; grid-template-columns:104px minmax(0,1fr); gap:14px; align-items:center; padding:11px 0; border-top:1px solid var(--line); line-height:1.35; } .facts b { font-size:20px; line-height:1.15; white-space:nowrap; color:var(--pen); } .facts a:hover span { text-decoration:underline; }
+.more { display:block; border-bottom:1px solid var(--line); padding:0; } a.more { color:inherit; text-decoration:none; font-size:17px; font-weight:600; position:relative; padding:13px 34px 13px 2px; } .more > summary { display:block; position:relative; padding:13px 34px 13px 2px; list-style:none; } .more > summary::-webkit-details-marker { display:none; }
+.more > summary::after, a.more::after { content:"›"; position:absolute; right:8px; top:50%; font:700 28px/1 system-ui,sans-serif; color:var(--pen); transform:translateY(-55%); } .more[open] > summary::after { transform:translateY(-50%) rotate(90deg); } .more > .stack { padding:4px 0 24px; } .more .h3 b.n { color:var(--pen); font-size:20px; margin-right:12px; } .more .two.even { width:100%; }
+.shares { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; } .shares .btn { background:#fff; } @media (max-width:700px) { .shares { grid-template-columns:1fr 1fr; } .shares .btn:last-child:nth-child(odd) { grid-column:1/-1; } }
 /* Games: the caller on one side, the keypad on the other */
-.game { max-width:1000px; } .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; } .split .act .btn { width:100%; } .split .act small { width:100%; text-align:center; color:var(--muted); font-size:15px; }
-.top { display:flex; gap:16px; align-items:center; } .top h1 { font-size:26px; margin-right:auto; } .close { flex:none; width:44px; height:44px; border-radius:50%; background:var(--soft); display:grid; place-items:center; color:inherit; text-decoration:none; font-weight:700; } .score { display:flex; gap:14px; font-weight:600; } .score b { font-size:20px; }
-.end { font-size:clamp(28px,4vw,38px); } #final:focus, #paid:focus { outline:none; }
-.talk { display:grid; grid-template-columns:42% minmax(0,1fr); gap:14px; padding:18px 18px 0 6px; } .talk .character { align-self:end; } .talk > div { padding-bottom:18px; display:grid; gap:4px; align-content:center; } .talk h2 { font-size:30px; line-height:1.15; } .talk p { line-height:1.3; }
-.talk .row { margin-top:8px; } .talk .play { width:88px; height:88px; background:#fff; } .talk .play svg { width:32px; fill:var(--tone); } .talk .wave i { background:#fff; opacity:.5; } .talk .wave i.on { opacity:1; }
+.game { max-width:920px; } .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; } .split .act .btn { width:100%; } .split .act small { width:100%; text-align:center; color:var(--muted); font-size:15px; }
+.top { display:flex; gap:16px; align-items:center; } .top h1 { font-size:22px; margin-right:auto; } .close { flex:none; width:44px; height:44px; border-radius:50%; background:var(--soft); display:grid; place-items:center; color:inherit; text-decoration:none; font-weight:700; } .score { display:flex; gap:14px; font-weight:600; } .score b { font-size:20px; }
+.end { font-size:clamp(24px,2.6vw,30px); } #final:focus, #paid:focus { outline:none; }
+.talk { display:grid; grid-template-columns:42% minmax(0,1fr); gap:14px; padding:18px 18px 0 6px; } .talk .character { align-self:end; } .talk > div { padding-bottom:18px; display:grid; gap:4px; align-content:center; } .talk h2 { font-size:25px; line-height:1.15; } .talk p { line-height:1.3; }
+.talk .row { margin-top:8px; } .talk .play { width:80px; height:80px; background:#fff; } .talk .play svg { width:32px; fill:var(--tone); } .talk .wave i { background:#fff; opacity:.5; } .talk .wave i.on { opacity:1; }
 .typed { display:flex; justify-content:center; gap:5px; min-height:52px; } .typed.long { flex-wrap:wrap; } .typed i { font-style:normal; flex:0 1 38px; height:48px; display:grid; place-items:center; font-size:clamp(18px,2.4vw,25px); font-weight:700; border-radius:8px; box-shadow:inset 0 0 0 1.5px var(--line); } .typed.long i { flex:0 0 28px; } .typed .next { box-shadow:inset 0 0 0 2px var(--pen); }
-.keypad { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .keypad button { background:var(--soft); border-radius:16px; min-height:70px; padding:4px; display:grid; justify-items:center; align-content:center; line-height:1.18; } .keypad .plain { background:none; } .keypad button:hover:enabled { background:var(--pen-soft); } .keypad b { font-size:25px; } .keypad span { font-size:16px; } .keypad small { font-size:14px; color:var(--muted); } .keypad button:disabled { opacity:.45; cursor:default; }
+.keypad { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .keypad button { background:var(--soft); border-radius:16px; min-height:62px; padding:4px; display:grid; justify-items:center; align-content:center; line-height:1.18; } .keypad .plain { background:none; } .keypad button:hover:enabled { background:var(--pen-soft); } .keypad b { font-size:25px; } .keypad span { font-size:16px; } .keypad small { font-size:14px; color:var(--muted); } .keypad button:disabled { opacity:.45; cursor:default; }
 .dots { display:flex; gap:8px; justify-content:center; } .dots i { width:34px; height:10px; border-radius:5px; background:var(--line); } .dots .done { background:var(--pass-ink); } .dots .now { background:var(--pen); }
 .marks { display:flex; gap:10px; justify-content:center; } .marks .mark { width:48px; height:48px; border-radius:12px; font-size:22px; } .marks .slipped::before { content:"✕"; }
 /* Results */
-.cats { display:grid; gap:4px; } .cats > div > button { display:grid; grid-template-columns:140px minmax(0,1fr) 62px 16px; gap:14px; align-items:center; width:100%; min-height:54px; text-align:left; font-weight:600; } .cats > div > button::after { content:"›"; color:var(--pen); font:700 26px/1 system-ui,sans-serif; } .cats [aria-expanded=true]::after { transform:rotate(90deg); } .cats strong { font-size:23px; text-align:right; } .cats small { font-size:14px; color:var(--muted); font-weight:600; }
-.bars { display:flex; height:20px; border-radius:10px; overflow:hidden; gap:2px; } .bars b { background:#2f7d59; } .bars i { background:repeating-linear-gradient(135deg,#eeb1ac 0 6px,#f7d5d2 6px 9px); } .bars i.a { background:var(--alike); }
+.cats { display:grid; gap:4px; } .cats > div > button { display:grid; grid-template-columns:140px minmax(0,1fr) 62px 16px; gap:14px; align-items:center; width:100%; min-height:48px; text-align:left; font-weight:600; } .cats > div > button::after { content:"›"; color:var(--pen); font:700 26px/1 system-ui,sans-serif; } .cats [aria-expanded=true]::after { transform:rotate(90deg); } .cats strong { font-size:19px; text-align:right; } .cats small { font-size:14px; color:var(--muted); font-weight:600; }
+.bars { display:flex; height:16px; border-radius:10px; overflow:hidden; gap:2px; } .bars b { background:#2f7d59; } .bars i { background:repeating-linear-gradient(135deg,#eeb1ac 0 6px,#f7d5d2 6px 9px); } .bars i.a { background:var(--alike); }
 .cells { display:grid; grid-template-columns:repeat(auto-fill,44px); gap:8px; padding:8px 0 14px; } .cells .mark { aspect-ratio:1; font-size:18px; } .cats select { margin-bottom:14px; }
-.scores { display:grid; grid-template-columns:1fr 1fr; gap:14px; text-align:center; font-weight:600; } .scores > div { border-radius:20px; padding:16px; } .scores .no { background:var(--fail-soft); } .scores .yes { background:var(--pass); } .scores b { display:block; font-size:76px; line-height:1; } .scores span { display:block; font-weight:400; }
-.hear .row { gap:18px; } .hear .play { width:104px; height:104px; } .hear .play svg { width:38px; } .hear .wave { height:64px; }
-.ears button { min-height:76px; border-radius:18px; font-weight:700; font-size:18px; align-items:center; } .ears [data-guess=right] { background:var(--pass); } .ears [data-guess=wrong] { background:var(--fail-soft); } .ears [data-guess=unsure] { grid-column:1/-1; min-height:52px; }
-.cards-list li { display:grid; grid-template-columns:34px minmax(0,1fr); gap:10px; align-items:center; box-shadow:inset 0 0 0 1.5px var(--line); border-radius:18px; padding:14px 18px; } .cards-list .n { color:var(--pen); font-size:28px; } .markline { display:flex; gap:12px; align-items:center; } .markline .mark { flex:none; }
-textarea { border-radius:16px; } .panel { border-radius:20px; } #result:focus { outline:none; } #result, #panel, #report { scroll-margin:16px 0 120px; }
+.scores { display:grid; grid-template-columns:1fr 1fr; gap:14px; text-align:center; font-weight:600; } .scores > div { border-radius:18px; padding:14px; } .scores .no { background:var(--fail-soft); } .scores .yes { background:var(--pass); } .scores b { display:block; font-size:48px; line-height:1; } .scores span { display:block; font-weight:400; }
+.hear .row { gap:18px; } .hear .play { width:80px; height:80px; } .hear .play svg { width:29px; } .hear .wave { height:52px; }
+.ears button { min-height:58px; font-weight:600; font-size:16px; align-items:center; } .ears [data-guess=right] { background:var(--pass); } .ears [data-guess=wrong] { background:var(--fail-soft); } .ears [data-guess=unsure] { grid-column:1/-1; min-height:48px; }
+.cards-list li { display:grid; grid-template-columns:34px minmax(0,1fr); gap:10px; align-items:center; box-shadow:inset 0 0 0 1.5px var(--line); border-radius:18px; padding:14px 18px; } .cards-list .n { color:var(--pen); font-size:22px; } .markline { display:flex; gap:12px; align-items:center; } .markline .mark { flex:none; }
+#file { position:absolute; opacity:0; width:1px; height:1px; } #file:focus-visible + label { outline:3px solid var(--pen); outline-offset:2px; }
+textarea { border-radius:14px; } .panel { border-radius:20px; } #result:focus { outline:none; } #result, #panel, #report { scroll-margin:16px 0 120px; }
 .intro { align-items:center; } .intro .stack { gap:16px; } .intro .act small { width:auto; }
 @media (max-width:700px) {
   html { scroll-padding-bottom:120px; } main { padding:12px 14px 40px; gap:18px; } .has-act main { padding-bottom:140px; }
-  .act { position:fixed; left:0; right:0; bottom:0; z-index:5; background:#fff; color:var(--muted); padding:12px 16px max(14px,env(safe-area-inset-bottom)); box-shadow:0 -8px 24px #17191f1f; justify-content:center; gap:4px; } .act small, .split .act small { width:100%; text-align:center; font-size:15px; line-height:1.3; } .act .btn, .scene .act .btn { width:100%; background:var(--pen); color:#fff; min-height:62px; font-size:23px; border-radius:18px; } .act .btn:disabled, .banner .act .btn:disabled { background:var(--line); color:var(--muted); opacity:1; } .act :focus-visible { outline-color:var(--ink); }
+  .act { position:fixed; left:0; right:0; bottom:0; z-index:5; background:#fff; color:var(--muted); padding:12px 16px max(14px,env(safe-area-inset-bottom)); box-shadow:0 -8px 24px #17191f1f; justify-content:center; gap:4px; } .act small, .split .act small { width:100%; text-align:center; font-size:15px; line-height:1.3; } .act .btn, .scene .act .btn { width:100%; background:var(--pen); color:#fff; min-height:54px; font-size:18px; } .act .btn:disabled, .banner .act .btn:disabled { background:var(--line); color:var(--muted); opacity:1; } .act :focus-visible { outline-color:var(--ink); }
   .has-act #notice { bottom:116px; } .playing header { display:none; } .playing main { padding-top:6px; }
-  .banner { grid-template-columns:minmax(0,1fr) 116px; padding-left:18px; gap:0 6px; border-radius:26px; } .banner > .stack { padding:14px 0 18px; gap:8px; } .banner h1 { font-size:28px; } .banner p { font-size:17px; line-height:1.35; } .banner > .character { width:132px; margin-left:-12px; } .banner .chip { min-height:44px; padding:4px 14px; }
-  .hero { grid-template-columns:minmax(0,1fr); padding:4px 18px 0; min-height:0; background:radial-gradient(circle at 50% 86%, #5f6ed6, var(--tone) 60%); } .hero h1 { font-size:clamp(34px,10.5vw,42px); } .hero .group { margin:0 -8px; } .hero .group .character { width:43%; }
-  .tiles { gap:9px; } .tile strong { font-size:16px; padding:11px 9px 0; } .tiles .tile { min-height:170px; } .tiles .tile .character { width:112%; margin:0 -6%; } .asks .tile strong { font-size:19px; }
-  .split { grid-template-columns:minmax(0,1fr); gap:12px; } .game.stack { gap:10px; } .top h1 { font-size:21px; } .talk { grid-template-columns:37% minmax(0,1fr); padding:12px 14px 0 4px; } .talk > div { padding-bottom:12px; gap:0; } .talk h2 { font-size:25px; } .talk .play { width:80px; height:80px; } .talk .wave i:nth-child(even) { display:none; }
+  .banner { grid-template-columns:minmax(0,1fr) 92px; padding:0 10px 0 16px; gap:0 6px; border-radius:20px; } .banner > .stack { padding:14px 0; gap:5px; } .banner h1 { font-size:22px; } .banner p { font-size:15px; line-height:1.4; }
+  .hero { grid-template-columns:minmax(0,1fr); padding:2px 16px 0; min-height:0; background:radial-gradient(circle at 50% 86%, #5f6ed6, var(--tone) 60%); } .hero h1 { font-size:clamp(27px,8vw,32px); } .hero .group { margin:0 -8px; } .hero .group .character { width:37%; }
+  .tiles { gap:9px; } .tile strong { font-size:15px; padding:10px 9px 0; } .tiles .tile { min-height:140px; } .tiles .tile .character { width:96%; } .asks .tile strong { font-size:16px; }
+  .split { grid-template-columns:minmax(0,1fr); gap:12px; } .game.stack { gap:10px; } .top h1 { font-size:18px; } .talk { grid-template-columns:37% minmax(0,1fr); padding:12px 14px 0 4px; } .talk > div { padding-bottom:12px; gap:0; } .talk h2 { font-size:21px; } .talk .play { width:72px; height:72px; } .talk .wave i:nth-child(even) { display:none; }
   .bill { gap:0 20px; } .bill > span { display:flex; gap:7px; align-items:baseline; } .bill b { font-size:18px; } .typed { min-height:44px; } .typed i { height:42px; } .keypad { gap:7px; } .keypad button { min-height:62px; padding:2px; line-height:1.12; } .keypad b { font-size:23px; }
-  .split .stack { gap:10px; } .cats > div > button { grid-template-columns:124px minmax(0,1fr) 54px 12px; gap:8px; font-size:16px; } .phone { min-height:min(640px,76vh); } .hear .play { width:92px; height:92px; } .intro .duel { order:-1; } [lang=ta] .act .btn { font-size:20px; padding-inline:10px; } [lang=ta] .tiles strong { font-size:14.500px; padding-inline:7px; } [lang=ta] .talk p { font-size:15.500px; } .banner + .two { gap:18px; }
+  .split .stack { gap:10px; } .cats > div > button { grid-template-columns:124px minmax(0,1fr) 54px 12px; gap:8px; font-size:16px; } .phone { min-height:min(640px,76vh); } .hear .play { width:76px; height:76px; } .intro .duel { order:-1; } [lang=ta] .act .btn { font-size:17px; padding-inline:10px; } [lang=ta] .tiles strong { font-size:14px; padding-inline:7px; } [lang=ta] .talk p { font-size:15.500px; } .banner + .two { gap:18px; }
 }
 /* Short phone screens: the whole keypad still fits above the main button. */
 @media (max-width:700px) and (max-height:740px) { .playing main { padding-top:2px; } .split:has(.keypad), .split:has(.keypad) .stack { gap:6px; } .playing .game.stack { gap:4px; } .talk { grid-template-columns:27% minmax(0,1fr); padding-top:12px; } .talk > div { padding-bottom:10px; } .talk h2 { font-size:22px; } .talk .row { margin-top:4px; } .talk .play { width:68px; height:68px; } .talk .wave { height:34px; }
-  .keypad { gap:5px; } .keypad button { min-height:52px; border-radius:12px; line-height:1.05; } .keypad b { font-size:20px; } .keypad span { font-size:15px; } .keypad small { font-size:13px; } .typed { min-height:36px; } .typed i { height:34px; } .act { padding-block:8px 10px; } .act .btn, .scene .act .btn { min-height:54px; } }
+  .keypad { gap:5px; } .keypad button { min-height:52px; border-radius:12px; line-height:1.05; } .keypad b { font-size:20px; } .keypad span { font-size:15px; } .keypad small { font-size:13px; } .typed { min-height:36px; } .typed i { height:34px; } .act { padding-block:8px 10px; } .act .btn, .scene .act .btn { min-height:50px; } }
 @media (max-width:700px) and (max-height:600px) { .talk { padding-top:4px; } .talk > div { padding-bottom:4px; } .talk p { display:none; } .talk .play { width:56px; height:56px; } .keypad button { min-height:45px; padding:0; } .keypad span { font-size:14px; } .keypad small { line-height:1; } .bill { font-size:15px; } }
-@media (max-width:1000px) and (min-width:701px) { .banner { grid-template-columns:minmax(0,1fr) 170px; } .hero { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+@media (max-width:1000px) and (min-width:701px) { .hero { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
 </style>
 </head>
 <body>
 <header>
   <strong>Sodhanai <span lang="ta" class="muted">சோதனை</span></strong>
+  <nav id="nav"></nav>
+  <span id="mode" hidden></span>
+  <div id="lang"></div>
   <button id="menu" class="btn line" aria-expanded="false" aria-controls="nav">Menu</button>
-  <nav id="nav" class="row" style="gap:4px"></nav>
-  <span id="mode">Public view</span>
 </header>
 <main id="page" tabindex="-1" style="outline:0"></main>
 <p id="live" aria-live="polite" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></p>
@@ -232,11 +233,35 @@ const COMPARE_GROUPS = {
 const COMPARE = Object.assign({}, ...Object.values(COMPARE_GROUPS));
 const S = { page:"start", model:"flash", clip:"flash|digits-23", cause:"", cat:"", compare:"fix", queue:"blind", quick:true, text:"", many:"", sent:"", back:"", own:"", ownModel:"flash", ownLanguage:"ta-IN", ownHelper:true, ownCost:null, guess:"", lang:"en", test:"", day:"" };
 
-// Start, Try it and Tips can also be read in Tamil. D.ta maps each English line to its Tamil wording.
-const TAMIL_PAGE = () => (["start", "play", "call", "try", "messages", "secret", "tips"].includes(S.page) || S.page === "listen" && S.queue === "blind");
-const inTamil = () => Boolean(D.ta) && S.lang === "ta" && TAMIL_PAGE();
+// Every page can be read in Tamil. D.ta maps each English line to its Tamil wording. T() is for lines built in code,
+// and localise() below translates everything else once a page is drawn.
+const inTamil = () => Boolean(D.ta) && S.lang === "ta";
 const T = (text, ...values) => (inTamil() && D.ta[text] || text).replace(/\{(\d)\}/g, (_, i) => values[i]);
-const languageSwitch = () => D.ta ? `<div class="row" role="group" aria-label="Page language / பக்க மொழி">${[["ta", "தமிழ்"], ["en", "English"]].map(([k, name]) => `<button class="chip" lang="${k}" data-lang="${k}" aria-pressed="${S.lang === k}">${name}</button>`).join("")}</div>` : "";
+const languageSwitch = () => D.ta ? `<div class="langs" role="group" aria-label="Language / மொழி">${[["ta", "தமிழ்", "தமிழ்"], ["en", "EN", "English"]].map(([k, name, full]) => `<button lang="${k}" data-lang="${k}" aria-label="${full}" aria-pressed="${S.lang === k}">${name}</button>`).join("")}</div>` : "";
+function setLanguage(language) {  // remembered on every page, and stronger than a -ta or -en in the address
+  S.lang = language;
+  try { localStorage.setItem("sodhanai-lang", language); } catch {}
+  history.replaceState(null, "", location.hash.replace(/-(ta|en)$/, "") || location.pathname);
+}
+// Looks up a line of text. Numbers are {0}, {1} in the wording file, so a line still matches when a score changes.
+function tamilFor(text) {
+  if (D.ta[text]) return D.ta[text];
+  const numbers = [], line = text.replace(/(?<![A-Za-z\d.,[])\d+(?:[.,]\d+)*(?![A-Za-z\d\]])/g, n => `{${numbers.push(n) - 1}}`);
+  return numbers.length && D.ta[line]?.replace(/\{(\d+)\}/g, (_, i) => numbers[i]);
+}
+// "Hindi, Bulbul v4 Flash" and similar labels are translated part by part.
+const about = c => inTamil() ? tamilFor(c.c) || c.c.split(", ").map(part => tamilFor(part) || part).join(", ") : c.c;
+// Links and bold words inside a line are [0], [1], so Tamil can put them where they belong. Code and quoted test text stay as they are.
+function localise(el) {
+  for (const name of ["aria-label", "placeholder", "label", "data-l"]) if (el.hasAttribute(name)) { const tamil = tamilFor(el.getAttribute(name)); if (tamil) el.setAttribute(name, tamil); }
+  const nodes = [...el.childNodes], inside = nodes.filter(n => n.nodeType === 1);
+  if (nodes.some(n => n.nodeType === 3 && /[A-Za-z]/.test(n.data))) {
+    let at = 0;
+    const raw = nodes.map(n => n.nodeType === 1 ? `[${at++}]` : n.data).join("").replace(/\s+/g, " "), tamil = tamilFor(raw.trim());
+    if (tamil) el.replaceChildren(...(raw.startsWith(" ") ? [" "] : []), ...tamil.split(/(\[\d+\])/).filter(Boolean).map(part => /^\[\d+\]$/.test(part) ? inside[part.slice(1, -1)] : part), ...(raw.endsWith(" ") ? [" "] : []));
+  }
+  for (const child of inside) if (!child.matches("pre, code, svg, textarea, [lang], .digits, .typed")) localise(child);
+}
 const clip = () => S.page === "secret" ? secret.clip : D.clips[S.clip];
 const cases = model => Object.entries(D.clips).filter(([, c]) => c.k === "case" && c.m === model);
 const paise = rupees => Math.round(rupees * 100);
@@ -247,17 +272,17 @@ const lang = c => (c.g || "ta").replace("od-", "or-");  // Sarvam says od, web p
 const mark = (key, extra = "") => {
   const c = D.clips[key];
   if (!c) return `<i class="mark none" role="img" aria-label="Not tested"></i>`;
-  return `<button class="mark ${c.r} ${extra}" data-clip="${esc(key)}" aria-pressed="${key === S.clip}" title="${esc(c.e)}" aria-label="${RESULT[c.r]}: ${esc(c.e)} ${esc(c.c)}"></button>`;
+  return `<button class="mark ${c.r} ${extra}" data-clip="${esc(key)}" aria-pressed="${key === S.clip}" title="${esc(c.e)}" aria-label="${T(RESULT[c.r])}: ${esc(c.e)} ${esc(about(c))}"></button>`;
 };
 
 // ---------- Shared pieces of every page ----------
 // The page's one main button. On phones it stays at the bottom of the screen, within reach of a thumb.
 const act = (button, note = "") => button ? `<div class="act">${button}${note ? `<small>${note}</small>` : ""}</div>` : "";
-const banner = (who, title, line = "", button = "", note = "") => `<div class="scene banner ${who}"><div class="stack">${TAMIL_PAGE() ? languageSwitch() : ""}<h1>${title}</h1>${line ? `<p>${line}</p>` : ""}${act(button, note)}</div>${character(who)}</div>`;
+const banner = (who, title, line = "", button = "", note = "") => `<div class="scene banner ${who}"><div class="stack"><h1>${title}</h1>${line ? `<p>${line}</p>` : ""}${act(button, note)}</div>${character(who)}</div>`;
 const more = (title, body, extra = "") => `<details class="more" ${extra}><summary><h2 class="h3">${title}</h2></summary><div class="stack">${body}</div></details>`;
 const hearButton = (key, name) => `<button class="btn" data-clip="${esc(key)}">${ICON.play}${name}</button>`;
 const shares = (text, link, extra = "") => `<div class="shares"><a class="btn line" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp</a><a class="btn line" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}">X</a><button class="btn line" data-link="${esc(link)}">${T("Copy link")}</button>${extra}</div>`;
-const gameTop = (title, side = "") => `<div class="top"><h1>${title}</h1>${side}<a href="#start" class="close" aria-label="${T("Close")}">✕</a></div>`;
+const gameTop = (title, side = "") => `<div class="top"><h1>${title}</h1>${side || languageSwitch()}<a href="#start" class="close" aria-label="${T("Close")}">✕</a></div>`;
 // Seven 7s, spoken once and with the helper. Our listener counted both.
 const difference = () => `<div class="pair">${[["flash|digits-23", "puzzled", "Before", "We heard 10 or 11 sevens"], ["safe|flash-digits-23-safe-run1", "happy", "With our helper", "We heard exactly 7"]].map(([key, mood, name, heard]) => `<div class="${mood}">${character("chittu", mood)}<button class="play" data-start="${key}" data-clip="${key}" aria-label="${T(name)}">${ICON.play}</button><strong>${T(name)}</strong><span>${T(heard)}</span></div>`).join("")}</div>`;
 
@@ -306,7 +331,7 @@ function compareText(c, hideHeard = false) {
 
 function clipPanel(other = "") {
   const c = clip();
-  return `<div class="panel sticky" id="panel"><div class="row spread"><h2>${esc(T(c.c))}</h2><span class="small muted">${esc(voice(c))}</span></div>
+  return `<div class="panel sticky" id="panel"><div class="row spread"><h2>${esc(about(c))}</h2><span class="small muted">${esc(voice(c))}</span></div>
     ${player(c)}${compareText(c)}
     <p class="row"><i class="mark key ${c.r}" aria-hidden="true"></i><strong>${T(RESULT[c.r])}</strong></p>
     ${c.l || c.n ? `<p>${c.l ? `${T("Checked by ear:")} <strong>${T(HEARD[c.l])}</strong>` : ""}${c.n ? `<br><span class="small">${esc(c.n)}</span>` : ""}</p>` : `<p class="small muted">${c.r === "fail" ? T("Not checked by ear. The mistake can come from the voice or from Saaras.") : T("Passes were not checked by ear.")}</p>`}${other}</div>`;
@@ -584,12 +609,12 @@ function manyResult() {
   return `<div class="stack"><h2>${watch ? T("{0} of {1} messages need a look", watch, all.length) : T("All {0} messages look fine", all.length)}</h2>
     <div class="meter" aria-hidden="true">${Object.keys(KINDS).filter(count).map(k => `<i class="k-${k}" style="flex:${count(k)}"></i>`).join("")}</div>
     <p class="legend">${Object.keys(KINDS).filter(count).map(k => `<span class="tag k-${k}">${count(k)} ${T(KINDS[k])}</span>`).join("")}</p>
-    ${over ? `<p><strong>${T("Only the first {0} messages are checked.", MOST_MESSAGES)}</strong></p>` : ""}
-    <div class="row"><button class="btn line" data-many="report">${T("Download report")}</button><button class="btn line" data-many="test">${T("Get the test file")}</button></div>
-    <p class="small muted text">${T("Speaking each message 1,000 times costs about ₹{0} on v4 Flash.", spoken.toLocaleString("en-IN"))} ${hard ? T("Using our helper where it is needed adds about ₹{0}.", Math.round(extra).toLocaleString("en-IN")) : ""} ${T("List prices, before GST.")}</p></div>
+    ${over ? `<p><strong>${T("Only the first {0} messages are checked.", MOST_MESSAGES)}</strong></p>` : ""}</div>
     <div>${all.map((m, i) => `<div class="message"><span class="tag k-${m.kind}">${i + 1}. ${T(KINDS[m.kind])}</span><p class="said" lang="${m.language?.slice(0, 2) || "en"}">${esc(m.text)}</p>
       ${m.better !== m.text ? `<div class="better"><span class="small muted">${T("Send this to Bulbul instead")}</span><p class="said" lang="ta">${esc(m.better)}</p></div>` : ""}
-      ${m.notes.length ? `<ul>${m.notes.map(([name, why]) => `<li><strong>${esc(name)}.</strong> ${esc(why)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>`;
+      ${m.notes.length ? `<ul>${m.notes.map(([name, why]) => `<li><strong>${esc(name)}.</strong> ${esc(why)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>
+    <div class="stack found"><div class="row"><button class="btn line" data-many="report">${T("Download report")}</button><button class="btn line" data-many="test">${T("Get the test file")}</button></div>
+    <p class="small muted text">${T("Speaking each message 1,000 times costs about ₹{0} on v4 Flash.", spoken.toLocaleString("en-IN"))} ${hard ? T("Using our helper where it is needed adds about ₹{0}.", Math.round(extra).toLocaleString("en-IN")) : ""} ${T("List prices, before GST.")}</p></div>`;
 }
 function adviceScore() {  // our own sentences through the same rules: [came back wrong, all] for flagged ones and for "Looks fine"
   const score = { flagged:[0, 0], fine:[0, 0] };
@@ -614,13 +639,13 @@ const PAGES = {
     const about = more(T("How can it read any number?"), `<p class="text">${T("It joins ten short sounds, one for each digit, cut from saved recordings of Sarvam’s Bulbul v4 Flash. Every digit is its own sound, so none can be added or lost. It runs in your browser: no API call, no key and no cost for each number.")}</p>
       <p class="text">${T("A voice app can use the same idea for long account numbers, and let Bulbul speak the rest of the sentence. The digits sound less natural than a full sentence, so use it only for the number.")}</p>
       <p class="small muted text">${T("Nine sounds come from recordings our listener heard as right. The 8 comes from one that only Saaras checked. The joined result is new, so tell us if a digit sounds wrong to you.")} <a href="https://github.com/AnbuMannan/sodhanai/blob/main/digit_sounds.py">${T("See how the sounds were cut")}</a></p>`);
-    if (!secret.from) return `<div class="game stack">${gameTop(T("Send a secret number"))}${languageSwitch()}<div class="split"><div class="stack">
+    if (!secret.from) return `<div class="game stack">${gameTop(T("Send a secret number"))}<div class="split"><div class="stack">
       <label class="who" for="number">${T("Make up a number")}</label><input type="text" class="number" id="number" inputmode="numeric" autocomplete="off" maxlength="22" placeholder="2701 4486" value="${esc(secret.typed)}">
       <div class="row"><button class="chip" data-secret="random">${T("Surprise me")}</button>${["7777777", "1000 0000 0001"].map(n => `<button class="chip" data-number="${n}">${n}</button>`).join("")}</div>
       <p class="small muted text">${T("Anyone with the link can hear it. Never use a real phone, account or card number.")}</p></div>
       <div class="stack" id="ready" aria-live="polite">${secretReady()}</div></div>${about}</div>`;
     const guess = secret.guess, right = guess === secret.number;
-    if (secret.phase === "ring") return `<div class="game stack">${languageSwitch()}${ringing("chittu", `<h1>${T("A secret number for you")}</h1>`, [T("Chittu is calling"), T("A friend sent this. Listen, then type every digit.")], "", 'data-secret="answer"')}</div>`;
+    if (secret.phase === "ring") return `<div class="game stack">${ringing("chittu", `<h1>${T("A secret number for you")}</h1>`, [T("Chittu is calling"), T("A friend sent this. Listen, then type every digit.")], "", 'data-secret="answer"')}</div>`;
     if (secret.phase === "talk") return `<div class="game stack">${gameTop(T("What is the number?"))}<div class="split">${talking("chittu", T("Chittu"), T("Type every digit you hear."), player(secret.clip))}${keypad(guess, T("Check"))}</div></div>`;
     const send = act(`<button class="btn" data-secret="new">${T("Send one back")}</button>`);
     return `<div class="game stack">${gameTop(T("What is the number?"))}<div class="split"><div class="stack">${receipt("chittu", right, T(right ? "You got it" : "Not quite"), `<p>${right ? T(secret.tries === 1 ? "Every digit, on the first try." : "Every digit is right.") : slip(secret.number, guess)}</p>`)}${player(secret.clip)}</div>
@@ -632,9 +657,9 @@ const PAGES = {
   messages() {
     const score = adviceScore();
     return `${banner("kumar", T("Check all your messages"), T("Paste them, one on each line. Free, in your browser."), `<button class="btn" data-many="copy">${T("Copy safer messages")}</button>`)}
-      <div class="two even"><div class="stack"><label class="who" for="many">${T("Your messages")}</label><textarea id="many" style="min-height:240px;font-size:18px" placeholder="உங்கள் ஆர்டர் எண் 45556660 இன்று வரும்.">${esc(S.many)}</textarea>
+      <div class="two even"><div class="stack"><label class="who" for="many">${T("Your messages")}</label><textarea id="many" style="min-height:220px" placeholder="உங்கள் ஆர்டர் எண் 45556660 இன்று வரும்.">${esc(S.many)}</textarea>
       <div class="row"><span>${T("Try an example:")}</span>${SETS.map(([name], i) => `<button class="chip" data-set="${i}">${T(name)}</button>`).join("")}</div>
-      <div class="row"><label for="file">${T("Or open a text file")}</label><input type="file" id="file" accept=".txt,text/plain" style="max-width:100%"></div>
+      <div><input type="file" id="file" accept=".txt,text/plain"><label for="file" class="btn line">${T("Or open a text file")}</label></div>
       <p class="small muted text">${T("Your messages are not sent or saved. We look for the patterns that went wrong in our tests, so “Looks fine” is a good sign and not a guarantee.")}</p></div>
       <div class="panel" id="report" aria-live="polite">${manyResult()}</div></div>
       <div>${more(T("Can you trust it?"), `<p class="text">${T("We ran it on our own 125 everyday sentences. On v4 Flash, {0} of the {1} it flagged came back wrong, against {2} of the {3} it called fine.", ...score.flagged, ...score.fine)}</p>
@@ -643,11 +668,11 @@ const PAGES = {
         <p class="row"><a href="https://github.com/AnbuMannan/sodhanai#check-every-push">${T("How to test on every change")}</a> <a href="#tips">${T("Use it in your app")}</a></p>`)}</div>`;
   },
   call() {
-    if (call.phase === "intro") return `<div class="stack"><div class="scene banner hero"><div class="stack">${languageSwitch()}<h1>${T("Answer the call")}</h1><p>${T("A voice app reads out your bill. Type the long number, then pay.")}</p>${act(`<button class="btn" data-call="start">${ICON.play}${T("Start")}</button>`, T("Four calls, about 3 minutes"))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi"].map(name => character(name)).join("")}</div></div>
+    if (call.phase === "intro") return `<div class="stack"><div class="scene banner hero"><div class="stack"><h1>${T("Answer the call")}</h1><p>${T("A voice app reads out your bill. Type the long number, then pay.")}</p>${act(`<button class="btn" data-call="start">${ICON.play}${T("Start")}</button>`, T("Four calls, about 3 minutes"))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi"].map(name => character(name)).join("")}</div></div>
       <p class="text">${T("The voice speaks Tamil. The long number comes first, then the amount and the date. Every key shows how its digit sounds.")}</p>
       <p class="small muted text">${T("The callers and bills are made up, and nothing is called or paid. Please do not type a real account number.")}</p></div>`;
     if (call.phase === "end") { const link = `https://anbumannan.github.io/sodhanai/call/${inTamil() ? "?ta" : ""}`;
-      return `<div class="game stack">${gameTop(T("Answer the call"))}${languageSwitch()}<div class="split"><div class="stack">${cast(["meena", "chittu"], "happy")}<h2 class="end" tabindex="-1" id="paid">${T("One missing 4 can stop a payment")}</h2>
+      return `<div class="game stack">${gameTop(T("Answer the call"))}<div class="split"><div class="stack">${cast(["meena", "chittu"], "happy")}<h2 class="end" tabindex="-1" id="paid">${T("One missing 4 can stop a payment")}</h2>
         <p>${T("On the third call, the voice left out one 4. With our helper, the same message had every digit.")}</p>
         ${act(`<button class="btn" data-call="start">${T("Play again")}</button>`)}</div>
       <div class="stack"><div class="versus-calls">${CALLS.slice(2).map(([key], i) => { const { bill, said } = callNumbers(key); return `<div class="eight ${i ? "" : "no"}"><span>${T(i ? "With our helper, the voice said" : "Without our helper, the voice said")}</span>${said === bill ? changedPart(bill, said) : withGap(bill, said)}<strong>${T(i ? "Every digit" : "One 4 missing")}</strong></div>`; }).join("")}</div>
@@ -671,33 +696,31 @@ const PAGES = {
   },
   start() {
     const passed = cases("flash").filter(([, c]) => c.r === "pass").length;
-    return `<div class="scene banner hero"><div class="stack">${languageSwitch()}<h1>${T("Can you hear every digit?")}</h1><p>${T("Three quick Tamil listening games.")}</p>
+    return `<div class="scene banner hero"><div class="stack"><h1>${T("Can you hear every digit?")}</h1><p>${T("Three quick Tamil listening games.")}</p>
         ${act(`<a class="btn" href="#call">${ICON.play}${T("Play now")}</a>`, T("About 3 minutes. No login."))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi", "chittu"].map(name => character(name)).join("")}</div></div>
-      <div class="two"><div class="stack"><h2>${T("Pick a game")}</h2><div class="tiles">${[["call", "meena", "Answer the call"], ["secret", "chittu", "Secret number"], ["play", "saaras", "You vs Saaras"]].map(([page, who, name]) => `<a class="scene tile ${who}" href="#${page}"><strong>${T(name)}</strong>${character(who)}</a>`).join("")}</div>
-        <h2>${T("Hear the difference")}</h2><p>${T("Bulbul was given seven 7s. Count what you hear.")}</p>${difference()}</div>
-      <div class="stack"><section class="panel dark"><h2>${T("Building a voice app?")}</h2><p>${T("Paste your messages and see which ones need care. Free, no key.")}</p><p class="row"><a class="btn" href="#messages">${T("Check my messages")}</a> <a href="#try">${T("Or just one sentence")}</a></p></section>
-        <div class="facts">
-          <a href="#sheet"><b>${passed}</b><span>${T("of 150 Tamil sentences came back right on v4 Flash")}</span></a>
+      <div class="two"><div class="stack"><h2>${T("Pick a game")}</h2><div class="tiles">${[["call", "meena", "Answer the call"], ["secret", "chittu", "Secret number"], ["play", "saaras", "You vs Saaras"]].map(([page, who, name]) => `<a class="scene tile ${who}" href="#${page}"><strong>${T(name)}</strong>${character(who)}</a>`).join("")}</div></div>
+        <section class="panel dark"><h2>${T("Building a voice app?")}</h2><p>${T("Paste your messages and see which ones need care. Free, no key.")}</p><p><a class="btn" href="#messages">${T("Check my messages")}</a></p><p><a href="#try">${T("Or just one sentence")}</a></p></section></div>
+      <div class="two"><div class="stack"><h2>${T("Hear the difference")}</h2><p>${T("Bulbul was given seven 7s. Count what you hear.")}</p>${difference()}</div>
+        <div class="stack"><h2>${T("What we found")}</h2><div class="facts">
+          <a href="#sheet"><b>${T("{0} of {1}", passed, 150)}</b><span>${T("Tamil sentences came back right on v4 Flash")}</span></a>
           <a href="#compare-fix"><b>${T("{0} of {1}", ...D.blindResult.helper)}</b><span>${T("hard numbers right with our helper, and {0} without. One listener, blind", T("{0} of {1}", ...D.blindResult.plain))}</span></a>
           <a href="#compare-languages"><b>10</b><span>${T("Indian languages tested")}</span></a>
-          <a href="#compare-products"><b>${proof().length}</b><span>${T("Sarvam products used")}</span></a>
-          <a href="#compare-ordinary"><b>${T("{0} of {1}", D.ordinary.length, D.ordinary.length)}</b><span>${T("ordinary numbers right on both Bulbul models")}</span></a>
-          <a href="#compare-issues"><b>${D.issues.length}</b><span>${T("bug reports Sarvam can reproduce")}</span></a></div>
-        ${more(T("What Sodhanai does"), `<p>${T("Sodhanai makes Sarvam’s Bulbul speak, lets Saaras write down what it hears, and shows what changed. One wrong digit in an account number matters.")}</p>`)}
-        <p class="small muted">${T("This is a stress test, not a benchmark.")} <a href="https://youtu.be/IxzvazG3eMk">${T("Watch the two-minute video")}</a></p></div></div>`;
+          <a href="#compare-products"><b>${proof().length}</b><span>${T("Sarvam products used")}</span></a></div></div></div>
+      <div>${more(T("What Sodhanai does"), `<p class="text">${T("Sodhanai makes Sarvam’s Bulbul speak, lets Saaras write down what it hears, and shows what changed. One wrong digit in an account number matters.")}</p>`)}
+        <p class="small muted" style="padding-top:12px">${T("This is a stress test, not a benchmark.")} <a href="https://youtu.be/IxzvazG3eMk">${T("Watch the two-minute video")}</a></p></div>`;
   },
 
   play() {
     const round = game.answers.length - (game.checked ? 1 : 0);
     const verdict = (name, ok) => `<span class="row" style="gap:8px"><i class="mark key ${ok ? "pass" : "fail"}" aria-hidden="true"></i><strong>${name}</strong><span class="muted">${T(ok ? "Right" : "Not right")}</span></span>`;
-    if (!game.clips.length) return `<div class="split intro"><div class="stack">${languageSwitch()}<h1>${game.friend ? T("Can you beat {0} of {1}?", game.friend.score, ROUNDS) : T("You vs Saaras")}</h1><p class="text">${T(game.friend ? "A friend sent you this challenge. You both hear the same five clips." : "Who hears Tamil numbers better, you or Sarvam’s Saaras?")}</p>
+    if (!game.clips.length) return `<div class="split intro"><div class="stack"><h1>${game.friend ? T("Can you beat {0} of {1}?", game.friend.score, ROUNDS) : T("You vs Saaras")}</h1><p class="text">${T(game.friend ? "A friend sent you this challenge. You both hear the same five clips." : "Who hears Tamil numbers better, you or Sarvam’s Saaras?")}</p>
       ${act(`<button class="btn" data-game="new">${ICON.play}${T("Start the game")}</button>`, T("Five clips, about 2 minutes"))}
       <p class="text">${T("New to Tamil? Every key shows how its digit sounds.")}</p>
       <p class="small muted text">${T("These are hard numbers, picked because digits repeat or look alike. The voice is Sarvam’s Bulbul, and our listener confirmed it says every digit in these clips.")}</p>
       <p class="row"><a href="#call">${T("Answer the call")}</a> <a href="#secret">${T("Send a secret number")}</a></p></div>${duel(["calm", "calm"])}</div>`;
     if (round === ROUNDS) {
       const [you, saaras] = [gameScore(), saarasScore()], friend = game.friend?.score, all = scores();
-      return `<div class="game stack">${gameTop(T("You vs Saaras"))}${languageSwitch()}<div class="split"><div class="stack"><h2 class="end" tabindex="-1" id="final">${headline()}</h2>
+      return `<div class="game stack">${gameTop(T("You vs Saaras"))}<div class="split"><div class="stack"><h2 class="end" tabindex="-1" id="final">${headline()}</h2>
         ${duel([you >= saaras ? "happy" : "puzzled", saaras >= you ? "happy" : "puzzled"], `<b>${you}</b>`, `<b>${saaras}</b>`)}
         <div class="marks" role="img" aria-label="${T("You")}: ${all.map(x => T(x[0] ? "Not right" : "Right")).join(", ")}">${all.map(x => `<i class="mark ${x[0] ? "alike slipped" : "pass"}"></i>`).join("")}</div>
         ${game.friend ? `<p><strong>${T("Your friend")}: ${T("{0} of {1}", friend, ROUNDS)}. ${T(you > friend ? "You beat your friend too. Send it back!" : you < friend ? "Your friend heard more. Play again?" : "You and your friend are level.")}</strong></p>` : ""}</div>
@@ -773,8 +796,8 @@ const PAGES = {
       ${blind.finished ? "" : `<div class="row" role="group" aria-label="${T("Length")}">${[[true, "10 clips, about 4 minutes"], [false, "All 40, about 15 minutes"]].map(([q, t]) => `<button class="chip" data-quick="${q ? 1 : ""}" aria-pressed="${short === q}">${T(t)}</button>`).join("")}</div>`}
       <div class="row"><select id="queue" aria-label="${T("Choose clips")}">${Object.entries(QUEUES).map(([k, t]) => `<option value="${k}" ${S.queue === k ? "selected" : ""}>${T(t)}</option>`).join("")}</select></div></div>
       <div class="panel"><div><span class="big">${T("{0} of {1}", done, keys.length)}</span><p>${T("answered")}</p></div><div class="bar" style="background:var(--line)"><i style="width:${100 * done / keys.length}%"></i></div>
-      <h3>${T("How it works")}</h3><p>${T("Half of these clips use our helper and half do not. We do not say which until you have answered all {0}.", keys.length)}</p><p>${T("Count the digits by ear, and play a clip again if you need to. It takes about {0} minutes, and you can stop and come back in this browser.", short ? 4 : 15)}</p>
-      <p class="small muted">${T("Space plays, 1 to 3 choose, left and right arrows move.")}</p>
+      ${more(T("How it works"), `<p>${T("Half of these clips use our helper and half do not. We do not say which until you have answered all {0}.", keys.length)}</p><p>${T("Count the digits by ear, and play a clip again if you need to. It takes about {0} minutes, and you can stop and come back in this browser.", short ? 4 : 15)}</p>
+      <p class="small muted">${T("Space plays, 1 to 3 choose, left and right arrows move.")}</p>`)}
       <div class="row"><button class="btn" data-answers="copy" ${done ? "" : "disabled"}>${T("Copy my answers")}</button>${done ? `<button class="btn line" data-answers="clear">${T("Start again")}</button>` : ""}</div>
       <p class="small muted">${T("Then send them to the person who shared this test, or open a GitHub issue:")} <a href="https://github.com/AnbuMannan/sodhanai/issues/new?title=Blind%20listening%20test">${T("new issue")}</a></p></div></div>`;
   },
@@ -784,16 +807,15 @@ const PAGES = {
     const keys = queue();
     if (!keys.includes(S.clip)) S.clip = keys[0];
     const c = clip(), at = keys.indexOf(S.clip), done = keys.filter(k => D.clips[k].l).length, mine = answers[S.clip] || {}, chosen = S.guess || (local ? c.l : mine.choice || "");
-    const answer = !local && chosen && (c.l ? `<p class="panel"><span>${chosen === c.l ? "You agree with our listener." : "Our listener chose differently."} They marked it: <strong>${HEARD[c.l]}</strong>${c.n ? `<br>${esc(c.n)}` : ""}</span></p>` : `<p class="panel">Nobody has checked this clip by ear yet.</p>`);
+    const answer = !local && chosen && (c.l ? `<p class="panel"><span>${chosen === c.l ? "You agree with our listener." : "Our listener chose differently."} They marked it: <strong>${HEARD[c.l]}</strong></span>${c.n ? `<span class="small">${esc(c.n)}</span>` : ""}</p>` : `<p class="panel">Nobody has checked this clip by ear yet.</p>`);
     return `${banner("chittu", "Listen, then decide", S.queue === "human" ? "A person reads. Did Saaras hear it?" : "Did the voice slip, or did Saaras?", local && S.queue !== "human" ? `<button class="btn" data-save ${chosen ? "" : "disabled"}>Save and next</button>` : `<button class="btn" data-step="1">Next clip</button>`)}<div class="two"><div class="stack" style="gap:18px">
-      <div class="row"><select id="queue" aria-label="Choose clips">${Object.entries(QUEUES).map(([k, t]) => `<option value="${k}" ${S.queue === k ? "selected" : ""}>${t}</option>`).join("")}</select><span class="muted">${at + 1} of ${keys.length}. ${[esc(c.c), esc(voice(c)), chosen || S.queue === "human" ? RESULT[c.r] : ""].filter(Boolean).join(", ")}</span></div>
+      <div class="row"><select id="queue" aria-label="Choose clips">${Object.entries(QUEUES).map(([k, t]) => `<option value="${k}" ${S.queue === k ? "selected" : ""}>${t}</option>`).join("")}</select><span class="muted">${T("{0} of {1}", at + 1, keys.length)}. ${[esc(about(c)), esc(voice(c)), chosen || S.queue === "human" ? T(RESULT[c.r]) : ""].filter(Boolean).join(", ")}</span></div>
       <div class="hear">${player(c)}</div>${compareText(c, S.queue !== "human" && !chosen)}
       ${S.queue === "human" ? `<p>${esc(c.n)}</p>` : `<h2 class="h3">${S.queue === "safe" ? "Did the voice say every digit?" : "Who made the mistake?"}</h2><div class="choices">${Object.entries(CHOICES()).map(([k, t], i) => `<button data-guess="${k}" aria-pressed="${chosen === k}">${t}<kbd>${i + 1}</kbd></button>`).join("")}</div>`}
       ${local && S.queue !== "human" ? `<input type="text" id="note" aria-label="Note" placeholder="Note, such as: ten sevens" value="${esc(c.m === "dubbing" && !c.l ? "" : c.n)}">` : `${S.queue !== "human" && chosen ? `<input type="text" id="heard" maxlength="120" aria-label="What did you hear?" placeholder="What did you hear? For example: nine zeros" value="${esc(mine.note || "")}">` : ""}${answer || ""}`}
       <div class="row"><button class="btn line" data-step="-1">Previous</button></div></div>
       <div class="panel"><div><span class="big">${done} of ${keys.length}</span><p>checked by ear</p></div><div class="bar"><i style="width:${100 * done / keys.length}%"></i></div>
-      <h3>How to judge</h3><p>Count the digits before you look at the text. If the voice is right and the text is wrong, Saaras made the mistake.</p>
-      <p class="small muted">Space plays, 1 to 4 choose, left and right arrows move.</p>${local ? "" : `<h3>Send your answers</h3><p>${answerLines().length ? `You have answered ${answerLines().length}. They stay in this browser until you send them.` : "Speak Tamil? Your ears can help. Answers stay in this browser until you send them."}</p>
+      ${more("How to judge", `<p>Count the digits before you look at the text. If the voice is right and the text is wrong, Saaras made the mistake.</p><p class="small muted">Space plays, 1 to 4 choose, left and right arrows move.</p>`)}${local ? "" : `<h3>Send your answers</h3><p>${answerLines().length ? `You have answered ${answerLines().length}. They stay in this browser until you send them.` : "Speak Tamil? Your ears can help. Answers stay in this browser until you send them."}</p>
         <div class="row"><button class="btn" data-answers="copy" ${answerLines().length ? "" : "disabled"}>Copy my answers</button>${answerLines().length ? `<button class="btn line" data-answers="clear">Start again</button>` : ""}</div>
         <p class="small muted">Then paste them in a <a href="https://github.com/AnbuMannan/sodhanai/issues/new?title=Listening%20answers">new GitHub issue</a>.</p>`}</div></div>`;
   },
@@ -1022,23 +1044,37 @@ print(audio if all(g["ok"] for g in groups) else "Listen before you send this on
 const NAV = { start:"Start", play:"Play", sheet:"Answer sheet", try:"Try it", tips:"Tips", listen:"Listen", compare:"Compare", run:"Run", share:"Share", help:"Help" };
 const signature = el => el && el !== document.body ? el.id || JSON.stringify(el.dataset) : "";
 
+// The links stay on one line. If they do not fit, in either language, they fold into the menu.
+function fitHeader() {
+  const header = $("header"); header.classList.remove("compact");
+  const parts = [...header.children].filter(part => part.offsetWidth), side = parseFloat(getComputedStyle(header).paddingLeft);
+  const needed = parts.reduce((sum, part) => sum + part.getBoundingClientRect().width + 10, 0) + side * 2;
+  header.classList.toggle("compact", innerWidth <= 700 || needed + 16 > header.clientWidth);
+}
+addEventListener("resize", fitHeader);
+// The Tamil font can arrive after the first draw and make the links wider, so measure again.
+document.fonts?.ready.then(fitHeader); document.fonts?.addEventListener("loadingdone", fitHeader);
+const headerSize = new ResizeObserver(() => requestAnimationFrame(fitHeader)); headerSize.observe($("header")); headerSize.observe($("nav"));
+
 let drawn = "";
 function draw() {
   const focus = signature(document.activeElement), log = $("#log")?.scrollTop;
   const html = PAGES[S.page]();
   $("#nav").innerHTML = Object.entries(NAV).filter(([k]) => local || k !== "share").map(([k, t]) => `<a href="#${k}" ${S.page === k || ({ call:"play", secret:"play", messages:"try" })[S.page] === k ? 'aria-current="page"' : ""} ${inTamil() ? 'lang="ta"' : ""}>${T(t)}</a>`).join("");
-  $("#menu").textContent = T("Menu"); $("#menu").lang = inTamil() ? "ta" : "en";
+  $("#menu").innerHTML = `<i aria-hidden="true">☰</i><span>${T("Menu")}</span>`; $("#menu").ariaLabel = T("Menu"); $("#lang").innerHTML = languageSwitch(); fitHeader();
   const view = S.page + S.compare + S.queue + S.lang, name = d => d.querySelector("summary").textContent;
   const open = drawn === view && new Map([...document.querySelectorAll("#page details")].map(d => [name(d), d.open]));
   $("#page").innerHTML = html; drawn = view;
+  if (inTamil()) localise($("#page"));
   if (open) for (const d of document.querySelectorAll("#page details")) d.open = open.get(name(d)) ?? d.open;
   document.body.classList.toggle("playing", Boolean($(".close")));  // on phones a game hides the menu row
   document.body.classList.toggle("has-act", Boolean($(".act")));
-  $("#page").lang = inTamil() ? "ta" : "en";
+  document.documentElement.lang = inTamil() ? "ta" : "en";
   for (const group of document.querySelectorAll(".cells")) {  // one Tab stop per row, arrows move inside it
     const all = [...group.children], on = all.find(b => b.ariaPressed === "true") || all[0];
     all.forEach(b => b.tabIndex = b === on ? 0 : -1);
   }
+  for (const box of document.querySelectorAll(".scroll")) if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;  // so the keyboard can scroll it
   if (focus && focus !== "{}") [...document.querySelectorAll("#page button, #page select, #page input")].find(el => signature(el) === focus)?.focus({ preventScroll:true });
   if ($("#log")) $("#log").scrollTop = local.job.running ? 1e6 : log || 1e6;
   tick();
@@ -1050,7 +1086,7 @@ function choose(key, listen, stay) {
   if (c.k === "case") S.model = c.m;
   if (!listen) audio.pause();
   draw();
-  $("#live").textContent = S.page === "listen" ? `Clip ${queue().indexOf(key) + 1}` : `${RESULT[c.r]}. ${c.c}`;
+  $("#live").textContent = S.page === "listen" ? T("Clip {0} of {1}", queue().indexOf(key) + 1, queue().length) : `${T(RESULT[c.r])}. ${about(c)}`;
   if (listen) play();
   if (!stay && innerWidth <= 1000 && listen && S.page !== "tips" && !(S.page === "compare" && S.compare === "issues")) $("#panel")?.scrollIntoView({ block:"nearest" });
 }
@@ -1187,7 +1223,7 @@ document.addEventListener("click", event => {
   if (d.own === "plan") return attempt(async () => { S.ownCost = await api("own-plan", { text:S.own, model:S.ownModel, language:S.ownLanguage, helper:S.ownHelper }); draw(); });
   if (d.own === "run") return ask("Run your sentences?", `${S.ownCost.new} new, about ₹${S.ownCost.cost.toFixed(2)} before GST from your Sarvam credits.${S.ownCost.helper ? ` The helper could add up to ₹${S.ownCost.helper.toFixed(2)}.` : ""}`, "Run", async () => { await api("own-run", {}); S.ownCost = null; await refresh(); draw(); attempt(watchJob); });
   if ("stop" in d) return attempt(() => api("stop", {}));
-  if (d.lang) { S.lang = d.lang; try { localStorage.setItem("sodhanai-lang", d.lang); } catch {} return draw(); }
+  if (d.lang) { setLanguage(d.lang); return draw(); }
   if (d.back) { [, S.sent, S.back] = BACK_EXAMPLES[d.back]; return draw(); }
   if (d.set) { S.many = SETS[d.set][1].join("\n"); draw(); return innerWidth <= 1000 && $("#report").scrollIntoView(); }
   if (d.many === "copy" && !S.many.trim()) { notice(T("Paste your messages, or press an example.")); return $("#many").focus(); }
@@ -1195,8 +1231,8 @@ document.addEventListener("click", event => {
   if (d.many) return saveMany[d.many]();
   if ("show" in d) { if (!S.text.trim()) { notice(T("Type a sentence, or press an example.")); return $("#mine").focus(); } $("#result").focus({ preventScroll:true }); return $("#result").scrollIntoView({ block:"nearest" }); }
   if (d.example) { S.text = EXAMPLES[d.example][1]; return draw(); }
-  if (d.code) return attempt(async () => { await navigator.clipboard.writeText($(`#${d.code}`).textContent); el.textContent = "Copied"; });
-  if (d.copy) return attempt(async () => { await navigator.clipboard.writeText(Object.values(local.posts).flat().find(p => p.id === d.copy).text); el.textContent = "Copied"; });
+  if (d.code) return attempt(async () => { await navigator.clipboard.writeText($(`#${d.code}`).textContent); el.textContent = T("Copied"); });
+  if (d.copy) return attempt(async () => { await navigator.clipboard.writeText(Object.values(local.posts).flat().find(p => p.id === d.copy).text); el.textContent = T("Copied"); });
   if ("export" in d) return attempt(async () => { const r = await api("export", {}); $("#exported").textContent = `Saved: ${r.path}`; });
 });
 document.addEventListener("input", event => { if (event.target.id === "heard") (S.queue === "blind" ? keepBlind : keepAnswer)({ note:event.target.value.trim() });
@@ -1234,7 +1270,7 @@ document.addEventListener("keydown", event => {
 
 function route() {
   const [page, ...rest] = location.hash.slice(1).split("-"), tab = rest[0], language = rest.at(-1);
-  S.page = NAV[page] || ["call", "messages", "secret"].includes(page) ? page : "start"; if (page === "call" && call.phase === "end") call.phase = "intro"; if (["ta", "en"].includes(language)) S.lang = language; if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
+  S.page = NAV[page] || ["call", "messages", "secret"].includes(page) ? page : "start"; if (page === "call" && call.phase === "end") call.phase = "intro"; if (["ta", "en"].includes(language)) { S.lang = language; try { localStorage.setItem("sodhanai-lang", language); } catch {} } if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
   if (page === "listen" && (tab === "quick" || tab === "blind")) { S.queue = "blind"; S.quick = tab === "quick"; }
   if (S.page === "listen" && S.queue === "blind") S.clip = "";  // start at the first clip without an answer
   if (S.page === "play" && tab?.[0] === "c" && game.friend?.code !== tab.slice(1)) { game.friend = readChallenge(tab.slice(1)); if (game.friend) Object.assign(game, { clips:[], answers:[], typed:"", checked:false }); }
@@ -1257,11 +1293,11 @@ addEventListener("hashchange", () => { openMenu(false); route(); $("#page").focu
   try { S.lang = localStorage.getItem("sodhanai-lang") === "ta" ? "ta" : "en"; } catch {}
   route();
   if (!["localhost", "127.0.0.1"].includes(location.hostname)) return;
-  $("#mode").textContent = "Loading your tests"; loading = true; draw();
+  loading = true; draw();
   try { await refresh(); } catch {}  // opened by a plain web server: stay in public view
   loading = false;
-  if (!local) { $("#mode").textContent = "Public view"; return draw(); }
-  $("#mode").textContent = "On my PC"; D = await api("data"); draw();
+  if (!local) return draw();
+  $("#mode").hidden = false; $("#mode").textContent = "On my PC"; D = await api("data"); draw();
   if (local.job?.running) attempt(watchJob);
 })();
 </script>

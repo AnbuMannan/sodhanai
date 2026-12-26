@@ -173,5 +173,10 @@ for english, tamil in json.loads((ROOT / "tamil.json").read_text(encoding="utf-8
     if sorted(re.findall(r"{\d}", english)) != sorted(re.findall(r"{\d}", tamil)):
         problems.append(f"tamil.json: the gaps differ in: {english}")
 
+for english, tamil in json.loads((ROOT / "tamil_pages.json").read_text(encoding="utf-8")).items():
+    gaps, links = [[set(re.findall(rule, line)) for line in (english, tamil)] for rule in (r"{\d+}", r"\[\d+\]")]
+    if gaps[0] != gaps[1] or links[0] != links[1]:
+        problems.append(f"tamil_pages.json: a number or a link is lost in: {english}")
+
 print("\n".join(problems) or "All consistent")
 sys.exit(bool(problems))
