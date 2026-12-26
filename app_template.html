@@ -43,6 +43,7 @@ header a[aria-current=page] { background:var(--pen-soft); color:var(--pen); font
 #mode { margin-left:auto; font-size:15px; padding:4px 12px; border-radius:99px; background:var(--soft); }
 main { max-width:1440px; margin:auto; padding:26px max(16px,3vw) 64px; display:grid; gap:28px; }
 .two { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr); gap:36px; align-items:start; }
+.two.even { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .panel { background:var(--soft); border-radius:14px; padding:20px; display:grid; gap:14px; align-content:start; }
 .sticky { position:sticky; top:16px; }
 
@@ -122,6 +123,10 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
 .answer { display:grid; gap:8px; justify-items:center; font-weight:600; font-size:19px; margin-top:auto; align-self:end; border-radius:20px; padding:6px 14px; } .answer i { width:78px; height:78px; border-radius:50%; background:#fff; color:var(--pass-ink); display:grid; place-items:center; } .answer svg { width:36px; }
 .phone .answer:focus-visible { outline-color:#fff; }
 @keyframes ring { 0% { box-shadow:0 0 0 0 #ffffff73, 0 0 0 0 #ffffff40; } 80%, 100% { box-shadow:0 0 0 22px #fff0, 0 0 0 44px #fff0; } } @media (prefers-reduced-motion:reduce) { .caller { animation:none; box-shadow:0 0 0 14px #fff3; } }
+.meter { display:flex; height:22px; border-radius:7px; overflow:hidden; gap:3px; } .meter i { min-width:8px; }
+.tag { font-weight:600; font-size:15px; border-radius:99px; padding:4px 13px; justify-self:start; } .k-helper { background:var(--fail); color:#fff; } .k-rewrite { background:var(--pen); color:#fff; } .k-fill { background:var(--ink); color:#fff; } .k-listen { background:var(--alike); color:#3d2c00; } .k-safe { background:var(--pass); color:var(--pass-ink); }
+.message { border-top:1px solid var(--line); padding:18px 0; display:grid; gap:8px; } .message .said { font-size:19px; } .message ul { display:grid; gap:4px; } .message .better { border-left:4px solid var(--pen); padding-left:14px; }
+.legend { display:flex; flex-wrap:wrap; gap:8px 10px; }
 .receipt { border-radius:22px; padding:26px 24px; display:grid; gap:6px; color:#fff; background:var(--pass-ink); } .receipt.no { background:var(--fail); } .receipt h2 { font-size:clamp(30px,8vw,40px); display:flex; gap:14px; align-items:center; } .receipt svg { width:40px; flex:none; } .receipt b { font-size:22px; }
 .eight .digits { display:grid; grid-template-columns:repeat(8,minmax(0,42px)); gap:6px; margin-right:12px; } .eight .digits i { width:auto; } .eight .digits i:is(:nth-child(8n+5),:nth-child(8n+6),:nth-child(8n+7),:nth-child(8n)) { transform:translateX(12px); }
 .versus-calls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:14px; max-width:860px; } .versus-calls > div { border-radius:22px; padding:22px; display:grid; gap:14px; background:var(--pass); } .versus-calls > .no { background:var(--fail-soft); } .versus-calls strong { font-size:24px; color:var(--pass-ink); } .versus-calls .no strong { color:var(--fail); }
@@ -131,7 +136,7 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
 .keypad button:hover { background:var(--pen-soft); } .keypad b { font-size:25px; } .keypad span { font-size:15px; } .keypad small { font-size:14px; color:var(--muted); }
 .keypad button:disabled { opacity:.45; cursor:default; } .keypad .go { background:var(--pen); color:#fff; }
 #final:focus, #paid:focus { outline:none; } .digits i.gap { background:var(--fail-soft); box-shadow:none; border:2px dashed var(--fail); } .versus { display:flex; gap:44px; } .versus span { display:grid; font-weight:600; } .versus b { font-size:76px; line-height:1; }
-@media (max-width:1000px) { .three { grid-template-columns:minmax(0,1fr); } .facts { grid-template-columns:1fr 1fr; } .two { grid-template-columns:minmax(0,1fr); gap:26px; } .sticky { position:static; } }
+@media (max-width:1000px) { .three { grid-template-columns:minmax(0,1fr); } .facts { grid-template-columns:1fr 1fr; } .two, .two.even { grid-template-columns:minmax(0,1fr); gap:26px; } .sticky { position:static; } }
 @media (max-width:700px) {
   .groups { display:none; } .groups-menu { display:block; }
   .flow { grid-template-columns:minmax(0,1fr); gap:6px; } .flow li { padding:8px 12px; } .flow strong { display:inline; }
@@ -184,10 +189,10 @@ const COMPARE_GROUPS = {
   "For Sarvam": { issues:"Bug reports", products:"Products", questions:"Sarvam 105B", agent:"Voice Agent" },
   "More tests": { repeats:"Repeats", languages:"Languages", human:"Human voice" } };
 const COMPARE = Object.assign({}, ...Object.values(COMPARE_GROUPS));
-const S = { page:"start", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", sent:"", back:"", own:"", ownModel:"flash", ownLanguage:"ta-IN", ownHelper:true, ownCost:null, guess:"", lang:"en", test:"", day:"" };
+const S = { page:"start", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", many:"", sent:"", back:"", own:"", ownModel:"flash", ownLanguage:"ta-IN", ownHelper:true, ownCost:null, guess:"", lang:"en", test:"", day:"" };
 
 // Start, Try it and Tips can also be read in Tamil. D.ta maps each English line to its Tamil wording.
-const inTamil = () => Boolean(D.ta) && S.lang === "ta" && (["start", "play", "call", "try", "tips"].includes(S.page) || S.page === "listen" && S.queue === "blind");
+const inTamil = () => Boolean(D.ta) && S.lang === "ta" && (["start", "play", "call", "try", "messages", "tips"].includes(S.page) || S.page === "listen" && S.queue === "blind");
 const T = (text, ...values) => (inTamil() && D.ta[text] || text).replace(/\{(\d)\}/g, (_, i) => values[i]);
 const languageSwitch = () => D.ta ? `<div class="row" role="group" aria-label="Page language / பக்க மொழி">${[["ta", "தமிழ்"], ["en", "English"]].map(([k, name]) => `<button class="chip" lang="${k}" data-lang="${k}" aria-pressed="${S.lang === k}">${name}</button>`).join("")}</div>` : "";
 const clip = () => D.clips[S.clip];
@@ -443,7 +448,69 @@ function proof() {
 }
 
 // ---------- Pages ----------
+// ---------- Message checker: every message an app speaks, checked at once in the browser ----------
+const MOST_MESSAGES = 200;
+const SETS = [["Bank", ["வணக்கம். உங்கள் கணக்கு எண் 1111 2222 3333 4444.", "உங்கள் கணக்கில் ₹2,350 வரவு வைக்கப்பட்டது.", "அன்புள்ள {#var#}, உங்கள் கடன் எண் {#var#}. கடைசி தேதி 15/01/2027.", "வங்கி 10:00 AM முதல் 4:00 PM வரை திறந்திருக்கும்.", "உதவிக்கு 7777777 என்ற எண்ணை அழைக்கவும்."]],
+  ["Delivery", ["உங்கள் ஆர்டர் எண் 45556660 இன்று வரும்.", "உங்கள் ஆர்டர் எண் 27184659 அனுப்பப்பட்டது.", "டெலிவரி நேரம் 2:30 PM.", "Unga order innaiku varum, please veetla irunga", "பெறும்போது ₹699 கொடுக்கவும்."]],
+  ["Clinic", ["{name}, உங்கள் சந்திப்பு 12/01/2027 அன்று 10:50 AM மணிக்கு.", "தினமும் ½ மாத்திரை சாப்பிடவும்.", "உங்கள் பதிவு எண் 1000 0000 0001.", "உங்கள் டோக்கன் எண் 417.", "மருத்துவமனை தூத்துக்குடி பேருந்து நிலையம் அருகில் உள்ளது."]]];
+const KINDS = { helper:"Use the helper", rewrite:"Use the safer text", fill:"Check when filled in", listen:"Listen first", safe:"Looks fine" };
+const GAP = /\{\{?#?\s*[\w.]*\s*#?\}?\}|\$\{\w+\}|<\w+>|%[sd]/;  // {name}, {{name}}, {#var#}, ${name}, <name>, %s
+function checkMessage(text) {
+  const r = checkText(text), notes = r.found.map(([name, why]) => [name, why]), gap = GAP.test(text);
+  if (gap) notes.push([T("Text filled in later"), T("We cannot see what goes here. If it can be a long number, call needs_care() just before you speak it.")]);
+  return { text, ...r, gap, notes, kind:r.numbers.length ? "helper" : r.better !== text ? "rewrite" : gap ? "fill" : r.found.length ? "listen" : "safe" };
+}
+const messages = () => S.many.split(/\r?\n/).map(t => t.trim()).filter(Boolean).slice(0, MOST_MESSAGES).map(checkMessage);
+function manyResult() {
+  const all = messages();
+  if (!all.length) return `<h2>${T("Your report")}</h2><p>${T("Paste your messages, or press an example.")}</p>`;
+  const count = kind => all.filter(m => m.kind === kind).length, watch = all.length - count("safe"), hard = all.reduce((n, m) => n + m.numbers.length, 0);
+  const spoken = all.reduce((n, m) => n + [...m.text].length, 0) * 2, extra = hard * (D.cost.flash.rupees - D.cost.flash.plain_rupees) * 1000, over = S.many.split(/\r?\n/).filter(t => t.trim()).length > MOST_MESSAGES;
+  return `<div class="stack"><h2>${watch ? T("{0} of {1} messages need a look", watch, all.length) : T("All {0} messages look fine", all.length)}</h2>
+    <div class="meter" aria-hidden="true">${Object.keys(KINDS).filter(count).map(k => `<i class="k-${k}" style="flex:${count(k)}"></i>`).join("")}</div>
+    <p class="legend">${Object.keys(KINDS).filter(count).map(k => `<span class="tag k-${k}">${count(k)} ${T(KINDS[k])}</span>`).join("")}</p>
+    ${over ? `<p><strong>${T("Only the first {0} messages are checked.", MOST_MESSAGES)}</strong></p>` : ""}
+    <div class="row"><button class="btn" data-many="copy">${T("Copy safer messages")}</button><button class="btn line" data-many="report">${T("Download report")}</button><button class="btn line" data-many="test">${T("Get the test file")}</button></div>
+    <p class="small muted text">${T("Speaking each message 1,000 times costs about ₹{0} on v4 Flash.", spoken.toLocaleString("en-IN"))} ${hard ? T("Using our helper where it is needed adds about ₹{0}.", Math.round(extra).toLocaleString("en-IN")) : ""} ${T("List prices, before GST.")}</p></div>
+    <div>${all.map((m, i) => `<div class="message"><span class="tag k-${m.kind}">${i + 1}. ${T(KINDS[m.kind])}</span><p class="said" lang="${m.language?.slice(0, 2) || "en"}">${esc(m.text)}</p>
+      ${m.better !== m.text ? `<div class="better"><span class="small muted">${T("Send this to Bulbul instead")}</span><p class="said" lang="ta">${esc(m.better)}</p></div>` : ""}
+      ${m.notes.length ? `<ul>${m.notes.map(([name, why]) => `<li><strong>${esc(name)}.</strong> ${esc(why)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>`;
+}
+function adviceScore() {  // our own sentences through the same rules: [came back wrong, all] for flagged ones and for "Looks fine"
+  const score = { flagged:[0, 0], fine:[0, 0] };
+  for (const [, c] of cases("flash").filter(([key]) => !key.includes("kural"))) {
+    const row = score[checkMessage(c.e).kind === "safe" ? "fine" : "flagged"];
+    row[0] += c.r === "fail"; row[1]++;
+  }
+  return score;
+}
+const csvCell = t => { t = String(t ?? ""); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; };
+function saveFile(name, type, text) {
+  const link = Object.assign(document.createElement("a"), { href:URL.createObjectURL(new Blob([text], { type })), download:name });
+  link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+const saveMany = {
+  report: () => saveFile("message-report.csv", "text/csv", "\ufeff" + [["message", "result", "safer text", "why"], ...messages().map(m => [m.text, KINDS[m.kind], m.better, m.notes.map(n => n.join(": ")).join(" ")])].map(row => row.map(csvCell).join(",")).join("\r\n")),
+  test: () => { const ready = messages().filter(m => !m.gap && m.language === "ta-IN"); if (!ready.length) return notice(T("There are no complete Tamil messages to test.")); saveFile("my_sentences.txt", "text/plain", ready.map(m => m.better).join("\n") + "\n"); },
+};
+
 const PAGES = {
+  messages() {
+    const score = adviceScore();
+    return `<div class="two even"><div class="stack">${languageSwitch()}<h1>${T("Check every message your app speaks")}</h1>
+      <p class="text">${T("Paste all of them, one on each line. In a moment you see which are fine, which need safer text, and which need our helper.")}</p>
+      <label class="who" for="many">${T("Your messages")}</label><textarea id="many" style="min-height:300px;font-size:18px" placeholder="உங்கள் ஆர்டர் எண் 45556660 இன்று வரும்.">${esc(S.many)}</textarea>
+      <div class="row"><span>${T("Try an example:")}</span>${SETS.map(([name], i) => `<button class="chip" data-set="${i}">${T(name)}</button>`).join("")}</div>
+      <div class="row"><label for="file">${T("Or open a text file")}</label><input type="file" id="file" accept=".txt,text/plain" style="max-width:100%"></div>
+      <p class="small muted text">${T("This runs in your browser. Your messages are not sent or saved, and no Sarvam credits are used.")}</p>
+      <p class="small muted text">${T("It looks for the patterns that went wrong in our tests. It cannot hear the sound, so “Looks fine” is a good sign and not a guarantee.")}</p></div>
+      <div class="panel" id="report" aria-live="polite">${manyResult()}</div></div>
+      <section class="stack"><h2>${T("Can you trust it?")}</h2>
+        <p class="text">${T("We ran it on our own 125 everyday sentences. On v4 Flash, {0} of the {1} it flagged came back wrong, against {2} of the {3} it called fine.", ...score.flagged, ...score.fine)}</p>
+        <p class="small muted text">${T("Its rules came from these same sentences, so it may do worse on yours. It cannot judge poetry: we left out 25 Thirukkural lines. A wrong transcript can also be Saaras’s mistake.")} <a href="#sheet">${T("See every sentence")}</a></p></section>
+      <section class="stack"><h2>${T("Then test the real voice")}</h2><p class="text">${T("The test file holds your complete Tamil messages. Run it with your own Sarvam key, or let GitHub check it whenever you change a message.")}</p>
+        <p class="row"><a href="https://github.com/AnbuMannan/sodhanai#check-every-push">${T("How to test on every change")}</a> <a href="#tips">${T("Use it in your app")}</a></p></section>`;
+  },
   call() {
     if (call.phase === "intro") return `<div class="stack">${languageSwitch()}<h1>${T("Answer the call")}</h1>
       <p class="text">${T("You are a customer, and a voice app calls about your bill. Type the long number you hear, then pay. Can you get all three payments through?")}</p>
@@ -485,7 +552,7 @@ const PAGES = {
         <section class="panel"><h2><span class="n">2</span> ${T("Hear the fix")}</h2><p>${T("Our free helper speaks 777, then 7777, and checks each part.")}</p>
           <div class="stack">${hear(after, "Play the fix")}${boxes(after, "Saaras wrote")}<p class="small muted">${T("Our listener heard exactly 7.")}</p><p class="small muted"><a href="#tips">${T("Use it in your app")}</a></p></div></section>
         <section class="panel"><h2><span class="n">3</span> ${T("Try your own")}</h2><p>${T("Free, in your browser. No key and no login.")}</p>
-          <div class="stack"><a class="btn" style="text-decoration:none;text-align:center" href="#try">${T("Check a sentence before you use it")}</a><a class="btn line" style="text-decoration:none;text-align:center" href="#try-back">${T("Compare what came back")}</a></div></section>
+          <div class="stack"><a class="btn" style="text-decoration:none;text-align:center" href="#try">${T("Check a sentence before you use it")}</a><a class="btn line" style="text-decoration:none;text-align:center" href="#try-back">${T("Compare what came back")}</a><a class="btn line" style="text-decoration:none;text-align:center" href="#messages">${T("Check every message at once")}</a></div></section>
       </div>
       <section class="stack" style="gap:6px"><h2>${T("Does the fix work? We tested it blind")}</h2>
         <p class="text">${T("We mixed 40 clips of hard numbers and listened without knowing which used the helper. Every digit was right in {0} of {1} clips with it, and {2} of {3} without.", ...D.blindResult.helper, ...D.blindResult.plain)}</p>
@@ -612,6 +679,7 @@ const PAGES = {
     return `<div class="two"><div class="stack">${languageSwitch()}<h1>${T("Will your sentence be spoken correctly?")}</h1><p class="text">${T("Paste a sentence you plan to send to Bulbul. We look for the patterns that went wrong in our tests, and suggest a safer way to write it.")}</p>
       <label class="who" for="mine">${T("Your sentence")}</label><textarea id="mine" maxlength="500" placeholder="உங்கள் கணக்கு எண் 1111 2222 3333 4444.">${esc(S.text)}</textarea>
       <div class="row">${EXAMPLES.map(([name], i) => `<button class="chip" data-example="${i}">${T(name)}</button>`).join("")}</div>
+      <p><a href="#messages">${T("Have more than one? Check every message at once")}</a></p>
       <p class="small muted text">${T("This runs in your browser. Your text is not sent or saved, and no Sarvam credits are used. It checks the writing, not the sound.")}</p></div>
       <div class="panel sticky" id="result" aria-live="polite">${checkResult()}</div></div>
       <section class="two" id="back" style="border-top:1px solid var(--line);padding-top:26px"><div class="stack"><h2>${T("What came back?")}</h2>
@@ -831,7 +899,7 @@ const signature = el => el && el !== document.body ? el.id || JSON.stringify(el.
 function draw() {
   const focus = signature(document.activeElement), log = $("#log")?.scrollTop;
   const html = PAGES[S.page]();
-  $("#nav").innerHTML = Object.entries(NAV).filter(([k]) => local || k !== "share").map(([k, t]) => `<a href="#${k}" ${S.page === k || S.page === "call" && k === "play" ? 'aria-current="page"' : ""} ${inTamil() ? 'lang="ta"' : ""}>${T(t)}</a>`).join("");
+  $("#nav").innerHTML = Object.entries(NAV).filter(([k]) => local || k !== "share").map(([k, t]) => `<a href="#${k}" ${S.page === k || ({ call:"play", messages:"try" })[S.page] === k ? 'aria-current="page"' : ""} ${inTamil() ? 'lang="ta"' : ""}>${T(t)}</a>`).join("");
   $("#menu").textContent = T("Menu"); $("#menu").lang = inTamil() ? "ta" : "en";
   $("#page").innerHTML = html;
   $("#page").lang = inTamil() ? "ta" : "en";
@@ -895,11 +963,8 @@ function step(by) {
 }
 
 function downloadCsv() {
-  const cell = t => { t = String(t ?? ""); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; };
   const rows = [["group", "voice", "id", "category", "expected", "heard", "result", "checked by ear", "note"], ...Object.values(D.clips).map(c => [c.k, voice(c) || c.c, c.id, c.c, c.e, c.h, c.r, c.l, c.n])];
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\r\n")], { type:"text/csv" }));
-  link.download = "sodhanai-results.csv"; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  saveFile("sodhanai-results.csv", "text/csv", "\ufeff" + rows.map(row => row.map(csvCell).join(",")).join("\r\n"));
 }
 
 // ---------- Your PC only: talk to app.py ----------
@@ -976,6 +1041,9 @@ document.addEventListener("click", event => {
   if ("stop" in d) return attempt(() => api("stop", {}));
   if (d.lang) { S.lang = d.lang; try { localStorage.setItem("sodhanai-lang", d.lang); } catch {} return draw(); }
   if (d.back) { [, S.sent, S.back] = BACK_EXAMPLES[d.back]; return draw(); }
+  if (d.set) { S.many = SETS[d.set][1].join("\n"); draw(); return innerWidth <= 1000 && $("#report").scrollIntoView(); }
+  if (d.many === "copy") return attempt(async () => { await navigator.clipboard.writeText(messages().map(m => m.better).join("\n")); el.textContent = T("Copied"); });
+  if (d.many) return saveMany[d.many]();
   if (d.example) { S.text = EXAMPLES[d.example][1]; return draw(); }
   if (d.code) return attempt(async () => { await navigator.clipboard.writeText($(`#${d.code}`).textContent); el.textContent = "Copied"; });
   if (d.copy) return attempt(async () => { await navigator.clipboard.writeText(Object.values(local.posts).flat().find(p => p.id === d.copy).text); el.textContent = "Copied"; });
@@ -984,8 +1052,10 @@ document.addEventListener("click", event => {
 document.addEventListener("input", event => { if (event.target.id === "heard") (S.queue === "blind" ? keepBlind : keepAnswer)({ note:event.target.value.trim() });
   const box = { sent:"sent", came:"back" }[event.target.id]; if (box) { S[box] = event.target.value; $("#compared").innerHTML = backResult(); }
   if (event.target.id === "own") { S.own = event.target.value; S.ownCost = null; const run = $("[data-own=run]"); if (run) run.disabled = true; }
+  if (event.target.id === "many") { S.many = event.target.value; $("#report").innerHTML = manyResult(); }
   if (event.target.id === "mine") { S.text = event.target.value; $("#result").innerHTML = checkResult(); } });
 document.addEventListener("change", event => {
+  if (event.target.id === "file") return attempt(async () => { const file = event.target.files[0]; if (!file) return; if (file.size > 1e6) return notice(T("Please choose a text file under 1 MB.")); S.many = await file.text(); draw(); });
   const el = event.target, d = el.dataset;
   if (el.id === "ownHelper") { S.ownHelper = el.checked; S.ownCost = null; draw(); }
   if (el.id === "ownModel" || el.id === "ownLanguage") { S[el.id] = el.value; S.ownCost = null; draw(); }
@@ -1013,7 +1083,7 @@ document.addEventListener("keydown", event => {
 
 function route() {
   const [page, ...rest] = location.hash.slice(1).split("-"), tab = rest[0], language = rest.at(-1);
-  S.page = NAV[page] || page === "call" ? page : "start"; if (page === "call" && call.phase === "end") call.phase = "intro"; if (["ta", "en"].includes(language)) S.lang = language; if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
+  S.page = NAV[page] || ["call", "messages"].includes(page) ? page : "start"; if (page === "call" && call.phase === "end") call.phase = "intro"; if (["ta", "en"].includes(language)) S.lang = language; if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
   if (page === "listen" && (tab === "quick" || tab === "blind")) { S.queue = "blind"; S.quick = tab === "quick"; }
   if (S.page === "listen" && S.queue === "blind") S.clip = "";  // start at the first clip without an answer
   if (S.page === "play" && tab?.[0] === "c" && game.friend?.code !== tab.slice(1)) { game.friend = readChallenge(tab.slice(1)); if (game.friend) Object.assign(game, { clips:[], answers:[], typed:"", checked:false }); }

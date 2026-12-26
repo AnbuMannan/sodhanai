@@ -8,7 +8,7 @@ compares the two. A Tamil speaker listened to all 67 failures of the main test t
 **[Open the app](https://anbumannan.github.io/sodhanai/app/)** |
 **[Answer the call](https://anbumannan.github.io/sodhanai/call/)** |
 **[Play: You vs Saaras](https://anbumannan.github.io/sodhanai/play/)** |
-**[Try your own sentence](https://anbumannan.github.io/sodhanai/app/#try)** |
+**[Check all your messages](https://anbumannan.github.io/sodhanai/messages/)** |
 **[Tips for developers](https://anbumannan.github.io/sodhanai/app/#tips)** |
 **[Read the report](https://anbumannan.github.io/sodhanai/)** |
 **[Watch the two-minute video](https://youtu.be/-osIcu_qMKI)**
@@ -72,6 +72,12 @@ Many of the same sentences then go through the other Sarvam products.
    even on blurred pages.
 
 ## What you can use today
+
+**Check every message your app speaks:** [paste them all](https://anbumannan.github.io/sodhanai/messages/), one on each line. You see which look fine, which
+need safer text, and which need our helper. It spots blanks such as `{name}` and `{#var#}` too, and gives you a report and a file for the
+[automatic check](#check-every-push). It is free and nothing leaves your browser. The page also shows how well its advice matched our own results.
+
+[![The message checker: bank messages on the left, and a report that says what each one needs](docs/messages.png)](https://anbumannan.github.io/sodhanai/messages/)
 
 **In your own Python project:**
 

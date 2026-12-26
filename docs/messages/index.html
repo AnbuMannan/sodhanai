@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check every message your Tamil voice app speaks</title>
+<meta name="description" content="Paste your Tamil messages and see which need safer text before a voice app speaks them. Free, in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://anbumannan.github.io/sodhanai/messages/">
+<meta property="og:title" content="Check every message your Tamil voice app speaks">
+<meta property="og:description" content="Paste your messages, see which need safer text, and download a report. Free, in your browser, with no login.">
+<meta property="og:image" content="https://anbumannan.github.io/sodhanai/messages/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The message checker report: five bank messages, each marked with what to do">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+body { margin:0; min-height:100vh; display:grid; place-content:center; justify-items:start; gap:18px; padding:24px; font:18px/1.5 "Anek Tamil","Nirmala UI",system-ui,sans-serif; color:#17191f; }
+h1 { margin:0; font-size:32px; line-height:1.15; max-width:18ch; } p { margin:0; }
+a { background:#1f3fd6; color:#fff; padding:12px 22px; border-radius:8px; font-weight:600; text-decoration:none; }
+</style>
+<!-- A link that shows its own picture when it is shared, then opens the checker. /messages/?ta opens it in Tamil. -->
+<script>location.replace("../app/#messages" + (new URLSearchParams(location.search).has("ta") ? "-ta" : ""));</script>
+</head>
+<body>
+<h1>Check every message your Tamil voice app speaks</h1>
+<p>Free, in your browser. No login.</p>
+<a href="../app/#messages">Open the message checker</a>
+</body>
+</html>
