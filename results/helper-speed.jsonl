@@ -1,0 +1,15 @@
+{"run": 1, "id": "digits-08", "way": "plain", "seconds": 1.7, "groups": 0, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-08", "way": "one", "seconds": 12.18, "groups": 4, "repeats": 1, "ok": true}
+{"run": 1, "id": "digits-08", "way": "together", "seconds": 3.11, "groups": 4, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-09", "way": "one", "seconds": 5.75, "groups": 3, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-09", "way": "together", "seconds": 2.72, "groups": 3, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-09", "way": "plain", "seconds": 1.9, "groups": 0, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-11", "way": "together", "seconds": 3.95, "groups": 4, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-11", "way": "plain", "seconds": 5.77, "groups": 0, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-11", "way": "one", "seconds": 6.94, "groups": 4, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-13", "way": "plain", "seconds": 2.15, "groups": 0, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-13", "way": "one", "seconds": 8.5, "groups": 5, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-13", "way": "together", "seconds": 2.8, "groups": 5, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-23", "way": "one", "seconds": 4.03, "groups": 2, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-23", "way": "together", "seconds": 2.54, "groups": 2, "repeats": 0, "ok": true}
+{"run": 1, "id": "digits-23", "way": "plain", "seconds": 4.15, "groups": 0, "repeats": 0, "ok": true}

@@ -16,6 +16,7 @@ import blind_test
 import build_app
 import cowork_test
 import helper_cost
+import helper_speed
 import issues
 import recheck
 from build_report import load_labels, load_results
@@ -70,6 +71,9 @@ for model, numbers in written.items():
     now = tuple(f"{cost[model][k]:.2f}" for k in ("plain_rupees", "plain_checked_rupees", "rupees")) + (f"{cost[model]['calls']:.1f}",)
     if now != numbers:
         problems.append(f"Helper cost on {model}: the pages say {numbers}, the counts say {now}")
+times = {way: (f"{s['seconds']:.1f}", f"{s['slowest']:.1f}") for way, s in helper_speed.summary().items()}
+if times != {"plain": ("3.1", "5.8"), "one": ("7.5", "12.2"), "together": ("3.0", "4.0")}:
+    problems.append(f"Helper times: README.md and RESULTS.md are out of date, the results say {times}")
 blind = load_results("blind")
 for listener in {row["listener"] for row in blind}:
     if [row["clip"] for row in blind if row["listener"] == listener] != order:

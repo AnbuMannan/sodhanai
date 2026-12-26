@@ -65,7 +65,7 @@ own_test.speak = pretend_speak
 own_test.transcribe = lambda audio, model, language: {"எண் 7777777.": "எண் 7777777777."}.get(spoken[audio], spoken[audio])
 
 
-def pretend_helper(text, model, language):
+def pretend_helper(text, model, language, workers=1):
     audio = pretend_speak("எண் 777 7777", model, True, language, None)
     return audio, [{"group": "777", "ok": True}, {"group": "7777", "ok": True}]
 

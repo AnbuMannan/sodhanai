@@ -19,7 +19,7 @@
 {"kind": "hard", "id": "v3-digits-23-safe-run1", "model": "v3", "calls": 5, "repeats": 0, "rupees": 0.1097, "seconds": 7.1, "plain_rupees": 0.054, "plain_checked_rupees": 0.084, "plain_seconds": 3.7}
 {"kind": "hard", "id": "v3-digits-23-safe-run2", "model": "v3", "calls": 5, "repeats": 0, "rupees": 0.0902, "seconds": 4.5, "plain_rupees": 0.054, "plain_checked_rupees": 0.084, "plain_seconds": 3.7}
 {"kind": "ordinary", "id": "account-1", "model": "flash", "calls": 7, "repeats": 0, "rupees": 0.1302, "seconds": 8.4, "plain_rupees": 0.066, "plain_checked_rupees": 0.1209, "plain_seconds": 6.7}
-{"kind": "ordinary", "id": "phone-1", "model": "flash", "calls": 11, "repeats": 0, "rupees": 0.1282, "seconds": 9.4, "plain_rupees": 0.058, "plain_checked_rupees": 0.1233, "plain_seconds": 8.0}
+{"kind": "ordinary", "id": "phone-1", "model": "flash", "calls": 9, "repeats": 0, "rupees": 0.1131, "seconds": 9.4, "plain_rupees": 0.058, "plain_checked_rupees": 0.1233, "plain_seconds": 8.0}
 {"kind": "ordinary", "id": "order-1", "model": "flash", "calls": 5, "repeats": 0, "rupees": 0.0999, "seconds": 6.3, "plain_rupees": 0.054, "plain_checked_rupees": 0.0997, "plain_seconds": 5.6}
 {"kind": "ordinary", "id": "account-2", "model": "flash", "calls": 7, "repeats": 0, "rupees": 0.1276, "seconds": 8.1, "plain_rupees": 0.066, "plain_checked_rupees": 0.1202, "plain_seconds": 6.6}
 {"kind": "ordinary", "id": "phone-2", "model": "flash", "calls": 11, "repeats": 0, "rupees": 0.1367, "seconds": 10.4, "plain_rupees": 0.058, "plain_checked_rupees": 0.1181, "plain_seconds": 7.4}

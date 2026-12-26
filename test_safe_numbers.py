@@ -4,6 +4,8 @@
 """
 import sys
 import tempfile
+import threading
+import time
 import wave
 from pathlib import Path
 
@@ -38,14 +40,23 @@ problems += [f"{text}: got {got}" for text, want in GROUPS
 # A pretend Bulbul that saves silence, and a pretend Saaras that mishears "2222" twice before getting it right
 folder = Path(tempfile.mkdtemp())
 spoken, misses = {}, []
+lock = threading.Lock()
+busy = most_busy = 0
 
 
 def pretend_speak(text, model, preprocess, take, language, speaker):
-    path = folder / f"{len(spoken)}.wav"
+    global busy, most_busy
+    with lock:
+        path = folder / f"{len(spoken)}.wav"
+        spoken[path] = text
+        busy += 1
+        most_busy = max(most_busy, busy)
+    time.sleep(0.05)
     with wave.open(str(path), "wb") as clip:
         clip.setparams((1, 2, 8000, 0, "NONE", ""))
         clip.writeframes(bytes(1600))
-    spoken[path] = text
+    with lock:
+        busy -= 1
     return path
 
 
@@ -66,5 +77,12 @@ for language in ("ta-IN", "hi-IN"):
     if not audio.exists():
         problems.append(f"{language}: no joined clip")
 
-print("\n".join(problems) or f"All {len(CARE) + len(REWRITES) + len(GROUPS) + 2} helper checks passed")
+if most_busy < 2:
+    problems.append("The groups were made one after another, not together")
+spoken.clear()
+audio, groups = safe_numbers.speak_safely("எண் 0000 1234 0000")
+if [g["group"] for g in groups] != ["0000", "1234", "0000"] or len(spoken) != 3:
+    problems.append(f"A repeated group should be recorded once and kept in its place: {groups}, {len(spoken)} recordings")
+
+print("\n".join(problems) or f"All {len(CARE) + len(REWRITES) + len(GROUPS) + 4} helper checks passed")
 sys.exit(bool(problems))

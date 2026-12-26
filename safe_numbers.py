@@ -8,7 +8,7 @@ To use it in your own project:
     pip install git+https://github.com/AnbuMannan/sodhanai
 
 1. Write ¾, AM, PM and + in Tamil words, because Bulbul skips some signs. Tamil only.
-2. Speak a long number in groups of up to four digits, each as its own clip.
+2. Speak a long number in groups of up to four digits, each as its own clip, four at the same time.
 3. Check every group with Saaras, and record it again if it is wrong.
 4. Join the clips. If a group never passes, say so instead of hiding it.
 """
@@ -16,6 +16,7 @@ import hashlib
 import re
 import sys
 import wave
+from concurrent.futures import ThreadPoolExecutor
 
 from normaliser import ascii_digits, normalise
 from sarvam_api import FILES, FLASH_VOICES, speak, transcribe
@@ -24,6 +25,7 @@ SIGNS = {"¼": "கால்", "½": "அரை", "¾": "முக்கால�
 LONG_NUMBER = re.compile(r"(?<![\d.,:/-])\d(?: ?\d){6,}(?![\d,:/-]|\.\d)")  # 7 digits or more, not an amount or date
 TRIES = 4
 PAUSE = 0.2  # seconds between groups
+WORKERS = 4  # groups spoken and checked at the same time
 
 
 def _time_in_tamil(match):
@@ -113,17 +115,22 @@ def join(clips, path):
                 out.writeframes(audio.readframes(audio.getnframes()))
 
 
-def speak_safely(text, model="flash", first_take=31, language="ta-IN"):
-    """Returns the joined audio, and what happened to each group."""
-    clips, groups = [], []
-    for piece, is_number in split_text(rewrite(text) if language == "ta-IN" else text):
+def speak_safely(text, model="flash", first_take=31, language="ta-IN", workers=WORKERS):
+    """Returns the joined audio, and what happened to each group. The groups are made at the same time."""
+    pieces = [(piece.strip(), is_number) for piece, is_number in split_text(rewrite(text) if language == "ta-IN" else text)
+              if is_number or re.search(r"\w", piece)]
+
+    def make(item):
+        piece, is_number = item
         if is_number:
-            audio, tries, ok = speak_group(piece, model, first_take, language)
-            groups.append({"group": piece, "tries": tries, "ok": ok})
-            clips.append(audio)
-        elif re.search(r"\w", piece):
-            clips.append(speak(piece.strip(), model, preprocess=True, take=first_take, language=language,
-                               speaker=voice_for(model, language)))
+            return speak_group(piece, model, first_take, language)
+        return speak(piece, model, preprocess=True, take=first_take, language=language, speaker=voice_for(model, language)), 1, True
+
+    different = list(dict.fromkeys(pieces))  # 0000 0000 needs only one recording
+    with ThreadPoolExecutor(workers) as pool:
+        made = dict(zip(different, pool.map(make, different)))
+    clips = [made[item][0] for item in pieces]
+    groups = [{"group": item[0], "tries": made[item][1], "ok": made[item][2]} for item in pieces if item[1]]
     key = f"{model}|{text}|{first_take}" + ("" if language == "ta-IN" else f"|{language}")
     name = hashlib.sha256(key.encode()).hexdigest()[:20]
     path = FILES / "cache" / "safe" / f"{name}.wav"

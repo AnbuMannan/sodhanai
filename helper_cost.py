@@ -8,6 +8,7 @@ Prices are Sarvam's pay-as-you-go list prices before GST (docs, Dec 2026). Repea
 import json
 import os
 import sys
+import threading
 
 import safe_numbers
 from build_report import load_results
@@ -23,15 +24,18 @@ def rupees(model, characters, seconds):
 def replay(text, model, first_take):
     """Runs the helper on saved answers and counts what it asked for."""
     used = {"calls": 0, "characters": 0, "checked_seconds": 0.0}
+    lock = threading.Lock()  # the helper makes its groups at the same time
 
     def counted_speak(piece, *args, **kwargs):
-        used["calls"] += 1
-        used["characters"] += len(piece)
+        with lock:
+            used["calls"] += 1
+            used["characters"] += len(piece)
         return speak(piece, *args, **kwargs)
 
     def counted_transcribe(audio, *args, **kwargs):
-        used["calls"] += 1
-        used["checked_seconds"] += _seconds(audio)
+        with lock:
+            used["calls"] += 1
+            used["checked_seconds"] += _seconds(audio)
         return transcribe(audio, *args, **kwargs)
 
     safe_numbers.speak, safe_numbers.transcribe = counted_speak, counted_transcribe

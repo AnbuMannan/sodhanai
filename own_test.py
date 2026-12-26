@@ -113,7 +113,7 @@ def plan(rows, model, language="ta-IN", helper=False):
 def help_with(given, expected, model, language):
     """Record the sentence again with safe_numbers.py. Returns its clip, what came back and the score."""
     try:
-        audio, groups = speak_safely(given, model, language=language)
+        audio, groups = speak_safely(given, model, language=language, workers=1)
         heard = transcribe(audio, model, language=language)
     except ApiError as error:
         return {"heard": str(error), "audio": None, "result": "error", "wrong": []}

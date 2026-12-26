@@ -70,7 +70,7 @@ def safe_items():
 
 def speak_in_groups(item):
     """"result" checks the groups one by one. "whole_result" checks the joined clip, as in the other tests."""
-    audio, groups = speak_safely(item["text"], item["model"], first_take=21 + 10 * item["run"])
+    audio, groups = speak_safely(item["text"], item["model"], first_take=21 + 10 * item["run"], workers=1)
     heard = transcribe(audio, item["model"])
     return {**item, "groups": groups, "heard": heard, "audio": audio.relative_to(ROOT).as_posix(),
             "result": "pass" if all(g["ok"] for g in groups) else "fail",
@@ -84,7 +84,7 @@ def safe_language_items():
 
 
 def speak_in_groups_in(item):
-    audio, groups = speak_safely(item["text"], item["model"], first_take=31, language=item["language"])
+    audio, groups = speak_safely(item["text"], item["model"], first_take=31, language=item["language"], workers=1)
     heard = transcribe(audio, item["model"], language=item["language"])
     right = is_right(heard, item["kind"], load_languages()[item["language"]]["words"])
     return {**item, "groups": groups, "heard": heard, "audio": audio.relative_to(ROOT).as_posix(),

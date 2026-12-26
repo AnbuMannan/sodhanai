@@ -68,7 +68,7 @@ def run(item, helper):
         heard = transcribe(audio, MODEL)
         row = {**item, "heard": heard, "audio": audio.relative_to(ROOT).as_posix(), "result": score(heard, item)}
         if helper:
-            audio, groups = speak_safely(item["text"], MODEL)
+            audio, groups = speak_safely(item["text"], MODEL, workers=1)
             heard = transcribe(audio, MODEL)
             row["helped"] = {"heard": heard, "audio": audio.relative_to(ROOT).as_posix(), "result": score(heard, item), "groups": groups}
     except ApiError as error:

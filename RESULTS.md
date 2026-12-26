@@ -63,7 +63,7 @@ Run it with `python ordinary_test.py`. Results are in [results/ordinary.jsonl](r
 Bulbul and Saaras both lose count in long runs of the same digit. [safe_numbers.py](safe_numbers.py) works around it:
 
 1. It writes ¾, AM and PM in Tamil words.
-2. It speaks numbers of seven digits or more in groups of up to four.
+2. It speaks numbers of seven digits or more in groups of up to four, and makes four groups at once.
 3. It checks each group with Saaras in verbatim mode, and records a wrong group again, up to four times.
 4. It joins the audio. If a group never comes back right, it says so.
 
@@ -129,7 +129,20 @@ rule and not by their results.
 - The dearest single number cost ₹0.26 on v4 Flash and ₹0.33 on v3. In both, 2222 or 3333 had to be recorded again.
 - Ordinary numbers do not need the helper, and `needs_care()` tells you which ones to skip.
 - These are list prices before GST, worked out from characters and seconds. A bill may round differently.
-- We did not measure the waiting time. More calls take longer, so make these clips ahead of time if you can.
+
+### How long the helper takes
+
+The helper first made its groups one after another. Now it makes up to four at once. `helper_speed.py` timed both on v4 Flash.
+
+| Five hard numbers | Average | Slowest |
+|---|---|---|
+| Spoken once, not checked | 3.1 s | 5.8 s |
+| Helper, one group at a time | 7.5 s | 12.2 s |
+| **Helper now, four groups at once** | **3.0 s** | **4.0 s** |
+
+- Each number was timed once in each way, from Chennai on Dec 26, with the network included. This is a small sample.
+- One group had to be recorded again in the one-at-a-time runs, and none in the four-at-once runs, which helped the faster version a little.
+- The saved helper clips and their cost are the same either way. Times are in `results/helper-speed.jsonl`.
 
 ### The helper in nine more languages
 
@@ -382,6 +395,7 @@ Without `--go` (or `--plan` for the first one), these show the cost or try a few
 | `issues.py`, `ISSUES.md` | Bug reports for Sarvam, made from the saved results |
 | `recheck.py`, `recheck_audio/` | Sends the nine bug report requests again and says which look fixed |
 | `helper_cost.py` | Counts what the helper costs, from saved answers |
+| `helper_speed.py` | Times the helper with fresh calls |
 | `blind_test.py` | Adds and counts answers from the blind listening test |
 | `pyproject.toml` | Lets other projects install the helper |
 | `cowork_test.py`, `cowork/` | The file and questions we gave Cowork, and the scoring |
