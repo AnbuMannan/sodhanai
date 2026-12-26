@@ -4,7 +4,7 @@ Everything behind the short version in the [README](README.md). You can also [se
 
 ## Results: 150 Tamil sentences
 
-[![The answer sheet: one square per Tamil sentence, with a red cross where the wrong thing came back](docs/answer-sheet.png)](https://anbumannan.github.io/sodhanai/app/#sheet)
+[![The answer sheet: six groups of Tamil sentences, with Digits open and a red cross where the wrong thing came back](docs/answer-sheet.png)](https://anbumannan.github.io/sodhanai/app/#sheet)
 
 > **All 67 failures were labelled by ear** by one Tamil speaker ([labels.csv](labels.csv)).
 > Passes were not checked by ear.
