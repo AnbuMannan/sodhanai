@@ -11,7 +11,7 @@ compares the two. Then a Tamil speaker listens to every failure to find which si
 **[Read the report](https://anbumannan.github.io/sodhanai/)** |
 **[Watch the two-minute video](https://youtu.be/cFdHRQfeLZE)**
 
-[![The answer sheet: one square per Tamil sentence, with a red cross where the wrong thing came back](docs/answer-sheet.png)](https://anbumannan.github.io/sodhanai/app/)
+[![The start page: hear the mistake, hear the fix, then try your own sentence](docs/start.png)](https://anbumannan.github.io/sodhanai/app/)
 
 A wrong digit in a spoken account number or loan amount is a real problem for a bank, clinic or helpline.
 Sodhanai is for the Sarvam team, and for developers who need spoken numbers to be right. It is a stress test, **not a benchmark**.
@@ -26,7 +26,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | **10 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents ([where each is used](#ten-sarvam-products)) |
 | **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed |
 | **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it |
-| **For developers** | [Try it](https://anbumannan.github.io/sodhanai/app/#try): paste a sentence and see what could go wrong, or [paste what came back](https://anbumannan.github.io/sodhanai/app/#try-back) from any voice tool and see which numbers changed. Try it and the tips can also be read [in Tamil](https://anbumannan.github.io/sodhanai/app/#try-ta). [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and [safe_numbers.py](safe_numbers.py), a helper for long numbers |
+| **For developers** | [Try it](https://anbumannan.github.io/sodhanai/app/#try): paste a sentence and see what could go wrong, or [paste what came back](https://anbumannan.github.io/sodhanai/app/#try-back) from any voice tool and see which numbers changed. These pages can also be read [in Tamil](https://anbumannan.github.io/sodhanai/app/#start-ta). [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and [safe_numbers.py](safe_numbers.py), a helper for long numbers |
 
 ## What we found
 
@@ -150,6 +150,8 @@ with [safe_numbers.py](safe_numbers.py), and you can play both. You can do the s
 - "Changed" does not say who made the mistake. It can be Bulbul or Saaras, so listen first.
 
 ## Results: 150 Tamil sentences
+
+[![The answer sheet: one square per Tamil sentence, with a red cross where the wrong thing came back](docs/answer-sheet.png)](https://anbumannan.github.io/sodhanai/app/#sheet)
 
 > **All 67 failures were labelled by ear** by one Tamil speaker ([labels.csv](labels.csv)).
 > Passes were not checked by ear.
@@ -429,7 +431,7 @@ Results are in `results/settings-*.jsonl`. They were scored by script, not by ea
 | `settings_test.py` | Tests the helper, and Sarvam's own settings |
 | `voice_agent_test.py`, `voice_agent.json` | Tests a Tamil Voice Agent with simulated callers |
 | `app.py`, `app_template.html`, `build_app.py` | The answer sheet: public page, and the local app that runs tests |
-| `tamil.json` | Tamil wording for the Try it and Tips pages |
+| `tamil.json` | Tamil wording for the Start, Try it and Tips pages |
 | `make_pages.py`, `doc_pages/` | Draws the printed pages for Document AI |
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `issues.py`, `ISSUES.md` | Bug reports for Sarvam, made from the saved results |

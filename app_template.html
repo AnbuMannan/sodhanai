@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sodhanai: Tamil stress test for Sarvam AI</title>
 <meta name="description" content="150 Tamil sentences spoken by Bulbul and written down by Saaras. One square per sentence: press one and hear what went wrong.">
-<meta property="og:title" content="Sodhanai: Tamil stress test for Sarvam AI">
-<meta property="og:description" content="Bulbul speaks, Saaras listens, and every failure is there to play.">
-<meta property="og:image" content="https://anbumannan.github.io/sodhanai/answer-sheet.png">
+<meta property="og:title" content="Does your Tamil voice app say the right number?">
+<meta property="og:description" content="Hear a mistake, hear the fix, then try your own sentence. Free, in Tamil and English.">
+<meta property="og:image" content="https://anbumannan.github.io/sodhanai/start.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -95,6 +95,8 @@ code { background:var(--ink); color:#fff; border-radius:6px; padding:3px 9px; fo
 label.tick { display:grid; grid-template-columns:24px minmax(0,1fr) auto; gap:10px; min-height:44px; align-items:center; border-bottom:1px solid var(--line); } .tick input { width:20px; height:20px; accent-color:var(--pen); }
 dialog { border:0; border-radius:14px; padding:24px; max-width:440px; } dialog::backdrop { background:#0008; }
 .show-passes { display:none; }
+.three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; } .three .panel { align-content:start; grid-template-rows:auto auto 1fr; } .three .n { color:var(--pen); font-size:30px; line-height:1; }
+.facts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; border-top:1px solid var(--line); padding-top:22px; } .facts a { color:inherit; text-decoration:none; display:grid; gap:6px; align-content:start; } .facts a:hover span { text-decoration:underline; } .facts span { color:var(--pen); }
 textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:130px; padding:14px; border:1.5px solid var(--line); border-radius:10px; resize:vertical; }
 .found { border-top:1px solid var(--line); padding-top:14px; display:grid; gap:6px; }
 .cover { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; } .cover a { align-self:end; min-height:44px; display:flex; align-items:center; }
@@ -102,7 +104,7 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
 .swap { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; align-items:baseline; } .swap dt { color:var(--muted); } .swap dd { font-size:20px; overflow-wrap:anywhere; } .swap dd.use { font-weight:600; color:var(--pen); }
 .code { position:relative; } .code pre { padding:14px 14px 58px; } .code .btn { position:absolute; right:10px; bottom:10px; }
 
-@media (max-width:1000px) { .two { grid-template-columns:minmax(0,1fr); gap:26px; } .sticky { position:static; } }
+@media (max-width:1000px) { .three { grid-template-columns:minmax(0,1fr); } .facts { grid-template-columns:1fr 1fr; } .two { grid-template-columns:minmax(0,1fr); gap:26px; } .sticky { position:static; } }
 @media (max-width:700px) {
   .flow { grid-template-columns:minmax(0,1fr); gap:6px; } .flow li { padding:8px 12px; } .flow strong { display:inline; }
   header strong { width:100%; } #mode { margin-left:0; } header a { padding:8px 9px; }
@@ -146,10 +148,10 @@ const HEARD = { ...LABELS, right:"The voice is right" };
 const CHOICES = () => S.queue === "safe" ? { right:"The voice is right", speech:"The voice is wrong", unsure:"Unsure" } : LABELS;
 const QUEUES = { case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice", safe:"Helper clips" };
 const COMPARE = { fix:"The fix", issues:"Bug reports", repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
-const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", sent:"", back:"", own:"", ownModel:"flash", ownLanguage:"ta-IN", ownHelper:true, ownCost:null, guess:"", lang:"en", test:"", day:"" };
+const S = { page:"start", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", sent:"", back:"", own:"", ownModel:"flash", ownLanguage:"ta-IN", ownHelper:true, ownCost:null, guess:"", lang:"en", test:"", day:"" };
 
-// Try it and Tips can also be read in Tamil. D.ta maps each English line to its Tamil wording.
-const inTamil = () => Boolean(D.ta) && S.lang === "ta" && ["try", "tips"].includes(S.page);
+// Start, Try it and Tips can also be read in Tamil. D.ta maps each English line to its Tamil wording.
+const inTamil = () => Boolean(D.ta) && S.lang === "ta" && ["start", "try", "tips"].includes(S.page);
 const T = (text, ...values) => (inTamil() && D.ta[text] || text).replace(/\{(\d)\}/g, (_, i) => values[i]);
 const languageSwitch = () => D.ta ? `<div class="row" role="group" aria-label="Page language / பக்க மொழி">${[["ta", "தமிழ்"], ["en", "English"]].map(([k, name]) => `<button class="chip" lang="${k}" data-lang="${k}" aria-pressed="${S.lang === k}">${name}</button>`).join("")}</div>` : "";
 const clip = () => D.clips[S.clip];
@@ -258,6 +260,30 @@ function backResult() {
 
 // ---------- Pages ----------
 const PAGES = {
+  start() {
+    const before = "flash|digits-23", after = "safe|flash-digits-23-safe-run1", only = t => t.replace(/\D/g, "");
+    const passed = cases("flash").filter(([, c]) => c.r === "pass").length;
+    const hear = (key, name) => `<div class="row"><button class="play" data-start="${key}" data-clip="${key}" aria-label="${T(name)}">${ICON.play}</button><strong>${T(name)}</strong></div>`;
+    const boxes = (key, label) => `<div class="stack" style="gap:6px"><span class="small muted">${T(label)}</span>${changedPart(only(D.clips[key].e), only(D.clips[key].h))}</div>`;
+    return `<div class="stack">${languageSwitch()}<h1>${T("Does your Tamil voice app say the right number?")}</h1>
+        <p class="text">${T("Sodhanai makes Sarvam’s Bulbul speak, lets Saaras write down what it hears, and shows what changed. One wrong digit in an account number matters.")}</p></div>
+      <div class="three">
+        <section class="panel"><h2><span class="n">1</span> ${T("Hear the mistake")}</h2><p>${T("Bulbul v4 Flash was given seven 7s. Count what you hear.")}</p>
+          <div class="stack">${hear(before, "Play the mistake")}${boxes(before, "Saaras wrote")}<p class="small muted">${T("Our listener heard 10 or 11.")}</p></div></section>
+        <section class="panel"><h2><span class="n">2</span> ${T("Hear the fix")}</h2><p>${T("Our free helper speaks 777, then 7777, and checks each part.")}</p>
+          <div class="stack">${hear(after, "Play the fix")}${boxes(after, "Saaras wrote")}<p class="small muted"><a href="#tips">${T("Use it in your app")}</a></p></div></section>
+        <section class="panel"><h2><span class="n">3</span> ${T("Try your own")}</h2><p>${T("Free, in your browser. No key and no login.")}</p>
+          <div class="stack"><a class="btn" style="text-decoration:none;text-align:center" href="#try">${T("Check a sentence before you use it")}</a><a class="btn line" style="text-decoration:none;text-align:center" href="#try-back">${T("Compare what came back")}</a></div></section>
+      </div>
+      <div class="facts">
+        <a href="#sheet"><span class="big">${passed}</span><span>${T("of 150 Tamil sentences came back right on v4 Flash")}</span></a>
+        <a href="#compare-languages"><span class="big">10</span><span>${T("Indian languages tested")}</span></a>
+        <a href="#compare-products"><span class="big">10</span><span>${T("Sarvam products used")}</span></a>
+        <a href="#compare-issues"><span class="big">${D.issues.length}</span><span>${T("bug reports Sarvam can reproduce")}</span></a>
+      </div>
+      <p class="muted">${T("This is a stress test, not a benchmark.")} <a href="https://youtu.be/cFdHRQfeLZE">${T("Watch the two-minute video")}</a></p>`;
+  },
+
   sheet() {
     const rows = cases(S.model), count = r => rows.filter(([, c]) => c.r === r).length;
     if (clip().k !== "case" || clip().m !== S.model) S.clip = rows.find(([, c]) => c.id === clip().id)?.[0] || rows.find(([, c]) => c.r === "fail")[0];
@@ -456,6 +482,7 @@ const PAGES = {
   },
 
   help: () => `<h1>Help</h1><div class="two"><ol class="stack loose steps">${[
+      ["Start here", "Hear one mistake and its fix, then try your own sentence."],
       ["Look at the answer sheet", "Every square is one sentence. A tick passed, ≈ sounds alike, and a cross failed. Press one to hear it."],
       ["Listen and decide", "Count the digits yourself, choose who made the mistake, then see what our listener chose."],
       ["Try it", "Paste your own sentence and see which parts are risky. Or paste what came back from any voice tool, and see which numbers changed."],
@@ -469,7 +496,7 @@ const PAGES = {
 };
 
 // ---------- Drawing ----------
-const NAV = { sheet:"Answer sheet", try:"Try it", tips:"Tips", listen:"Listen", compare:"Compare", run:"Run", share:"Share", help:"Help" };
+const NAV = { start:"Start", sheet:"Answer sheet", try:"Try it", tips:"Tips", listen:"Listen", compare:"Compare", run:"Run", share:"Share", help:"Help" };
 const signature = el => el && el !== document.body ? el.id || JSON.stringify(el.dataset) : "";
 
 function draw() {
@@ -506,6 +533,10 @@ function play() {
   audio.play().catch(() => { $("#live").textContent = "This clip could not be played."; });
 }
 function tick() {
+  for (const button of document.querySelectorAll("[data-start]")) {
+    const on = audio.getAttribute("src") === D.clips[button.dataset.start].a && !audio.paused;
+    button.innerHTML = on ? ICON.pause : ICON.play;
+  }
   if (!$("#play")) return;
   const mine = audio.getAttribute("src") === clip().a, on = mine && !audio.paused;
   $("#play").innerHTML = on ? ICON.pause : ICON.play;
@@ -557,6 +588,7 @@ document.addEventListener("click", event => {
   const d = el.dataset;
   if (el.id === "play") return audio.getAttribute("src") === clip().a && !audio.paused ? audio.pause() : play();
   if (el.id === "wave") { const box = el.getBoundingClientRect(), at = (event.clientX - box.left) / box.width; play(); const seek = () => { audio.currentTime = at * audio.duration; }; return audio.readyState ? seek() : audio.addEventListener("loadedmetadata", seek, { once:true }); }
+  if (d.start && audio.getAttribute("src") === D.clips[d.start].a && !audio.paused) return audio.pause();
   if (d.clip) return choose(d.clip, true);
   if (d.model) { S.model = d.model; audio.pause(); return draw(); }
   if ("all" in d) { S.all = !S.all; return draw(); }
@@ -602,7 +634,7 @@ document.addEventListener("keydown", event => {
 
 function route() {
   const [page, tab] = location.hash.slice(1).split("-");
-  S.page = NAV[page] ? page : "sheet"; if (["ta", "en"].includes(tab)) S.lang = tab; if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
+  S.page = NAV[page] ? page : "start"; if (["ta", "en"].includes(tab)) S.lang = tab; if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
   S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
   if (tab === "back") $("#back")?.scrollIntoView();
 }

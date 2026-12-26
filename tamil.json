@@ -1,4 +1,5 @@
 {
+ "Start": "தொடக்கம்",
  "Answer sheet": "விடைகள்",
  "Try it": "முயலுங்கள்",
  "Tips": "குறிப்புகள்",
@@ -100,5 +101,26 @@
  "Please check this one yourself": "இதை நீங்களே சரிபாருங்கள்",
  "In other Indian languages we compare plain digits only. We also cannot compare letters inside a number, such as TN 00.": "மற்ற இந்திய மொழிகளில் இலக்கங்களை மட்டுமே ஒப்பிடுகிறோம். TN 00 போல எண்ணுக்குள் வரும் எழுத்துகளையும் ஒப்பிட முடியாது.",
  "A transcript can be wrong too, so listen before you blame the voice.": "எழுத்து வடிவிலும் தவறு இருக்கலாம். எனவே குரலைக் குறை சொல்லும் முன் கேட்டுப் பாருங்கள்.",
- "See the tips": "குறிப்புகளைப் பாருங்கள்"
+ "See the tips": "குறிப்புகளைப் பாருங்கள்",
+ "Does your Tamil voice app say the right number?": "உங்கள் தமிழ்க் குரல் ஆப் சரியான எண்ணைச் சொல்கிறதா?",
+ "Sodhanai makes Sarvam’s Bulbul speak, lets Saaras write down what it hears, and shows what changed. One wrong digit in an account number matters.": "சோதனை, Sarvam-இன் Bulbul-ஐப் பேச வைத்து, Saaras கேட்டதை எழுத வைத்து, என்ன மாறியது என்று காட்டுகிறது. கணக்கு எண்ணில் ஓர் இலக்கம் தவறினாலும் அது பெரிய தவறு.",
+ "Hear the mistake": "தவறைக் கேளுங்கள்",
+ "Bulbul v4 Flash was given seven 7s. Count what you hear.": "Bulbul v4 Flash-க்கு ஏழு 7-கள் கொடுத்தோம். எத்தனை கேட்கிறது என்று எண்ணிப் பாருங்கள்.",
+ "Play the mistake": "தவறான ஒலி",
+ "Saaras wrote": "Saaras எழுதியது",
+ "Our listener heard 10 or 11.": "எங்கள் காதுக்கு 10 அல்லது 11 கேட்டது.",
+ "Hear the fix": "திருத்தத்தைக் கேளுங்கள்",
+ "Our free helper speaks 777, then 7777, and checks each part.": "எங்கள் இலவச helper code 777, பிறகு 7777 என்று பேச வைத்து, ஒவ்வொரு பகுதியையும் சரிபார்க்கிறது.",
+ "Play the fix": "திருத்திய ஒலி",
+ "Use it in your app": "உங்கள் ஆப்பில் பயன்படுத்துங்கள்",
+ "Try your own": "நீங்களே முயலுங்கள்",
+ "Free, in your browser. No key and no login.": "இலவசம். உங்கள் பிரவுசரிலேயே நடக்கும். Key, login எதுவும் வேண்டாம்.",
+ "Check a sentence before you use it": "வாக்கியத்தை முன்பே சரிபாருங்கள்",
+ "Compare what came back": "திரும்பி வந்ததை ஒப்பிடுங்கள்",
+ "of 150 Tamil sentences came back right on v4 Flash": "150 தமிழ் வாக்கியங்களில் சரியாக வந்தவை (v4 Flash)",
+ "Indian languages tested": "இந்திய மொழிகளில் சோதனை",
+ "Sarvam products used": "Sarvam தயாரிப்புகள்",
+ "bug reports Sarvam can reproduce": "Sarvam மீண்டும் சோதிக்கக்கூடிய பிழை அறிக்கைகள்",
+ "This is a stress test, not a benchmark.": "இது கடினமான சோதனை, benchmark அல்ல.",
+ "Watch the two-minute video": "இரண்டு நிமிட வீடியோவைப் பாருங்கள்"
 }
