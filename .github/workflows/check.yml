@@ -37,6 +37,8 @@ jobs:
         run: python test_recheck.py
       - name: Browser checker matches Python
         run: python test_numbers.py
+      - name: Our claims match the raw files
+        run: python test_recount.py
       - name: Saved scores, labels and clips
         run: python test_results.py
   action:

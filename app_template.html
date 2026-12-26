@@ -9,6 +9,7 @@
 <meta property="og:description" content="Hear a mistake, hear the fix, then try your own sentence. Free, in Tamil and English.">
 <meta property="og:image" content="https://anbumannan.github.io/sodhanai/start.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -36,12 +37,12 @@ a { color:var(--pen); }
 .stack { display:grid; gap:14px; align-content:start; } .loose { gap:24px; } .text { max-width:68ch; }
 
 header { display:flex; gap:6px 10px; align-items:center; padding:8px max(16px,3vw); border-bottom:1px solid var(--line); white-space:nowrap; }
-html { scrollbar-gutter:stable; } header > * { flex:none; } html[lang=ta] header:not(.compact) #nav a { font-size:14px; padding-inline:7px; } html[lang=ta] .facts > * { grid-template-columns:124px minmax(0,1fr); } header strong { font-size:19px; margin-right:auto; } #nav { display:flex; gap:2px; }
+html { scrollbar-gutter:stable; } header > * { flex:none; } html[lang=ta] header:not(.compact) #nav a { font-size:14px; padding-inline:7px; } html[lang=ta] .facts > * { grid-template-columns:124px minmax(0,1fr); } .brand { display:flex; gap:9px; align-items:center; margin-right:auto; min-height:44px; color:inherit; text-decoration:none; } #logo { width:34px; height:34px; border-radius:9px; background:#c9d3ff; overflow:hidden; } #logo svg { width:100%; height:100%; display:block; } header strong { font-size:19px; } #nav { display:flex; gap:2px; }
 #nav a { padding:6px 10px; border-radius:10px; min-height:44px; display:grid; align-items:center; color:inherit; text-decoration:none; font-size:15px; } #nav a[aria-current=page] { background:var(--pen-soft); color:var(--pen); }
 #menu { display:none; padding-inline:14px; } #menu i { font-style:normal; } #mode { font-size:14px; padding:3px 11px; border-radius:99px; background:var(--soft); }
 .langs { display:flex; flex:none; border:1.5px solid var(--line); border-radius:12px; padding:2px; background:#fff; color:var(--ink); } .langs button { min-width:44px; min-height:38px; padding:0 10px; border-radius:9px; font-size:15px; font-weight:600; } .langs [aria-pressed=true] { background:var(--ink); color:#fff; } .top .langs { display:none; }
 .compact { flex-wrap:wrap; } .compact #menu { display:inline-flex; } .compact #nav { order:9; width:100%; display:none; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); } .compact:has(#menu[aria-expanded=true]) #nav { display:grid; }
-@media (max-width:480px) { header strong span { display:none; } header { padding-inline:14px; gap:6px 8px; } #menu { padding-inline:9px; } .langs button { padding:0 7px; } html[lang=ta] #menu { font-size:14px; } } @media (max-width:372px) { #menu span { display:none; } }
+@media (max-width:480px) { header strong span { display:none; } header { padding-inline:14px; gap:6px 8px; } #menu { padding-inline:9px; } .langs button { padding:0 7px; } html[lang=ta] #menu { font-size:14px; } } @media (max-width:430px) { header strong { font-size:17px; } .brand { gap:7px; } #logo { width:30px; height:30px; } #menu { min-width:44px; justify-content:center; } #menu span { display:none; } }
 main { max-width:1280px; margin:auto; padding:20px max(16px,3vw) 64px; display:grid; gap:24px; }
 .two { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr); gap:40px; align-items:start; }
 .two.even { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
@@ -86,7 +87,7 @@ input[type=text] { width:100%; font-size:16px; }
 table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
 th, td { text-align:left; padding:9px 12px 9px 0; border-bottom:1px solid var(--line); vertical-align:middle; } tbody th { font-weight:500; } thead th { font-weight:500; color:var(--muted); font-size:15px; }
 .takes { display:flex; gap:5px; } .takes .mark { width:40px; height:40px; font-size:16px; }
-.matrix td { padding:3px; } .matrix thead th { text-align:center; padding:6px; } .matrix .mark { width:100%; height:42px; font-size:16px; }
+.tidy td, .example { white-space:nowrap; } .top-row td { vertical-align:top; } .three { display:grid; grid-template-columns:repeat(3,max-content); } .matrix td { padding:3px; } .matrix thead th { text-align:center; padding:6px; } .matrix .mark { width:100%; height:42px; font-size:16px; }
 .bar { height:14px; background:repeating-linear-gradient(135deg,var(--fail) 0 6px,#c9524c 6px 9px); border-radius:3px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--pass); }
 details { border-bottom:1px solid var(--line); padding:12px 0; } summary { cursor:pointer; display:grid; grid-template-columns:minmax(0,1fr) minmax(90px,38%) 96px; gap:14px; align-items:center; min-height:32px; }
 .miss { display:grid; grid-template-columns:86px minmax(0,1fr); gap:3px 10px; padding-top:12px; } .miss dt { color:var(--muted); } .miss dd { overflow-wrap:anywhere; }
@@ -135,9 +136,9 @@ textarea { font:inherit; font-size:17px; color:inherit; width:100%; min-height:1
   .top .langs { display:flex; }
   .takes { gap:6px; flex-wrap:wrap; } .takes .mark { width:44px; height:44px; font-size:18px; }
   .cards thead { display:none; } .cards tr { display:grid; padding:12px 0; border-bottom:1px solid var(--line); } .cards th, .cards td { border:0; padding:4px 0; }
-  .cards td { display:grid; grid-template-columns:86px minmax(0,1fr); gap:8px; align-items:center; } .cards td::before { content:attr(data-l); color:var(--muted); font-size:14px; }
+  .cards td { display:grid; grid-template-columns:108px minmax(0,1fr); gap:8px; align-items:center; } .cards td::before { content:attr(data-l); color:var(--muted); font-size:14px; }
   th, td { padding-right:8px; } .matrix { table-layout:fixed; } .matrix thead th { font-size:11px; line-height:1.25; padding:4px 1px; } .matrix thead th:first-child { width:21%; text-align:left; font-size:12px; }
-  .matrix td { padding:2px; } .matrix tbody th { font-size:14px; padding-right:2px; } .matrix .mark { height:44px; } .example { width:33%; white-space:nowrap; font-size:14px; }
+  .matrix td { padding:2px; } .matrix tbody th { font-size:14px; padding-right:2px; } .matrix .mark { height:44px; } .example { font-size:14px; }
   .player { position:sticky; bottom:0; }
   summary { grid-template-columns:minmax(0,1fr) 92px; } summary .bar { grid-column:1/-1; grid-row:2; }
 }
@@ -160,6 +161,8 @@ a.btn { text-decoration:none; } .btn { display:inline-flex; gap:10px; align-item
 .more > summary::after, a.more::after { content:"›"; position:absolute; right:8px; top:50%; font:700 28px/1 system-ui,sans-serif; color:var(--pen); transform:translateY(-55%); } .more[open] > summary::after { transform:translateY(-50%) rotate(90deg); } .more > .stack { padding:4px 0 24px; } .more .h3 b.n { color:var(--pen); font-size:20px; margin-right:12px; } .more .two.even { width:100%; }
 .shares { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; } .shares .btn { background:#fff; } @media (max-width:700px) { .shares { grid-template-columns:1fr 1fr; } .shares .btn:last-child:nth-child(odd) { grid-column:1/-1; } }
 /* Games: the caller on one side, the keypad on the other */
+.checks .yes { color:var(--pass-ink); } .checks .no { color:var(--fail); } .checks td strong { white-space:nowrap; } @media (min-width:900px) { .checks td { white-space:nowrap; } }
+@media (max-width:360px) { table:not(.cards) th, table:not(.cards) td { font-size:13px; padding-inline:3px; } }
 .verdicts { grid-template-columns:1fr; } .verdicts button { min-height:58px; font-weight:600; font-size:17px; align-items:center; } .facts.wide > * { grid-template-columns:44px minmax(0,1fr) !important; }
 .fast { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 16px; padding:14px 20px; border-radius:16px; background:var(--pen-soft); color:var(--ink); text-decoration:none; } .fast strong { color:var(--pen); font-size:18px; } .fast span { grid-row:2; } .fast i { grid-row:1/3; grid-column:2; align-self:center; font:600 28px/1 sans-serif; color:var(--pen); }
 .game { max-width:920px; } .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; } .split .act .btn { width:100%; } .split .act small { width:100%; text-align:center; color:var(--muted); font-size:15px; }
@@ -202,7 +205,7 @@ textarea { border-radius:14px; } .panel { border-radius:20px; } #result:focus { 
 </head>
 <body>
 <header>
-  <strong>Sodhanai <span lang="ta" class="muted">சோதனை</span></strong>
+  <a href="#start" class="brand" aria-label="Sodhanai, Start"><i id="logo" aria-hidden="true"></i><strong>Sodhanai <span lang="ta" class="muted">சோதனை</span></strong></a>
   <nav id="nav"></nav>
   <span id="mode" hidden></span>
   <div id="lang"></div>
@@ -218,6 +221,7 @@ textarea { border-radius:14px; } .panel { border-radius:20px; } #result:focus { 
 <script id="data" type="application/json">__DATA__</script>
 <script>
 __NUMBERS__
+__RECOUNT__
 let D = JSON.parse(document.getElementById("data").textContent);
 let loading = false;
 let local = null;  // filled in when the page runs from app.py on your own PC
@@ -651,7 +655,30 @@ function judgeGo(d) {
 }
 const slips = label => Object.values(D.clips).filter(c => c.k === "case" && c.r === "fail" && (!label || c.l === label)).length;
 
+// ---------- Check our numbers: the visitor's browser counts the raw files again (recount.js) ----------
+const counted = { rows:[], busy:false, at:"" };
+const CLAIMS = __CLAIMS__;
+async function countAgain() {
+  counted.busy = true; draw();
+  try {
+    const texts = await Promise.all(RAW_FILES.map(async name => {
+      const reply = await fetch(`https://raw.githubusercontent.com/AnbuMannan/sodhanai/main/${name}`, { cache:"no-store" });
+      if (!reply.ok) throw Error(name);
+      return [name, await reply.text()];
+    }));
+    Object.assign(counted, { rows:recount(Object.fromEntries(texts), D.words), at:new Date().toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" }) });
+  } catch { notice(T("The files did not download. Check your internet and try again.")); }
+  counted.busy = false; draw(); scrollTo(0, 0);
+}
+
 const PAGES = {
+  check() {
+    const rows = counted.rows, same = rows.filter(row => row.same).length, of = ([a, b]) => T("{0} of {1}", a, b);
+    return `<div class="stack">${banner("saaras", rows.length ? T(same === rows.length ? "All {0} numbers match" : "{1} of {0} numbers match", rows.length, same) : T("Check our numbers"), T("Your browser downloads our raw results from GitHub and counts them again."), `<button class="btn" data-recount ${counted.busy ? "disabled" : ""}>${T(counted.busy ? "Counting..." : rows.length ? "Count again" : "Count now")}</button>`, T("About 0.4 MB. No login, no key."))}
+      <p role="status" class="small muted">${rows.length ? T("Counted in your browser at {0}.", counted.at) : ""}</p>
+      <div class="scroll"><table class="cards checks"><thead><tr><th scope="col">${T("What we say")}</th><th scope="col">${T("Ours")}</th><th scope="col">${T("Your count")}</th><th scope="col">${T("How")}</th></tr></thead><tbody>${(rows.length ? rows : CLAIMS).map(row => `<tr><th scope="row">${T(row.claim)}</th><td data-l="${T("Ours")}">${of(row.ours)}</td><td data-l="${T("Your count")}">${row.counted ? `<strong class="${row.same ? "yes" : "no"}">${row.same ? "✓" : "✕"} ${of(row.counted)}</strong>` : "–"}</td><td data-l="${T("How")}"><span>${T(row.scored ? "Texts scored again" : "Saved marks counted")} <a href="https://github.com/AnbuMannan/sodhanai/blob/main/${row.file}">${row.file.split("/").at(-1)}</a></span></td></tr>`).join("")}</tbody></table></div>
+      ${more(T("What this does not prove"), `<p class="text">${T("It shows that our pages match our files. It cannot show that our listener heard right: one person checked the clips by ear so far. For that, press any result and listen yourself.")}</p><p><a href="#sheet">${T("Hear any of the 150 sentences")}</a></p>`)}</div>`;
+  },
   judge() {
     if (judge.step < 0) return `<div class="stack">${banner("saaras", T("You be the judge"), T("Three clips. Who slipped, the voice or the listener?"), `<button class="btn" data-judge="start">${ICON.play}${T("Begin")}</button>`, T("About a minute. No Tamil needed."))}
       <p class="text">${T("Bulbul gets a number and speaks it. Saaras listens and writes it down. If the two differ, somebody slipped. Count the digits, then decide who.")}</p></div>`;
@@ -666,6 +693,7 @@ const PAGES = {
           <a href="#compare-issues"><b>9</b><span>${T("bug reports, each with the exact request to try")}</span></a>
           <a href="#compare-products"><b>${proof().length}</b><span>${T("Sarvam products, each with code and saved results")}</span></a>
           <a href="#compare-languages"><b>10</b><span>${T("Indian languages tested")}</span></a></div>
+        <p><a class="btn line" href="#check">${T("Count our numbers yourself")}</a></p>
         <p><a href="https://github.com/AnbuMannan/sodhanai">${T("Code and every result")}</a></p><p><a href="https://youtu.be/IxzvazG3eMk">${T("Watch the two-minute video")}</a></p>
         <h2>${T("Share this")}</h2>${shares(`${T("Who slipped, the voice or the listener? Judge three Tamil number clips in about a minute.")} ${link}`, link)}
         <p><button class="btn line" data-judge="start">${T("Start again")}</button></p>
@@ -748,7 +776,7 @@ const PAGES = {
           <a href="#sheet"><b>${T("{0} of {1}", passed, 150)}</b><span>${T("Tamil sentences came back right on v4 Flash")}</span></a>
           <a href="#compare-fix"><b>${T("{0} of {1}", ...D.blindResult.helper)}</b><span>${T("hard numbers right with our helper, and {0} without. One listener, blind", T("{0} of {1}", ...D.blindResult.plain))}</span></a>
           <a href="#compare-languages"><b>10</b><span>${T("Indian languages tested")}</span></a>
-          <a href="#compare-products"><b>${proof().length}</b><span>${T("Sarvam products used")}</span></a></div></div></div>
+          <a href="#compare-products"><b>${proof().length}</b><span>${T("Sarvam products used")}</span></a></div><p><a href="#check">${T("Count our numbers yourself")}</a></p></div></div>
       <div>${more(T("What Sodhanai does"), `<p class="text">${T("Sodhanai makes Sarvam’s Bulbul speak, lets Saaras write down what it hears, and shows what changed. One wrong digit in an account number matters.")}</p>`)}
         <p class="small muted" style="padding-top:12px">${T("This is a stress test, not a benchmark.")} <a href="https://youtu.be/IxzvazG3eMk">${T("Watch the two-minute video")}</a></p></div>`;
   },
@@ -950,7 +978,7 @@ python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" d
           <p class="muted text">One Tamil speaker listened. They had heard the helper clips once before, and the helper’s short pauses may give some away. <a href="#listen-blind">Take the test yourself</a></p><p class="text">Two of the six plain clips that the listener marked wrong, and the same numbers with the helper. All are Bulbul v4 Flash.</p>
           ${[["7777777", "23"], ["1111 2222 3333 4444", "08"]].map(([number, id]) => `<div class="row" role="group" aria-label="${number}"><strong style="min-width:180px">${number}</strong><div class="row"><button class="btn line" data-clip="repeat|flash-digits-${id}-take2">Hear it before</button><button class="btn line" data-clip="safe|flash-digits-${id}-safe-run1">Hear it after</button></div></div>`).join("")}
           <p class="text"><a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">Get the helper, safe_numbers.py</a> or <a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.mjs">safe_numbers.mjs for JavaScript</a></p>`)}${more("In a real message: payment reminders", `<p class="text">Three payment reminders for made-up customers, each spoken once each way on v4 Flash. <strong>By ear, the long number was right in 3 of 3 with the helper and 2 of 3 without it.</strong> Every amount and date was right.</p>
-          <div class="scroll"><table class="cards"><thead><tr><th scope="col">Reminder</th><th scope="col">Plain</th><th scope="col">With the helper</th></tr></thead><tbody>${sent.map(pair => `<tr><th scope="row" lang="ta">${esc(D.clips[pair[0]].e)}</th>${pair.map((k, i) => `<td data-l="${i ? "With the helper" : "Plain"}"><div class="stack" style="gap:4px"><button class="btn line" style="white-space:nowrap;padding-inline:8px" data-clip="${k}" aria-label="Hear it, ${i ? "with the helper" : "plain"}">Hear it</button><span>${D.clips[k].l === "right" ? "✓ Right" : "✕ One 4 missing"}</span></div></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+          <div class="scroll"><table class="cards top-row"><thead><tr><th scope="col">Reminder</th><th scope="col">Plain</th><th scope="col">With the helper</th></tr></thead><tbody>${sent.map(pair => `<tr><th scope="row" lang="ta">${esc(D.clips[pair[0]].e)}</th>${pair.map((k, i) => `<td data-l="${i ? "With the helper" : "Plain"}"><div class="stack" style="gap:4px"><button class="btn line" style="white-space:nowrap;padding-inline:8px" data-clip="${k}" aria-label="Hear it, ${i ? "with the helper" : "plain"}">Hear it</button><span>${D.clips[k].l === "right" ? "✓ Right" : "✕ One 4 missing"}</span></div></td>`).join("")}</tr>`).join("")}</tbody></table></div>
           <p class="muted text">One listener wrote down each number. The clips were mixed and not named, but the listener had seen the loan number before. Three reminders are an example, not a rate. <a href="#call">Take these calls yourself</a></p>
           <details class="more"><summary><h3>Show the code for a reminder</h3></summary><div class="code"><pre id="code-reminder" tabindex="0"># pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl
 from safe_numbers import speak_safely
@@ -960,10 +988,10 @@ text = "வணக்கம். உங்கள் கடன் கணக்க�
 
 audio, groups = speak_safely(text)
 print(audio if all(g["ok"] for g in groups) else "Listen before you send this one")</pre><button class="btn" data-code="code-reminder">Copy code</button></div></details>`)}${more("What it costs and how long it takes", `<p class="text">The helper makes about ${Math.round(D.cost.flash.calls)} short calls for each hard number, because every group is spoken, checked, and spoken again if it is wrong.</p>
-          <div class="scroll"><table><thead><tr><th scope="col">Average per number</th>${Object.values(D.models).map(m => `<th scope="col">${m}</th>`).join("")}</tr></thead><tbody>${[["Spoken once, not checked", "plain_rupees"], ["Spoken once, then checked with Saaras", "plain_checked_rupees"], ["With the helper", "rupees"]].map(([t, k]) => `<tr><th scope="row">${t}</th>${Object.keys(D.models).map(m => `<td>${paise(D.cost[m][k])} paise</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+          <div class="scroll"><table class="tidy"><thead><tr><th scope="col">Average per number</th>${Object.values(D.models).map(m => `<th scope="col">${m}</th>`).join("")}</tr></thead><tbody>${[["Spoken once, not checked", "plain_rupees"], ["Spoken once, then checked with Saaras", "plain_checked_rupees"], ["With the helper", "rupees"]].map(([t, k]) => `<tr><th scope="row">${t}</th>${Object.keys(D.models).map(m => `<td>${paise(D.cost[m][k])} paise</td>`).join("")}</tr>`).join("")}</tbody></table></div>
           <p class="text">So 1,000 hard numbers on v4 Flash cost about ₹${Math.round(D.cost.flash.rupees * 1000)} instead of ₹${Math.round(D.cost.flash.plain_rupees * 1000)}. Use <code>needs_care()</code> to skip ordinary numbers, which do not need it.</p>
           <p class="muted text">Counted from our 20 Tamil helper clips at list prices, before GST. Your bill may round differently.</p>
-          <div class="scroll"><table><thead><tr><th scope="col">Waiting time on v4 Flash</th><th scope="col">Average</th><th scope="col">Slowest</th></tr></thead><tbody>${[["Spoken once, not checked", "plain"], ["Helper, one group at a time", "one"], ["Helper now, four groups at once", "together"]].map(([t, k]) => `<tr><th scope="row">${t}</th><td>${D.speed[k].seconds.toFixed(1)} seconds</td><td>${D.speed[k].slowest.toFixed(1)}</td></tr>`).join("")}</tbody></table></div>
+          <div class="scroll"><table class="tidy"><thead><tr><th scope="col">Waiting time on v4 Flash</th><th scope="col">Average (seconds)</th><th scope="col">Slowest</th></tr></thead><tbody>${[["Spoken once, not checked", "plain"], ["Helper, one group at a time", "one"], ["Helper now, four groups at once", "together"]].map(([t, k]) => `<tr><th scope="row">${t}</th><td>${D.speed[k].seconds.toFixed(1)}</td><td>${D.speed[k].slowest.toFixed(1)}</td></tr>`).join("")}</tbody></table></div>
           <p class="muted text">Five hard numbers, each timed once in each way from Chennai on Dec 26, network included. This is a small sample. One group had to be recorded again in the one-at-a-time runs, and none in the four-at-once runs, which helped the faster version a little.</p>`)}${more("By transcript, a stricter test", `<p class="text">This is a stricter test: Saaras writes down the whole joined clip. v4 Flash went from ${score(D.fix.map(r => r.before), "flash")} to ${score(D.fix, "flash")} right, and v3 from ${score(D.fix.map(r => r.before), "v3")} to ${score(D.fix, "v3")}. The red marks on helper clips are Saaras’s mistakes: the voice said every digit.</p>
           <p class="text">Saaras heard every group correctly in all 20 helper clips, then miscounted the zeros again once they were joined. So trust the group checks, not one transcript of the whole clip.</p>
           <div class="scroll"><table class="cards"><thead><tr><th scope="col">Sentence</th><th scope="col">Before</th><th scope="col">With the helper</th></tr></thead><tbody>${D.fix.map(r => `<tr><th scope="row" lang="ta">${esc(r.s)}</th>${[["Before", r.before], ["With the helper", r]].map(([t, x]) => `<td data-l="${t}"><div>${[x.flash, x.v3].map(keys => `<div class="takes" style="padding:2px 0">${keys.map(k => mark(k)).join("")}</div>`).join("")}</div></td>`).join("")}</tr>`).join("")}</tbody></table></div>
@@ -997,7 +1025,7 @@ print(audio if all(g["ok"] for g in groups) else "Listen before you send this on
         return `<div class="two"><div class="stack">${head(`Ordinary numbers work`, `${right(0)} of ${D.ordinary.length} on v4 Flash and ${right(2)} of ${D.ordinary.length} on v3.`, hearButton(D.ordinary[0][0], "Hear one"))}
           <p class="text">Our other numbers were chosen to be hard. So we made up ${D.ordinary.length} ordinary account, phone and order numbers and spoke each once on both Bulbul models. <strong>${right(0)} of ${D.ordinary.length} came back right on v4 Flash and ${right(2)} of ${D.ordinary.length} on v3.</strong> With our helper on v4 Flash it was ${right(1)} of ${D.ordinary.length}.</p>
           <h2 style="padding-top:8px">So which numbers need care?</h2><p class="text">Ones where a digit repeats. This counts every long number we have spoken without the helper, on both Bulbul models and in ten languages.</p>
-          <div class="scroll text"><table><thead><tr><th scope="col">Long number</th><th scope="col" class="example">Example</th><th scope="col">Came back right</th></tr></thead><tbody>
+          <div class="scroll text"><table class="tidy"><thead><tr><th scope="col">Long number</th><th scope="col" class="example">Example</th><th scope="col">Came back right</th></tr></thead><tbody>
             <tr><th scope="row">Ordinary</th><td class="example">2588 1399 8698</td><td><strong>${ordinary[0]} of ${ordinary[1]}</strong></td></tr>
             <tr><th scope="row">A digit exactly three times in a row</th><td class="example">4721 5399 9310</td><td><strong>${three[0]} of ${three[1]}</strong></td></tr>
             <tr><th scope="row">A digit four or more times in a row, or only two different digits</th><td class="example">1000 0000 0001</td><td><strong>${repeated[0]} of ${repeated[1]}</strong></td></tr></tbody></table></div>
@@ -1027,7 +1055,7 @@ print(audio if all(g["ok"] for g in groups) else "Listen before you send this on
         if (!keys.length) return `${head("Does writing it differently help?")}<p class="text">This test sends the same number to Bulbul in three ways, to find a workaround developers can use today. It has not been run yet.</p>
           <div class="scroll text"><table><tbody>${[["As digits", "7777777"], ["Spaced out", "7 7 7 7 7 7 7"], ["In words", "ஏழு ஏழு ஏழு ஏழு ஏழு ஏழு ஏழு"]].map(([a, b]) => `<tr><th scope="row">${a}</th><td lang="ta">${b}</td><td class="muted">Not run yet</td></tr>`).join("")}</tbody></table></div>`;
         panel(keys);
-        return `<div class="two"><div class="stack">${head(`Write fractions and times in words`, `முக்கால் instead of ¾ was right every time.`, hearButton(D.workaround["¾"].words[0], "Hear it in words"))}<p class="text">முக்கால் instead of ¾, and காலை and மதியம் instead of AM and PM, came back right every time. Spacing out long numbers or writing them in words did not reliably help.</p><p class="text">Each way was recorded three times on each model. The first three marks are v4 Flash, the last three are v3.</p>${ear}<div class="scroll"><table class="cards"><thead><tr><th scope="col">Fact</th>${Object.values(D.ways).map(w => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${facts.map(([f, w]) => `<tr><th scope="row">${esc(f)}</th>${Object.keys(D.ways).map(k => `<td data-l="${D.ways[k]}"><div class="takes">${(w[k] || []).map(x => mark(x)).join("")}</div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>${clipPanel()}</div>`; },
+        return `<div class="two"><div class="stack">${head(`Write fractions and times in words`, `முக்கால் instead of ¾ was right every time.`, hearButton(D.workaround["¾"].words[0], "Hear it in words"))}<p class="text">முக்கால் instead of ¾, and காலை and மதியம் instead of AM and PM, came back right every time. Spacing out long numbers or writing them in words did not reliably help.</p><p class="text">Each way was recorded three times on each model. In each box, the top row is v4 Flash and the bottom row is v3.</p>${ear}<div class="scroll"><table class="cards"><thead><tr><th scope="col">Fact</th>${Object.values(D.ways).map(w => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${facts.map(([f, w]) => `<tr><th scope="row" style="white-space:nowrap">${esc(f).replace(", ", ",<br>")}</th>${Object.keys(D.ways).map(k => `<td data-l="${D.ways[k]}"><div class="takes three">${(w[k] || []).map(x => mark(x)).join("")}</div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>${clipPanel()}</div>`; },
     };
     const html = C[S.compare]();
     return top + tabs + html;
@@ -1226,6 +1254,7 @@ document.addEventListener("click", event => {
   });
   if (d.call) return callGo(d.call);
   if (d.judge) return judgeGo(d.judge);
+  if ("recount" in d) return countAgain();
   if (d.game === "new") { if (game.answers.length) game.friend = null; newGame(); draw(); toRound(); return $("#play").focus({ preventScroll:true }); }
   if (d.game === "next") {
     game.typed = ""; game.checked = false; audio.pause();
@@ -1314,7 +1343,7 @@ document.addEventListener("keydown", event => {
 
 function route() {
   const [page, ...rest] = location.hash.slice(1).split("-"), tab = rest[0], language = rest.at(-1);
-  S.page = NAV[page] || ["call", "messages", "secret", "judge"].includes(page) ? page : "start"; if (page === "call" && call.phase === "end") call.phase = "intro"; if (["ta", "en"].includes(language)) { S.lang = language; try { localStorage.setItem("sodhanai-lang", language); } catch {} } if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
+  S.page = NAV[page] || ["call", "messages", "secret", "judge", "check"].includes(page) ? page : "start"; if (page === "call" && call.phase === "end") call.phase = "intro"; if (["ta", "en"].includes(language)) { S.lang = language; try { localStorage.setItem("sodhanai-lang", language); } catch {} } if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
   if (page === "listen" && (tab === "quick" || tab === "blind")) { S.queue = "blind"; S.quick = tab === "quick"; }
   if (S.page === "listen" && S.queue === "blind") S.clip = "";  // start at the first clip without an answer
   if (S.page === "play" && tab?.[0] === "c" && game.friend?.code !== tab.slice(1)) { game.friend = readChallenge(tab.slice(1)); if (game.friend) Object.assign(game, { clips:[], answers:[], typed:"", checked:false }); }
@@ -1329,6 +1358,7 @@ function route() {
   if (tab === "back" && $("#back")) { $("#back").open = true; $("#back").scrollIntoView(); }
 }
 const openMenu = open => $("#menu").setAttribute("aria-expanded", open);  // phones only: wider screens always show the links
+$("#logo").innerHTML = CHARACTERS.chittu("calm").replace(/ class="[^"]*"/g, "").replace(/^/, `<svg viewBox="42 4 156 157">`) + "</svg>";
 $("#menu").addEventListener("click", () => openMenu($("#menu").ariaExpanded !== "true"));
 $("#nav").addEventListener("click", event => { if (event.target.closest("a")) openMenu(false); });
 $("header").addEventListener("keydown", event => { if (event.key === "Escape" && $("#menu").ariaExpanded === "true") { openMenu(false); $("#menu").focus(); } });

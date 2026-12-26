@@ -149,7 +149,6 @@
  "முக்கால் instead of ¾ was right every time.": "¾-க்குப் பதிலாக முக்கால் என்று எழுதியபோது ஒவ்வொரு முறையும் சரி.",
  "[0]Hear it in words": "[0]சொற்களில் எழுதியதைக் கேளுங்கள்",
  "முக்கால் instead of ¾, and காலை and மதியம் instead of AM and PM, came back right every time. Spacing out long numbers or writing them in words did not reliably help.": "¾-க்குப் பதிலாக முக்கால், AM, PM-க்குப் பதிலாகக் காலை, மதியம் என்று எழுதியபோது ஒவ்வொரு முறையும் சரியாக வந்தது. நீண்ட எண்களை இடைவெளி விட்டோ சொற்களிலோ எழுதியது நம்பும்படி உதவவில்லை.",
- "Each way was recorded three times on each model. The first three marks are v4 Flash, the last three are v3.": "ஒவ்வொரு வழியையும் ஒவ்வொரு மாடலிலும் மூன்று முறை பதிவு செய்தோம். முதல் மூன்று குறிகள் v4 Flash, கடைசி மூன்று v3.",
  "Scored from transcripts, not by ear, so a miss can come from Bulbul or from Saaras.": "இது Saaras எழுதியதை வைத்துச் சொல்வது, காதால் கேட்டு அல்ல. அதனால் தவறு Bulbul-உடையதாகவோ Saaras-உடையதாகவோ இருக்கலாம்.",
  "Fact": "விவரம்",
  "As digits or signs": "இலக்கங்கள் அல்லது குறிகளாக",
@@ -432,5 +431,18 @@
  "Extra one saying": "கூடுதலாக ஓர் ஒன்று",
  "{0} times heard": "{0} முறை கேட்டது",
  "Last zero missing": "கடைசிப் பூஜ்ஜியம் விடுபட்டது",
- "Ends in {0} instead of {1}": "{1}-க்குப் பதிலாக {0} என்று முடிகிறது"
+ "Ends in {0} instead of {1}": "{1}-க்குப் பதிலாக {0} என்று முடிகிறது",
+ "Tamil sentences right on Bulbul v4 Flash": "Bulbul v4 Flash-இல் சரியான தமிழ் வாக்கியங்கள்",
+ "Tamil sentences right on Bulbul v3": "Bulbul v3-இல் சரியான தமிழ் வாக்கியங்கள்",
+ "Failures where the voice slipped, by ear": "குரல் தவறியவை, காதால் கேட்டு",
+ "Failures where Saaras slipped, by ear": "Saaras தவறியவை, காதால் கேட்டு",
+ "Hard numbers right with our helper, blind": "Helper-உடன் சரியான கடினமான எண்கள், எது எது என்று தெரியாமல்",
+ "Hard numbers right without it, blind": "Helper இல்லாமல் சரியானவை, எது எது என்று தெரியாமல்",
+ "Ordinary numbers right on v4 Flash": "v4 Flash-இல் சரியான சாதாரண எண்கள்",
+ "Ordinary numbers right on v3": "v3-இல் சரியான சாதாரண எண்கள்",
+ "Dates and ₹25,50,000 right, in ten languages": "பத்து மொழிகளில் சரியான தேதிகளும் ₹25,50,000-உம்",
+ "Tamil questions Sarvam 105B answered exactly": "Sarvam 105B சரியாகப் பதிலளித்த தமிழ்க் கேள்விகள்",
+ "Clips in our open test set, checked by ear": "எங்கள் பொதுச் சோதனைத் தொகுப்பில், காதால் கேட்ட பதிவுகள்",
+ "Each way was recorded three times on each model. In each box, the top row is v4 Flash and the bottom row is v3.": "ஒவ்வொரு வழியையும் ஒவ்வொரு மாடலிலும் மூன்று முறை பதிவு செய்தோம். ஒவ்வொரு பெட்டியிலும் மேல் வரிசை v4 Flash, கீழ் வரிசை v3.",
+ "Average (seconds)": "சராசரி (நொடி)"
 }

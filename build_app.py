@@ -267,10 +267,22 @@ def tamil_wording(out):
     return wording or None
 
 
+def claims():
+    """The claims from recount.js, to show before the visitor has counted."""
+    found = re.findall(r'^    \["(.+?)", \[(\d+), (\d+)\], .*, "([\w/.-]+)", (true|false)\],$', (ROOT / "recount.js").read_text(encoding="utf-8"), re.M)
+    return json.dumps([{"claim": name, "ours": [int(a), int(b)], "file": file, "scored": scored == "true"} for name, a, b, file, scored in found], ensure_ascii=False)
+
+
+def page(out):
+    """The whole app as one HTML page."""
+    text = (ROOT / "app_template.html").read_text(encoding="utf-8")
+    for mark, name in (("__NUMBERS__", "numbers.js"), ("__RECOUNT__", "recount.js"), ("__CHARACTERS__", "characters.js")):
+        text = text.replace(mark, (ROOT / name).read_text(encoding="utf-8"))
+    return text.replace("__CLAIMS__", claims()).replace("__DATA__", json.dumps(page_data(out), ensure_ascii=False).replace("</", "<\\/"))
+
+
 def build(out):
-    data = json.dumps(page_data(out), ensure_ascii=False).replace("</", "<\\/")
-    page = (ROOT / "app_template.html").read_text(encoding="utf-8").replace("__NUMBERS__", (ROOT / "numbers.js").read_text(encoding="utf-8")).replace("__CHARACTERS__", (ROOT / "characters.js").read_text(encoding="utf-8")).replace("__DATA__", data)
-    (out / "index.html").write_text(page, encoding="utf-8")
+    (out / "index.html").write_text(page(out), encoding="utf-8")
     if out != PUBLIC:  # the ten digit sounds, made by digit_sounds.py
         for sound in (PUBLIC / "audio").glob("digit-*.mp3"):
             shutil.copy(sound, out / "audio")

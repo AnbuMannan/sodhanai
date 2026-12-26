@@ -27,6 +27,14 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 (Saaras), or nobody. That is how this whole test works: a wrong transcript alone does not say which side went wrong, so one Tamil speaker listened
 to all 67 failures. The voice slipped in 37, Saaras in 14, and in 16 the listener could not tell.
 
+## Check our numbers
+
+[![Three phone screens: before counting, all 11 numbers match, and the same page in Tamil](docs/check.png)](https://anbumannan.github.io/sodhanai/check/)
+
+[Count our results yourself](https://anbumannan.github.io/sodhanai/check/). Press one button and your browser downloads the raw files from this repo and
+counts 11 of our main numbers again. For the 40 ordinary numbers it also scores the saved texts again. GitHub runs [the same code](recount.js) on every
+push. This shows that our pages match our files. It does not show that our listener heard right, so press any result and listen yourself.
+
 ## Answer the call
 
 [![Three phone screens: Kumar calls about a bill, you type the number you hear, and the payment goes through](docs/call.png)](https://anbumannan.github.io/sodhanai/call/)
@@ -248,6 +256,7 @@ python test_safe_numbers.py
 python test_js_helper.py
 python test_own.py
 python test_recheck.py
+python test_recount.py
 python test_results.py
 ```
 
