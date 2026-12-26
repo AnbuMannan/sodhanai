@@ -242,7 +242,7 @@
  },
  "od-IN": {
   "name": "Odia",
-  "flash_voice": null,
+  "flash_voice": "debasish_or_narration",
   "sentences": {
    "account": "ଖାତା ନମ୍ବର {}।",
    "reference": "ରେଫରେନ୍ସ ନମ୍ବର {}।",

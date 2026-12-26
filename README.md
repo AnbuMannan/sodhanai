@@ -6,6 +6,7 @@
 compares the two. Then a Tamil speaker listens to every failure to find which side went wrong.
 
 **[Open the app](https://anbumannan.github.io/sodhanai/app/)** |
+**[Try your own sentence](https://anbumannan.github.io/sodhanai/app/#try)** |
 **[Tips for developers](https://anbumannan.github.io/sodhanai/app/#tips)** |
 **[Read the report](https://anbumannan.github.io/sodhanai/)** |
 **[Watch the two-minute video](https://youtu.be/bi4eLYsPmzs)**
@@ -23,7 +24,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | **Checked by ear** | All 67 failures from Bulbul v4 Flash and v3 |
 | **10 languages** | Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia |
 | **10 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents ([where each is used](#ten-sarvam-products)) |
-| **For developers** | [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and [safe_numbers.py](safe_numbers.py), a helper for long numbers |
+| **For developers** | [Try it](https://anbumannan.github.io/sodhanai/app/#try): paste a sentence and see what could go wrong. [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and [safe_numbers.py](safe_numbers.py), a helper for long numbers |
 
 ## What we found
 
@@ -73,10 +74,11 @@ pip install -r requirements.txt
 
 ```
 python test_normaliser.py
+python test_safe_numbers.py
 python test_results.py
 ```
 
-The first should end with `56 of 56 correct`. The second checks that every published score, label and clip is consistent,
+The first should end with `56 of 56 correct`. The second tests the number helper with a pretend Bulbul and Saaras. The third checks that every published score, label and clip is consistent,
 and should end with `All consistent`.
 
 **3. Add your key**
@@ -202,9 +204,10 @@ The same six values, in simple sentences in ten Indian languages. Bulbul speaks,
 | Marathi | 4 | 3 |
 | Gujarati | 3 | 4 |
 | Punjabi | 3 | 3 |
-| Odia | no voice | 3 |
+| Odia | not tested | 3 |
 | Tamil | 2 | 4 |
 
+Odia ran on v3 only. Sarvam's docs now list Odia voices for v4 Flash too, which we have not tested yet.
 Each clip was recorded once and compared by script, not by ear, so a miss can come from Bulbul or from Saaras.
 AI wrote the sentences in the nine other languages, and native speakers have not checked them.
 Sentences are in [languages.json](languages.json), results in [results/languages.jsonl](results/languages.jsonl).
@@ -348,6 +351,8 @@ The table counts whole clips that Saaras wrote correctly.
   of the whole clip.
 - Saaras does the checking, so it could miss a mistake. Nobody has checked these clips by ear yet.
 - It costs more: each group needs its own Bulbul and Saaras call.
+- It also accepts the nine other languages, such as `python safe_numbers.py "खाता नंबर 7777777।" hi-IN`. That part is checked
+  only with a pretend Bulbul and Saaras so far.
 
 ## Sarvam's own settings
 
@@ -367,7 +372,7 @@ Results are in `results/settings-*.jsonl`. They were scored by script, not by ea
 | `cases.jsonl` | Test sentences and accepted answers |
 | `sarvam_api.py` | API calls, retries, saved responses, usage log |
 | `normaliser.py` | Makes spoken and heard text comparable |
-| `test_normaliser.py`, `test_results.py` | Free checks of the checker and of the published results |
+| `test_normaliser.py`, `test_safe_numbers.py`, `test_results.py` | Free checks of the checker, the helper and the published results |
 | `runner.py` | Runs the cases and prints pass or fail |
 | `text_tasks.py`, `text_tasks.jsonl` | Runs and checks the Sarvam 105B questions |
 | `voice_check.py`, `voice_clips.md` | Transcribes the human recordings. The list has 20 sentences, and 5 were recorded |

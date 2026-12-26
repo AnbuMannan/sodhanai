@@ -95,6 +95,8 @@ code { background:var(--ink); color:#fff; border-radius:6px; padding:3px 9px; fo
 label.tick { display:grid; grid-template-columns:24px minmax(0,1fr) auto; gap:10px; min-height:44px; align-items:center; border-bottom:1px solid var(--line); } .tick input { width:20px; height:20px; accent-color:var(--pen); }
 dialog { border:0; border-radius:14px; padding:24px; max-width:440px; } dialog::backdrop { background:#0008; }
 .show-passes { display:none; }
+textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:130px; padding:14px; border:1.5px solid var(--line); border-radius:10px; resize:vertical; }
+.found { border-top:1px solid var(--line); padding-top:14px; display:grid; gap:6px; }
 .cover { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; } .cover a { align-self:end; min-height:44px; display:flex; align-items:center; }
 .tip { border-top:1px solid var(--line); padding-top:20px; display:grid; gap:12px; }
 .swap { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; align-items:baseline; } .swap dt { color:var(--muted); } .swap dd { font-size:20px; overflow-wrap:anywhere; } .swap dd.use { font-weight:600; color:var(--pen); }
@@ -138,9 +140,11 @@ const $ = q => document.querySelector(q);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const RESULT = { pass:"Pass", alike:"Sounds alike", fail:"Fail" };
 const LABELS = { speech:"Bulbul spoke it wrong", transcript:"Saaras wrote it wrong", checker:"Our checker was wrong", unsure:"Unsure" };
+const HEARD = { ...LABELS, right:"The voice is right" };
+const CHOICES = () => S.queue === "safe" ? { right:"The voice is right", speech:"The voice is wrong", unsure:"Unsure" } : LABELS;
 const QUEUES = { case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice", safe:"Helper clips" };
 const COMPARE = { fix:"The fix", repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
-const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", guess:"", test:"", day:"" };
+const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", guess:"", test:"", day:"" };
 
 const clip = () => D.clips[S.clip];
 const cases = model => Object.entries(D.clips).filter(([, c]) => c.k === "case" && c.m === model);
@@ -149,7 +153,7 @@ const voice = c => D.models[c.m] || { human:"Human voice", dubbing:"Dubbing API"
 const lang = c => c.g || "ta";
 const mark = (key, extra = "") => {
   const c = D.clips[key];
-  if (!c) return `<i class="mark none" role="img" aria-label="No voice"></i>`;
+  if (!c) return `<i class="mark none" role="img" aria-label="Not tested"></i>`;
   return `<button class="mark ${c.r} ${extra}" data-clip="${esc(key)}" aria-pressed="${key === S.clip}" title="${esc(c.e)}" aria-label="${RESULT[c.r]}: ${esc(c.e)} ${esc(c.c)}"></button>`;
 };
 
@@ -178,7 +182,49 @@ function clipPanel(other = "") {
   return `<div class="panel sticky" id="panel"><div class="row spread"><h2>${esc(c.c)}</h2><span class="small muted">${esc(voice(c))}</span></div>
     ${player(c)}${compareText(c)}
     <p class="row"><i class="mark key ${c.r}" aria-hidden="true"></i><strong>${RESULT[c.r]}</strong></p>
-    ${c.l || c.n ? `<p>${c.l ? `Checked by ear: <strong>${LABELS[c.l]}</strong>` : ""}${c.n ? `<br><span class="small">${esc(c.n)}</span>` : ""}</p>` : `<p class="small muted">${c.r === "fail" ? "Not checked by ear. The mistake can come from the voice or from Saaras." : "Passes were not checked by ear."}</p>`}${other}</div>`;
+    ${c.l || c.n ? `<p>${c.l ? `Checked by ear: <strong>${HEARD[c.l]}</strong>` : ""}${c.n ? `<br><span class="small">${esc(c.n)}</span>` : ""}</p>` : `<p class="small muted">${c.r === "fail" ? "Not checked by ear. The mistake can come from the voice or from Saaras." : "Passes were not checked by ear."}</p>`}${other}</div>`;
+}
+
+// ---------- Try it: the same rules as safe_numbers.py, in the browser ----------
+const SCRIPTS = [[/[\u0B80-\u0BFF]/, "ta-IN"], [/[\u0900-\u097F]/, "hi-IN"], [/[\u0980-\u09FF]/, "bn-IN"], [/[\u0C00-\u0C7F]/, "te-IN"], [/[\u0C80-\u0CFF]/, "kn-IN"], [/[\u0D00-\u0D7F]/, "ml-IN"], [/[\u0A80-\u0AFF]/, "gu-IN"], [/[\u0A00-\u0A7F]/, "pa-IN"], [/[\u0B00-\u0B7F]/, "od-IN"]];
+const SIGNS = { "¼":"கால்", "½":"அரை", "¾":"முக்கால்" };
+const LONG = /(?<![\p{Nd}.,:/-])\p{Nd}(?: ?\p{Nd}){6,}(?![\p{Nd},:/-]|\.\p{Nd})/gu;
+const asciiDigits = t => t.replace(/\p{Nd}/gu, c => { let n = c.codePointAt(0), i = 0; while (i < 9 && /\p{Nd}/u.test(String.fromCodePoint(n - i - 1))) i++; return i; });
+const EXAMPLES = [["Fraction and time", "¾ பங்கு வேண்டும். கூட்டம் 10:50 AM முதல் 1:20 PM வரை."], ["Account number", "உங்கள் கணக்கு எண் 1111 2222 3333 4444."], ["Hindi", "आपका खाता नंबर 7777777 है।"], ["English letters", "Bus la semma kootam da"]];
+
+function rewrite(text) {
+  const part = (hour, half) => half === "AM" ? (hour === 12 ? "இரவு" : hour < 4 ? "அதிகாலை" : "காலை") : [12, 1, 2, 3].includes(hour) ? "மதியம்" : hour < 7 ? "மாலை" : "இரவு";
+  return text.replace(/\+(?=\d)/g, "பிளஸ் ").replace(/(?<!\d)[¼½¾]/g, s => SIGNS[s])
+    .replace(/\b(\d{1,2}):(\d\d) ?(AM|PM)\b/gi, (_, h, m, half) => `${part(+h, half.toUpperCase())} ${+h}:${m}`);
+}
+function digitGroups(number) {
+  const groups = [];
+  for (let rest of asciiDigits(number).split(" ")) {
+    while (rest.length > 4) { const size = rest.length >= 8 ? 4 : Math.floor(rest.length / 2); groups.push(rest.slice(0, size)); rest = rest.slice(size); }
+    groups.push(rest);
+  }
+  return groups;
+}
+function checkText(text) {
+  const language = SCRIPTS.find(([script]) => script.test(text))?.[1], tamil = language === "ta-IN", found = [];
+  const better = tamil ? rewrite(text) : text, numbers = [...text.matchAll(LONG)].map(m => m[0]);
+  if (tamil && /(?<!\d)[¼½¾]/.test(text)) found.push(["A fraction sign", "Bulbul skipped ¾ in all 6 recordings. Written as முக்கால், it was right in all 6.", "#compare-workaround"]);
+  if (tamil && /\d{1,2}:\d\d ?(AM|PM)\b/i.test(text)) found.push(["AM or PM", "Neither reached the transcript in our 6 recordings. With காலை and மதியம், all 6 were right.", "#compare-workaround"]);
+  for (const n of numbers) found.push([`A long number: ${n}`, `Speak it in ${digitGroups(n).length} short pieces and check each one: ${digitGroups(n).join(" | ")}`, "#compare-fix"]);
+  if (/₹\s?[\d,]{11,}/.test(text)) found.push(["A large amount", "₹10,05,00,050 came back as ₹10,05,50,000, even from a human voice. Listen to amounts this long before you use them.", "#compare-human"]);
+  if (/(?<![\d.])\d+\.\d+\.\d+(?![\d.])/.test(text)) found.push(["A version number", "Use Saaras’s verbatim mode to check it. That took 4.10.2 from 1 of 10 right to 10 of 10.", "#tips"]);
+  if (!language && (text.match(/[A-Za-z]{2,}/g) || []).length > 2) found.push(["Only English letters", "If this is Tamil, write the Tamil words in Tamil script. That passed more often in our test. For English, ignore this.", "#tips"]);
+  return { language, better, found, numbers };
+}
+function checkResult() {
+  const text = S.text.trim();
+  if (!text) return `<h2>Your result</h2><p>Type a sentence, or press an example.</p>`;
+  const r = checkText(text), code = `from safe_numbers import speak_safely\n\naudio, groups = speak_safely(${JSON.stringify(text)}${r.language && r.language !== "ta-IN" ? `, language="${r.language}"` : ""})`;
+  if (!r.found.length) return `<h2>Nothing risky found</h2><p>Your sentence has none of the patterns that went wrong in our tests. That is a good sign, not a guarantee, so still listen once.</p>`;
+  return `<h2>${r.found.length} ${r.found.length === 1 ? "thing" : "things"} to watch</h2>
+    ${r.better !== text ? `<p class="who">Send this to Bulbul instead</p><p class="said" id="better" lang="ta">${esc(r.better)}</p><button class="btn" data-code="better">Copy text</button>` : ""}
+    ${r.found.map(([name, why, link]) => `<div class="found"><h3>${esc(name)}</h3><p>${esc(why)}</p><a href="${link}">Hear or see our test</a></div>`).join("")}
+    ${r.numbers.length ? `<p class="who">Let our helper do it</p><div class="code"><pre id="code-mine" tabindex="0">${esc(code)}</pre><button class="btn" data-code="code-mine">Copy code</button></div>${r.language && r.language !== "ta-IN" ? `<p class="small muted">The helper is tested with real clips in Tamil only so far.</p>` : ""}` : ""}`;
 }
 
 // ---------- Pages ----------
@@ -191,6 +237,7 @@ const PAGES = {
       <h1>${count("fail")} of 150 Tamil sentences came back wrong with ${D.models[S.model]}</h1>
       <ol class="flow"><li><strong>Bulbul speaks</strong> a Tamil sentence</li><li><strong>Saaras listens</strong> and writes what it heard</li><li><strong>We compare</strong> the two, then listen to every failure</li></ol>
       <p class="text muted">Press a square to hear it. This is a stress test, not a benchmark. <a href="https://youtu.be/bi4eLYsPmzs">Two-minute video</a></p>
+      <p><a class="btn" style="text-decoration:none;display:inline-block" href="#try">Try your own sentence</a></p>
       <div class="row">${Object.entries(D.models).map(([k, name]) => `<button class="chip" data-model="${k}" aria-pressed="${S.model === k}">${name}</button>`).join("")}
         <select id="cause" aria-label="Show one cause"><option value="">Any cause</option>${Object.keys(LABELS).filter(k => k !== "checker").map(k => `<option value="${k}" ${S.cause === k ? "selected" : ""}>${LABELS[k]}</option>`).join("")}</select>
         <button class="chip show-passes" data-all aria-pressed="${S.all}">Show passes</button></div>
@@ -220,16 +267,24 @@ const PAGES = {
     const keys = queue();
     if (!keys.includes(S.clip)) S.clip = keys[0];
     const c = clip(), at = keys.indexOf(S.clip), done = keys.filter(k => D.clips[k].l).length, chosen = S.guess || (local ? c.l : "");
-    const answer = !local && S.guess && (c.l ? `<p class="panel"><span>${S.guess === c.l ? "You agree with our listener." : "Our listener chose differently."} They marked it: <strong>${LABELS[c.l]}</strong>${c.n ? `<br>${esc(c.n)}` : ""}</span></p>` : `<p class="panel">Nobody has checked this clip by ear yet.</p>`);
+    const answer = !local && S.guess && (c.l ? `<p class="panel"><span>${S.guess === c.l ? "You agree with our listener." : "Our listener chose differently."} They marked it: <strong>${HEARD[c.l]}</strong>${c.n ? `<br>${esc(c.n)}` : ""}</span></p>` : `<p class="panel">Nobody has checked this clip by ear yet.</p>`);
     return `<div class="two"><div class="stack" style="gap:18px"><h1>Listen, then decide</h1>
       <div class="row"><select id="queue" aria-label="Choose clips">${Object.entries(QUEUES).map(([k, t]) => `<option value="${k}" ${S.queue === k ? "selected" : ""}>${t}</option>`).join("")}</select><span class="muted">${at + 1} of ${keys.length}. ${esc(c.c)}, ${esc(voice(c)) || RESULT[c.r]}</span></div>
       ${player(c)}${compareText(c)}
-      ${S.queue === "human" ? `<p>${esc(c.n)}</p>` : `<h3>Who made the mistake?</h3><div class="choices">${Object.entries(LABELS).map(([k, t], i) => `<button data-guess="${k}" aria-pressed="${chosen === k}">${t}<kbd>${i + 1}</kbd></button>`).join("")}</div>`}
+      ${S.queue === "human" ? `<p>${esc(c.n)}</p>` : `<h3>${S.queue === "safe" ? "Did the voice say every digit?" : "Who made the mistake?"}</h3><div class="choices">${Object.entries(CHOICES()).map(([k, t], i) => `<button data-guess="${k}" aria-pressed="${chosen === k}">${t}<kbd>${i + 1}</kbd></button>`).join("")}</div>`}
       ${local && S.queue !== "human" ? `<input type="text" id="note" aria-label="Note" placeholder="Note, such as: ten sevens" value="${esc(c.m === "dubbing" && !c.l ? "" : c.n)}">` : answer || ""}
       <div class="row spread"><button class="btn line" data-step="-1">Previous</button>${local && S.queue !== "human" ? `<button class="btn" data-save ${chosen ? "" : "disabled"}>Save and next</button>` : `<button class="btn" data-step="1">Next</button>`}</div></div>
       <div class="panel"><div><span class="big">${done} of ${keys.length}</span><p>checked by ear</p></div><div class="bar"><i style="width:${100 * done / keys.length}%"></i></div>
       <h3>How to judge</h3><p>Count the digits before you look at the text. If the voice is right and the text is wrong, Saaras made the mistake.</p>
       <p class="small muted">Space plays, 1 to 4 choose, left and right arrows move.</p>${local ? "" : `<p class="small muted">Your choices here are not saved or sent.</p>`}</div></div>`;
+  },
+
+  try() {
+    return `<div class="two"><div class="stack"><h1>Will your sentence be spoken correctly?</h1><p class="text">Paste a sentence you plan to send to Bulbul. We look for the patterns that went wrong in our tests, and suggest a safer way to write it.</p>
+      <label class="who" for="mine">Your sentence</label><textarea id="mine" maxlength="500" placeholder="உங்கள் கணக்கு எண் 1111 2222 3333 4444.">${esc(S.text)}</textarea>
+      <div class="row">${EXAMPLES.map(([name], i) => `<button class="chip" data-example="${i}">${name}</button>`).join("")}</div>
+      <p class="small muted text">This runs in your browser. Your text is not sent or saved, and no Sarvam credits are used. It checks the writing, not the sound.</p></div>
+      <div class="panel sticky" id="result" aria-live="polite">${checkResult()}</div></div>`;
   },
 
   tips() {
@@ -287,7 +342,7 @@ const PAGES = {
         return `<div class="two"><div class="stack"><h1>One number fails in all ten languages</h1><p class="text">The date and ₹25,50,000 were right every time. 1000 0000 0001 was wrong every time, on both models.</p>${ear}
           <div class="row">${Object.entries(D.models).map(([k, name]) => `<button class="chip" data-model="${k}" aria-pressed="${S.model === k}">${name}</button>`).join("")}</div>
           <div class="scroll"><table class="matrix"><thead><tr><th scope="col"></th>${D.values.map(v => `<th scope="col">${v}</th>`).join("")}</tr></thead><tbody>${D.languages.map(l => `<tr><th scope="row">${l.n}</th>${l[S.model].map(k => `<td>${mark(k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-          <p class="small muted text">v4 Flash has no Odia voice. AI wrote the sentences in the nine other languages, and native speakers have not checked them.</p></div>${clipPanel()}</div>`; },
+          <p class="small muted text">We tested Odia on v3 only so far. AI wrote the sentences in the nine other languages, and native speakers have not checked them.</p></div>${clipPanel()}</div>`; },
       products() {
         const dubs = Object.keys(D.clips).filter(k => D.clips[k].k === "dubbing"); panel(dubs);
         return `<div class="two"><div class="stack"><h1>More Sarvam products, same sentences</h1><p class="muted text">A script did the scoring. No Tamil speaker has checked these results yet. Open a row for examples.</p>
@@ -344,6 +399,7 @@ const PAGES = {
   help: () => `<h1>Help</h1><div class="two"><ol class="stack loose steps">${[
       ["Look at the answer sheet", "Every square is one sentence. A tick passed, ≈ sounds alike, and a cross failed. Press one to hear it."],
       ["Listen and decide", "Count the digits yourself, choose who made the mistake, then see what our listener chose."],
+      ["Try it", "Paste your own sentence and see which parts are risky, with a safer way to write it."],
       ["Tips", "Five ways to get better results from Bulbul and Saaras in Tamil, with code to copy."],
       ["Compare", "The fix, repeats, ten languages, more products, Sarvam 105B, a human voice, and workarounds."],
       ["Run a test", "On your own computer only. Try 5 first, check the cost, then run all. Saved answers are free."],
@@ -354,7 +410,7 @@ const PAGES = {
 };
 
 // ---------- Drawing ----------
-const NAV = { sheet:"Answer sheet", tips:"Tips", listen:"Listen", compare:"Compare", run:"Run", share:"Share", help:"Help" };
+const NAV = { sheet:"Answer sheet", try:"Try it", tips:"Tips", listen:"Listen", compare:"Compare", run:"Run", share:"Share", help:"Help" };
 const signature = el => el && el !== document.body ? el.id || JSON.stringify(el.dataset) : "";
 
 function draw() {
@@ -453,10 +509,12 @@ document.addEventListener("click", event => {
   if ("save" in d) return attempt(async () => { const c = clip(), label = S.guess || c.l, note = $("#note").value.trim(); await api("label", { model:c.m, id:c.id, label, note }); c.l = label; c.n = note; step(1); });
   if (d.run) { const t = local.tests.find(x => x.id === S.test); if (d.run === "try") return ask("Try 5 items?", "This uses a small amount of credit if they are not saved yet.", "Try 5", () => start("try")); return t.new ? ask("Run all?", `${t.name}: ${t.new} new, about ₹${t.cost.toFixed(2)} before GST from your Sarvam credits.`, "Run all", () => start("go")) : attempt(() => start("go")); }
   if ("stop" in d) return attempt(() => api("stop", {}));
+  if (d.example) { S.text = EXAMPLES[d.example][1]; return draw(); }
   if (d.code) return attempt(async () => { await navigator.clipboard.writeText($(`#${d.code}`).textContent); el.textContent = "Copied"; });
   if (d.copy) return attempt(async () => { await navigator.clipboard.writeText(Object.values(local.posts).flat().find(p => p.id === d.copy).text); el.textContent = "Copied"; });
   if ("export" in d) return attempt(async () => { const r = await api("export", {}); $("#exported").textContent = `Saved: ${r.path}`; });
 });
+document.addEventListener("input", event => { if (event.target.id === "mine") { S.text = event.target.value; $("#result").innerHTML = checkResult(); } });
 document.addEventListener("change", event => {
   const el = event.target, d = el.dataset;
   if (el.id === "cause") { S.cause = el.value; draw(); }
@@ -466,7 +524,7 @@ document.addEventListener("change", event => {
 });
 document.addEventListener("keydown", event => {
   const el = document.activeElement, arrow = { ArrowLeft:-1, ArrowRight:1 }[event.key];
-  if (event.ctrlKey || event.metaKey || event.altKey || $("#confirm").open || /INPUT|SELECT/.test(el.tagName)) return;
+  if (event.ctrlKey || event.metaKey || event.altKey || $("#confirm").open || /INPUT|SELECT|TEXTAREA/.test(el.tagName)) return;
   if (arrow && el.parentElement?.className === "cells") { const all = [...el.parentElement.children].filter(b => b.offsetParent), next = all[(all.indexOf(el) + arrow + all.length) % all.length]; event.preventDefault(); next.tabIndex = 0; return next.focus(); }
   if (S.page !== "listen") return;
   if (event.key === " " && (el.tagName !== "BUTTON" || el.id === "play")) { event.preventDefault(); $("#play").click(); }
@@ -476,7 +534,7 @@ document.addEventListener("keydown", event => {
 
 function route() {
   const [page, tab] = location.hash.slice(1).split("-");
-  S.page = NAV[page] ? page : "sheet"; if (COMPARE[tab]) S.compare = tab;
+  S.page = NAV[page] ? page : "sheet"; if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
   S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
 }
 addEventListener("hashchange", () => { route(); $("#page").focus({ preventScroll:true }); });

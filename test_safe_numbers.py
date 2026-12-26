@@ -1,0 +1,67 @@
+"""Check the number helper with a pretend Bulbul and Saaras. Free: no key and no API calls.
+
+    python test_safe_numbers.py
+"""
+import sys
+import tempfile
+import wave
+from pathlib import Path
+
+import safe_numbers
+
+sys.stdout.reconfigure(encoding="utf-8")
+
+REWRITES = [
+    ("நிலத்தில் ¾ பங்கு.", "நிலத்தில் முக்கால் பங்கு."),
+    ("விலை 3¾ கோடி.", "விலை 3¾ கோடி."),                              # already spoken correctly
+    ("கூட்டம் 10:50 AM முதல் 1:20 PM வரை.", "கூட்டம் காலை 10:50 முதல் மதியம் 1:20 வரை."),
+    ("கடை 9:30 pm வரை.", "கடை இரவு 9:30 வரை."),
+    ("+91 10203 04050", "பிளஸ் 91 10203 04050"),
+]
+GROUPS = [
+    ("எண் 1111 2222 3333 4444.", ["1111", "2222", "3333", "4444"]),
+    ("எண் 7777777.", ["777", "7777"]),
+    ("எண் 123456789012.", ["1234", "5678", "9012"]),
+    ("विवरण 1000 0000 0001।", ["1000", "0000", "0001"]),
+    ("खाता १११११११", ["111", "1111"]),
+    ("₹10,05,00,050", []),                                         # amounts, dates and short numbers stay whole
+    ("15/03/2026", []),
+    ("டோக்கன் 417", []),
+]
+problems = [f"{text}: got {got}" for text, want in REWRITES if (got := safe_numbers.rewrite(text)) != want]
+problems += [f"{text}: got {got}" for text, want in GROUPS
+             if (got := [piece for piece, is_number in safe_numbers.split_text(text) if is_number]) != want]
+
+# A pretend Bulbul that saves silence, and a pretend Saaras that mishears "2222" twice before getting it right
+folder = Path(tempfile.mkdtemp())
+spoken, misses = {}, []
+
+
+def pretend_speak(text, model, preprocess, take, language, speaker):
+    path = folder / f"{len(spoken)}.wav"
+    with wave.open(str(path), "wb") as clip:
+        clip.setparams((1, 2, 8000, 0, "NONE", ""))
+        clip.writeframes(bytes(1600))
+    spoken[path] = text
+    return path
+
+
+def pretend_transcribe(audio, model, mode="transcribe", language="ta-IN"):
+    digits = spoken[audio].replace(" ", "")
+    if digits == "2222" and len(misses) < 2:
+        misses.append(audio)
+        return "22222"
+    return digits
+
+
+safe_numbers.speak, safe_numbers.transcribe, safe_numbers.ROOT = pretend_speak, pretend_transcribe, folder
+for language in ("ta-IN", "hi-IN"):
+    misses.clear()
+    audio, groups = safe_numbers.speak_safely("1111 2222 3333 4444", language=language)
+    if [(g["group"], g["tries"], g["ok"]) for g in groups] != [("1111", 1, True), ("2222", 3, True), ("3333", 1, True), ("4444", 1, True)]:
+        problems.append(f"{language}: {groups}")
+    if not audio.exists():
+        problems.append(f"{language}: no joined clip")
+
+print("\n".join(problems) or f"All {len(REWRITES) + len(GROUPS) + 2} helper checks passed")
+sys.exit(bool(problems))

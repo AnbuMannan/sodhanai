@@ -1,10 +1,11 @@
-"""Speak a Tamil sentence so that long numbers come out right, using what Sodhanai found.
+"""Speak a sentence so that long numbers come out right, using what Sodhanai found.
 
     python safe_numbers.py "கணக்கு எண் 1111 2222 3333 4444."
+    python safe_numbers.py "खाता नंबर 1111 2222 3333 4444।" hi-IN
 
-1. Write ¾, AM, PM and + in Tamil words, because Bulbul skips some signs.
+1. Write ¾, AM, PM and + in Tamil words, because Bulbul skips some signs. Tamil only.
 2. Speak a long number in groups of up to four digits, each as its own clip.
-3. Check every group with Saaras in verbatim mode, and record it again if it is wrong.
+3. Check every group with Saaras, and record it again if it is wrong.
 4. Join the clips. If a group never passes, say so instead of hiding it.
 """
 import hashlib
@@ -12,6 +13,7 @@ import re
 import sys
 import wave
 
+from language_test import ascii_digits, load_languages
 from normaliser import normalise
 from sarvam_api import ROOT, speak, transcribe
 
@@ -56,18 +58,35 @@ def split_text(text):
     end = 0
     for match in LONG_NUMBER.finditer(text):
         yield text[end:match.start()], False
-        for group in digit_groups(match[0]):
+        for group in digit_groups(ascii_digits(match[0])):
             yield group, True
         end = match.end()
     yield text[end:], False
 
 
-def speak_group(group, model, first_take):
+def digits_heard(audio, model, language):
+    """Tamil number words are read by our checker. Other languages use the digits Saaras writes."""
+    if language == "ta-IN":
+        return normalise(transcribe(audio, model, mode="verbatim")).replace(" ", "")
+    return re.sub(r"\D", "", ascii_digits(transcribe(audio, model, language=language)))
+
+
+def voice_for(model, language):
+    """The voice our language test uses. None means the default Tamil voice."""
+    if language == "ta-IN" or model != "flash":
+        return None
+    voice = load_languages()[language]["flash_voice"]
+    if not voice:
+        raise ValueError(f"No v4 Flash voice is set for {language} in languages.json")
+    return voice
+
+
+def speak_group(group, model, first_take, language="ta-IN"):
     """Record one group until Saaras hears exactly these digits. Returns (audio, tries, ok)."""
     for number in range(TRIES):
-        audio = speak(" ".join(group), model, preprocess=True, take=first_take + number)
-        heard = transcribe(audio, model, mode="verbatim")
-        if normalise(heard).replace(" ", "") == group:
+        audio = speak(" ".join(group), model, preprocess=True, take=first_take + number, language=language,
+                      speaker=voice_for(model, language))
+        if digits_heard(audio, model, language) == group:
             return audio, number + 1, True
     return audio, TRIES, False
 
@@ -84,17 +103,19 @@ def join(clips, path):
                 out.writeframes(audio.readframes(audio.getnframes()))
 
 
-def speak_safely(text, model="flash", first_take=31):
+def speak_safely(text, model="flash", first_take=31, language="ta-IN"):
     """Returns the joined audio, and what happened to each group."""
     clips, groups = [], []
-    for piece, is_number in split_text(rewrite(text)):
+    for piece, is_number in split_text(rewrite(text) if language == "ta-IN" else text):
         if is_number:
-            audio, tries, ok = speak_group(piece, model, first_take)
+            audio, tries, ok = speak_group(piece, model, first_take, language)
             groups.append({"group": piece, "tries": tries, "ok": ok})
             clips.append(audio)
         elif re.search(r"\w", piece):
-            clips.append(speak(piece.strip(), model, preprocess=True, take=first_take))
-    name = hashlib.sha256(f"{model}|{text}|{first_take}".encode()).hexdigest()[:20]
+            clips.append(speak(piece.strip(), model, preprocess=True, take=first_take, language=language,
+                               speaker=voice_for(model, language)))
+    key = f"{model}|{text}|{first_take}" + ("" if language == "ta-IN" else f"|{language}")
+    name = hashlib.sha256(key.encode()).hexdigest()[:20]
     path = ROOT / "cache" / "safe" / f"{name}.wav"
     join(clips, path)
     return path, groups
@@ -103,7 +124,7 @@ def speak_safely(text, model="flash", first_take=31):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    audio_path, checked = speak_safely(sys.argv[1])
+    audio_path, checked = speak_safely(sys.argv[1], language=sys.argv[2] if len(sys.argv) > 2 else "ta-IN")
     for g in checked:
         print(f"{'OK   ' if g['ok'] else 'WRONG'} {g['group']}  ({g['tries']} tries)")
     print(f"Saved: {audio_path}")

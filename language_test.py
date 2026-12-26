@@ -19,7 +19,7 @@ VALUES = {"account": "1111 2222 3333 4444", "reference": "1000 0000 0001", "regi
 KINDS = {"account": "digits", "reference": "digits", "registration": "digits",
          "profit": "amount", "loan": "amount", "date": "date"}
 
-# v3 uses the same voice everywhere. v4 Flash voices belong to one language, and Odia has none.
+# v3 uses the same voice everywhere. v4 Flash voices belong to one language.
 V3_VOICE = "gokul"
 WORKERS = 4
 SECONDS_PER_CLIP = 7  # for the estimate only

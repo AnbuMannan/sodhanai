@@ -3,6 +3,7 @@
     python settings_test.py listen           Saaras in verbatim mode, on clips we already have
     python settings_test.py speak            Bulbul with a lower temperature, and also slower
     python settings_test.py safe             our helper, safe_numbers.py, on the same kind of numbers
+    python settings_test.py safe-languages   the helper in the nine other languages
 
 Add --try for five clips or --go for everything. Without them it only shows the cost.
 """
@@ -12,6 +13,7 @@ import wave
 from concurrent.futures import ThreadPoolExecutor
 
 from build_report import load_results
+from language_test import VALUES, is_right, load_languages
 from normaliser import judge
 from runner import load_cases
 from safe_numbers import speak_safely
@@ -75,8 +77,22 @@ def speak_in_groups(item):
             "whole_result": judge(heard, item["accepted_answers"])}
 
 
+def safe_language_items():
+    return [{"id": f"flash-{code}-{kind}-safe", "language": code, "model": "flash", "kind": kind,
+             "text": entry["sentences"][kind].replace("{}", VALUES[kind])}
+            for code, entry in load_languages().items() if code != "ta-IN" for kind in ("account", "reference")]
+
+
+def speak_in_groups_in(item):
+    audio, groups = speak_safely(item["text"], item["model"], first_take=31, language=item["language"])
+    heard = transcribe(audio, item["model"], language=item["language"])
+    right = is_right(heard, item["kind"], load_languages()[item["language"]]["words"])
+    return {**item, "groups": groups, "heard": heard, "audio": audio.relative_to(ROOT).as_posix(),
+            "result": "pass" if all(g["ok"] for g in groups) else "fail", "whole_result": "pass" if right else "fail"}
+
+
 def cost_of(test, items):
-    if test == "safe":
+    if test.startswith("safe"):
         return len(items) * RUPEES_PER_SAFE_CLIP
     if test == "listen":
         seconds = 0
@@ -90,7 +106,8 @@ def cost_of(test, items):
 
 
 TESTS = {"listen": (listen_items, listen), "speak": (speak_items, speak_and_listen),
-         "safe": (safe_items, speak_in_groups)}
+         "safe": (safe_items, speak_in_groups),
+         "safe-languages": (safe_language_items, speak_in_groups_in)}
 
 
 def main():
