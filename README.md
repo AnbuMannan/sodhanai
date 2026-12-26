@@ -10,7 +10,7 @@ compares the two. A Tamil speaker listened to all 67 failures of the main test t
 **[Try your own sentence](https://anbumannan.github.io/sodhanai/app/#try)** |
 **[Tips for developers](https://anbumannan.github.io/sodhanai/app/#tips)** |
 **[Read the report](https://anbumannan.github.io/sodhanai/)** |
-**[Watch the two-minute video](https://youtu.be/Nxz1trXlICs)**
+**[Watch the two-minute video](https://youtu.be/-osIcu_qMKI)**
 
 [![The start page: hear the mistake, hear the fix, then try your own sentence](docs/start.png)](https://anbumannan.github.io/sodhanai/app/)
 
