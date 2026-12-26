@@ -88,9 +88,32 @@ The table counts whole clips that Saaras wrote correctly.
   of the whole clip.
 - **By ear, the voice said every digit in all 20 clips.** So in the 7 that failed above, the mistake was in Saaras' transcript.
   One Tamil speaker listened, and knew these were helper clips. The answers are in [labels.csv](labels.csv).
-- The plain recordings in this table were not all checked by ear, so do not compare 20 of 20 with 21 of 50.
+- For a fair comparison by ear, see the blind test below.
 - Saaras does the checking when you use the helper, so it could still miss a mistake.
 - It costs more: each group needs its own Bulbul and Saaras call.
+
+### Blind listening test
+
+We mixed 20 plain recordings with the 20 helper clips. The page hid the model, the transcript and which clips used the helper
+until all 40 were answered. The plain clips were the first two repeat recordings of each number on each model, chosen by that
+rule and not by their results.
+
+| Every digit right, by ear | Plain | With the helper |
+|---|---|---|
+| 1111 2222 3333 4444 | 1 of 4 | **4 of 4** |
+| 1000 0000 0001 | 3 of 4 | **4 of 4** |
+| 0909 9090 0990 9009 | 4 of 4 | 4 of 4 |
+| +91 10203 04050 | 3 of 4 | **4 of 4** |
+| 7777777 | 3 of 4 | **4 of 4** |
+| **Total** | **14 of 20** | **20 of 20** |
+
+- Without the helper, v4 Flash was right in 6 of 10 and v3 in 8 of 10.
+- Saaras also got all 6 wrong clips wrong. In 4 plain clips and 7 helper clips the voice was right and only Saaras was wrong.
+- **Limits:** one Tamil speaker, 40 clips. They had heard the helper clips once before, and the helper's short pauses may give
+  some away. The helper also gets up to four tries at each group, and a plain recording gets one.
+- Answers are in `results/blind.jsonl`. `python blind_test.py` counts them, and can add more listeners.
+
+[Take the test yourself](https://anbumannan.github.io/sodhanai/app/#listen-blind)
 
 ### The helper in nine more languages
 
@@ -251,7 +274,8 @@ Cowork is an app, so a person ran this once by hand and passed on the reply.
 ## Does it happen every time?
 
 The nine digit sentences that had failed were recorded five more times on each model.
-These clips were not checked by ear, so a miss can come from Bulbul or from Saaras.
+These were scored from transcripts, so a miss can come from Bulbul or from Saaras. Twenty of them were later
+checked by ear in the [blind test](#blind-listening-test).
 
 | Sentence | Bulbul v4 Flash | Bulbul v3 |
 |---|---|---|
@@ -341,6 +365,7 @@ Without `--go` (or `--plan` for the first one), these show the cost or try a few
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `issues.py`, `ISSUES.md` | Bug reports for Sarvam, made from the saved results |
 | `recheck.py`, `recheck_audio/` | Sends the nine bug report requests again and says which look fixed |
+| `blind_test.py` | Adds and counts answers from the blind listening test |
 | `pyproject.toml` | Lets other projects install the helper |
 | `cowork_test.py`, `cowork/` | The file and questions we gave Cowork, and the scoring |
 | `labels.csv` | Failures labelled by listening: speech error or transcript error |

@@ -463,12 +463,13 @@ const PAGES = {
         return `<div class="two"><div class="stack loose"><div class="stack"><h1>${D.issues.length} bug reports for the Sarvam team</h1><p class="text">Each one has the exact request we sent, so you can try it yourself. Speech changes between recordings, so one try may come back right.</p>
           <p class="text"><a href="https://github.com/AnbuMannan/sodhanai/blob/main/ISSUES.md">All reports on one page, to copy or share</a></p>
           <h2>Changed something? Check them all again</h2><p class="text">This sends the same requests and says which reports look fixed. It needs the <a href="https://github.com/AnbuMannan/sodhanai#run-it">code from GitHub</a> and your own Sarvam key. Without <code>--go</code> it only shows the cost, about ₹3.</p>
+          <p class="text">We ran it on Dec 26, and none of the nine looked fixed yet.</p>
           <div class="code"><pre id="code-recheck" tabindex="0">python recheck.py --go
 
 # Only the Bulbul reports, on another Bulbul model
 python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" data-code="code-recheck">Copy commands</button></div></div>
           ${D.issues.map((x, i) => `<section class="tip text"><h2>${i + 1}. ${esc(x.title)}</h2><p class="who">${esc(x.product)}</p>
-            <dl class="miss" style="padding-top:0"><dt>Given</dt><dd lang="ta">${esc(x.given)}</dd><dt>Got back</dt><dd lang="ta"><strong>${esc(x.got)}</strong></dd><dt>How often</dt><dd>${esc(x.seen)}</dd><dt>How we know</dt><dd>${esc(x.checked)}</dd><dt>Effect</dt><dd>${esc(x.impact)}</dd><dt>For now</dt><dd>${esc(x.until)}</dd></dl>
+            <dl class="miss" style="padding-top:0"><dt>Given</dt><dd lang="ta">${esc(x.given)}</dd><dt>Got back</dt><dd lang="ta"><strong>${esc(x.got)}</strong></dd><dt>How often</dt><dd>${esc(x.seen)}</dd><dt>How we know</dt><dd>${esc(x.checked)}</dd><dt>Checked again</dt><dd>${esc(x.again)}</dd><dt>Effect</dt><dd>${esc(x.impact)}</dd><dt>For now</dt><dd>${esc(x.until)}</dd></dl>
             ${x.clips.length ? `<div class="row"><span>Hear it</span><div class="takes">${x.clips.map(k => mark(k)).join("")}</div></div>` : ""}
             <details><summary style="grid-template-columns:1fr;color:var(--pen);text-decoration:underline;min-height:44px">Show the exact request</summary><div class="code" style="padding-top:8px"><pre id="code-${x.id}" tabindex="0">${esc(x.request)}</pre><button class="btn" data-code="code-${x.id}">Copy request</button></div></details></section>`).join("")}
           <p class="small muted text">For requests that upload a clip, the link gives an MP3 copy. Our test sent the original WAV.</p></div>${clipPanel()}</div>`; },
@@ -477,7 +478,9 @@ python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" d
         panel([...D.fix.flatMap(r => [...r.flash, ...r.v3, ...r.before.flash, ...r.before.v3]), ...all.flatMap(x => [x.after, x.before])]);
         const score = (rows, m) => { const all = rows.flatMap(r => r[m]); return `${all.filter(k => D.clips[k].r === "pass").length} of ${all.length}`; };
         return `<div class="two"><div class="stack"><h1>The fix: speak repeated digits in small groups</h1><p class="text">Our helper speaks up to four digits at a time, checks each group with Saaras, records a wrong group again, and joins the audio. Whole clips that came back right: v4 Flash went from ${score(D.fix.map(r => r.before), "flash")} to ${score(D.fix, "flash")}, and v3 from ${score(D.fix.map(r => r.before), "v3")} to ${score(D.fix, "v3")}.</p>
-          <p class="text">Saaras heard every group correctly in all 20 helper clips, then miscounted the zeros again once they were joined. So trust the group checks, not one transcript of the whole clip.</p><p class="text"><strong>By ear, the voice said every digit in ${byEar()} of the 20 Tamil helper clips.</strong> The red marks there are Saaras’s mistakes.</p><p class="muted text">One Tamil speaker listened, and knew these were helper clips. The plain recordings were not all checked by ear.</p>
+          <p class="text">Saaras heard every group correctly in all 20 helper clips, then miscounted the zeros again once they were joined. So trust the group checks, not one transcript of the whole clip.</p><section class="stack"><h2>By ear, in a blind test</h2><p class="text"><strong>With the helper, every digit was right in ${D.blindResult.helper.join(" of ")} clips. Without it, ${D.blindResult.plain.join(" of ")}.</strong> The clips were mixed, and the page did not say which was which.</p>
+          <div class="scroll"><table><thead><tr><th scope="col">Number</th><th scope="col">Plain</th><th scope="col">With the helper</th></tr></thead><tbody>${D.blindResult.numbers.map(([name, plain, helper]) => `<tr><th scope="row">${name}</th><td>${plain.join(" of ")}</td><td>${helper.join(" of ")}</td></tr>`).join("")}</tbody></table></div>
+          <p class="muted text">One Tamil speaker listened. They had heard the helper clips once before, and the helper’s short pauses may give some away. <a href="#listen-blind">Take the test yourself</a></p></section><h2>By transcript</h2><p class="text">The red marks on helper clips are Saaras’s mistakes: the voice said every digit.</p>
           <div class="scroll"><table class="cards"><thead><tr><th scope="col">Sentence</th><th scope="col">Before</th><th scope="col">With the helper</th></tr></thead><tbody>${D.fix.map(r => `<tr><th scope="row" lang="ta">${esc(r.s)}</th>${[["Before", r.before], ["With the helper", r]].map(([t, x]) => `<td data-l="${t}">${[x.flash, x.v3].map(keys => `<div class="takes" style="padding:2px 0">${keys.map(k => mark(k)).join("")}</div>`).join("")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
           <p class="small muted text">In each box, the top row is v4 Flash and the bottom row is v3.</p>
           <h2 style="padding-top:16px">Nine more languages</h2><p class="text">Two numbers, once in each language, on v4 Flash. Every group was right in ${all.filter(x => x.ok).length} of ${all.length} clips. The marks show whether Saaras then wrote the whole joined clip correctly.</p>
@@ -486,7 +489,7 @@ python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" d
       repeats() {
         panel(D.repeats.flatMap(r => [...r.flash, ...r.v3]));
         const score = m => { const all = D.repeats.flatMap(r => r[m]); return `${all.filter(k => D.clips[k].r === "pass").length} of ${all.length}`; };
-        return `<div class="two"><div class="stack"><h1>Does it happen every time?</h1><p class="text">We recorded nine failed number sentences five more times on each model. v4 Flash passed ${score("flash")} and v3 passed ${score("v3")}.</p>${ear}
+        return `<div class="two"><div class="stack"><h1>Does it happen every time?</h1><p class="text">We recorded nine failed number sentences five more times on each model. v4 Flash passed ${score("flash")} and v3 passed ${score("v3")}.</p><p class="muted text">Scored from transcripts, so a miss can come from Bulbul or from Saaras. The 20 clips in the blind test were also checked by ear.</p>
           <div class="scroll"><table class="cards"><thead><tr><th scope="col">Sentence</th>${Object.values(D.models).map(m => `<th scope="col">${m}</th>`).join("")}</tr></thead><tbody>${D.repeats.map(r => `<tr><th scope="row" lang="ta">${esc(r.s)}</th>${Object.keys(D.models).map(m => `<td data-l="${D.models[m]}"><div class="takes">${r[m].map(k => mark(k)).join("")}</div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>${clipPanel()}</div>`; },
       languages() {
         panel(D.languages.flatMap(l => l[S.model]).filter(k => D.clips[k]));
@@ -721,7 +724,7 @@ document.addEventListener("change", event => {
   if (el.id === "ownHelper") { S.ownHelper = el.checked; S.ownCost = null; draw(); }
   if (el.id === "ownModel" || el.id === "ownLanguage") { S[el.id] = el.value; S.ownCost = null; draw(); }
   if (el.id === "cause") { S.cause = el.value; draw(); }
-  if (el.id === "queue") { S.queue = el.value; S.guess = ""; audio.pause(); draw(); }
+  if (el.id === "queue") { S.queue = el.value; S.guess = ""; if (S.queue === "blind") S.clip = ""; audio.pause(); draw(); }
   if (d.posted) attempt(async () => { await api("tick", { kind:"post", id:d.posted, done:el.checked }); await refresh(); draw(); });
   if (d.check) attempt(async () => { await api("tick", { kind:"check", id:+d.check, done:el.checked }); await refresh(); draw(); });
 });
@@ -738,6 +741,7 @@ document.addEventListener("keydown", event => {
 function route() {
   const [page, ...rest] = location.hash.slice(1).split("-"), tab = rest[0], language = rest.at(-1);
   S.page = NAV[page] ? page : "start"; if (["ta", "en"].includes(language)) S.lang = language; if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
+  if (S.page === "listen" && S.queue === "blind") S.clip = "";  // start at the first clip without an answer
   S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
   if (tab === "back") $("#back")?.scrollIntoView();
 }

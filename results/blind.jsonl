@@ -1,0 +1,40 @@
+{"listener": "listener 1", "place": 1, "clip": "repeat|flash-digits-13-take3", "heard": "wrong", "note": "Extra 1 in beginning"}
+{"listener": "listener 1", "place": 2, "clip": "repeat|v3-digits-09-take3", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 3, "clip": "safe|v3-digits-08-safe-run2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 4, "clip": "safe|flash-digits-09-safe-run1", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 5, "clip": "repeat|flash-digits-09-take2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 6, "clip": "repeat|v3-digits-13-take2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 7, "clip": "safe|v3-digits-11-safe-run2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 8, "clip": "safe|flash-digits-13-safe-run1", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 9, "clip": "repeat|v3-digits-11-take3", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 10, "clip": "repeat|v3-digits-08-take2", "heard": "wrong", "note": ""}
+{"listener": "listener 1", "place": 11, "clip": "safe|flash-digits-13-safe-run2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 12, "clip": "safe|flash-digits-11-safe-run2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 13, "clip": "repeat|flash-digits-23-take2", "heard": "wrong", "note": "11 times heard"}
+{"listener": "listener 1", "place": 14, "clip": "repeat|v3-digits-09-take2", "heard": "wrong", "note": "Last zero missing"}
+{"listener": "listener 1", "place": 15, "clip": "safe|flash-digits-08-safe-run1", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 16, "clip": "safe|v3-digits-23-safe-run2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 17, "clip": "repeat|v3-digits-11-take2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 18, "clip": "repeat|flash-digits-08-take3", "heard": "wrong", "note": "Extra one saying"}
+{"listener": "listener 1", "place": 19, "clip": "safe|v3-digits-13-safe-run1", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 20, "clip": "safe|v3-digits-08-safe-run1", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 21, "clip": "repeat|flash-digits-08-take2", "heard": "wrong", "note": "Extra 1"}
+{"listener": "listener 1", "place": 22, "clip": "repeat|v3-digits-23-take3", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 23, "clip": "safe|v3-digits-09-safe-run1", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 24, "clip": "safe|flash-digits-23-safe-run2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 25, "clip": "safe|flash-digits-23-safe-run1", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 26, "clip": "safe|flash-digits-09-safe-run2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 27, "clip": "repeat|flash-digits-23-take3", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 28, "clip": "repeat|flash-digits-13-take2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 29, "clip": "safe|v3-digits-09-safe-run2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 30, "clip": "safe|flash-digits-11-safe-run1", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 31, "clip": "repeat|v3-digits-23-take2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 32, "clip": "repeat|flash-digits-11-take3", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 33, "clip": "safe|v3-digits-11-safe-run1", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 34, "clip": "safe|v3-digits-13-safe-run2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 35, "clip": "repeat|flash-digits-11-take2", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 36, "clip": "repeat|flash-digits-09-take3", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 37, "clip": "safe|v3-digits-23-safe-run1", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 38, "clip": "repeat|v3-digits-13-take3", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 39, "clip": "repeat|v3-digits-08-take3", "heard": "right", "note": ""}
+{"listener": "listener 1", "place": 40, "clip": "safe|flash-digits-08-safe-run2", "heard": "right", "note": ""}

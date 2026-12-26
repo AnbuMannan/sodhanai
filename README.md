@@ -21,11 +21,11 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | | |
 |---|---|
 | **Tamil test** | 150 sentences: money, dates and times, long numbers, place names, Tanglish and Thirukkural |
-| **Checked by ear** | All 67 failures from Bulbul v4 Flash and v3, and all 20 Tamil helper clips |
+| **Checked by ear** | All 67 failures from Bulbul v4 Flash and v3, and a [blind test](#what-you-can-use-today) of 40 clips with and without our helper |
 | **10 languages** | Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia |
 | **11 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents, Cowork ([where each is used](#eleven-sarvam-products)) |
 | **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed |
-| **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it. After a model update, `python recheck.py` tries all nine again and says which look fixed |
+| **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it. After a model update, `python recheck.py` tries all nine again and says which look fixed. None did on Dec 26 |
 | **For developers** | [Check a sentence](https://anbumannan.github.io/sodhanai/app/#try) or [compare what came back](https://anbumannan.github.io/sodhanai/app/#try-back), free in the browser. [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and an [installable helper](#what-you-can-use-today) |
 | **In Tamil too** | [Start, Try it, Tips](https://anbumannan.github.io/sodhanai/app/#start-ta) and the [blind test](https://anbumannan.github.io/sodhanai/app/#listen-blind-ta) can be read in Tamil |
 | **Every result** | [Results in detail](RESULTS.md) |
@@ -74,8 +74,9 @@ sentence again costs nothing. Each group needs its own Bulbul and Saaras call.
 
 [![The Tips page: what to write instead, the result, clips to compare and code to copy](docs/tips.png)](https://anbumannan.github.io/sodhanai/app/#tips)
 
-[safe_numbers.py](safe_numbers.py) speaks long numbers in small groups, checks each group and records wrong ones again. **By ear, the voice said every
-digit in all 20 Tamil helper clips.** Saaras wrote only 13 of them correctly as whole clips, so trust the group checks ([details](RESULTS.md#a-fix-for-long-numbers)).
+[safe_numbers.py](safe_numbers.py) speaks long numbers in small groups, checks each group and records wrong ones again. **In a blind
+listening test, every digit was right in 20 of 20 clips with the helper, and in 14 of 20 without it.** One person listened ([details and limits](RESULTS.md#blind-listening-test)).
+Saaras wrote only 13 of the 20 helper clips correctly as whole clips, so trust the group checks.
 
 ## Test your own sentences
 
@@ -191,7 +192,7 @@ so far, so a second pair of ears would make the results stronger.
 ## Limits
 
 - A failure can come from Bulbul, from Saaras or from our checker. One Tamil speaker labelled all 67 failures of the main test by ear.
-  Later tests were scored from transcripts, and each one says so.
+  The blind test had one listener too, who had heard the helper clips before. Other tests were scored from transcripts, and each one says so.
 - Native speakers have not checked the sentences in the nine other languages.
 - "Sounds alike" means the heard spelling differs but sounds the same in everyday Tamil, such as கசடறக் and கசடரக். It is counted apart from failures.
 - A pass does not prove perfect audio, because Saaras may correct a small slip.

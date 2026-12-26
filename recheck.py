@@ -9,6 +9,7 @@ Answers are saved in one folder per day, so a second run on the same day is free
 A sentence only counts as right when Bulbul says it and Saaras writes it down correctly.
 """
 import argparse
+import json
 import re
 import sys
 from datetime import date
@@ -106,11 +107,11 @@ def run(check):
     try:
         answers = [check["ask"](take).strip() for take in range(1, check["tries"] + 1)]
     except ApiError as error:
-        return {**row, "now": "", "verdict": "No answer", "answer": str(error)}
+        return {**row, "now": "", "verdict": "No answer", "answer": str(error), "answers": []}
     right = [check["right"](answer) for answer in answers]
     # Show a wrong answer if there is one, because that is what needs a look
     shown = answers[right.index(False)] if False in right else answers[0]
-    return {**row, "now": f"{sum(right)} of {len(right)}", "verdict": verdict(sum(right), len(right)), "answer": shown}
+    return {**row, "now": f"{sum(right)} of {len(right)}", "verdict": verdict(sum(right), len(right)), "answer": shown, "answers": answers}
 
 
 def report(rows, day):
@@ -150,6 +151,8 @@ def main():
         rows.append(run(check))
         print(f"{rows[-1]['verdict']:<16} {check['issue']} on {check['on']}: {rows[-1]['before']} before, "
               f"{rows[-1]['now'] or 'no answer'} now | {rows[-1]['answer']}")
+    lines = [json.dumps({"date": date.today().isoformat(), **row}, ensure_ascii=False) + "\n" for row in rows]
+    (sarvam_api.FILES / "answers.jsonl").write_text("".join(lines), encoding="utf-8", newline="\n")
     path = sarvam_api.FILES / "report.md"
     path.write_text(report(rows, date.today().isoformat()), encoding="utf-8", newline="\n")
     print(f"\nSaved in {path.relative_to(ROOT).as_posix()}")

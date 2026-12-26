@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from build_report import CATEGORIES, HUMAN_NOTES, MODELS, PRODUCTS, load_labels, load_results, summarise_product, summarise_voice_agent
 import cowork_test
+import blind_test
 import issues
 import normaliser
 import safe_numbers
@@ -40,6 +41,9 @@ def is_plain_number(expected, heard, result):
 def all_clips():
     """Every public clip, keyed so the page can link to it. Beta results are never read here."""
     labels = load_labels()
+    for r in load_results("blind"):  # the plain recordings heard in the blind test
+        if r["clip"].startswith("repeat|"):
+            labels[tuple(r["clip"].split("|"))] = {"label": "right" if r["heard"] == "right" else "speech", "note": r["note"]}
     clips = {}
 
     def add(kind, model, name, category, expected, heard, result, wav, mp3, note=""):
@@ -135,6 +139,13 @@ def prepare_audio(clips, out):
     saved.write_text(json.dumps(waves), encoding="utf-8")
 
 
+def blind_result():
+    rows = load_results("blind")
+    return {"plain": blind_test.count(rows, False), "helper": blind_test.count(rows, True),
+            "numbers": [[name, blind_test.count(rows, False, number), blind_test.count(rows, True, number)]
+                        for number, name in blind_test.NUMBERS.items()]}
+
+
 def blind_order():
     """The 40 clips of the blind listening test. The rule was fixed before anyone listened, and it never looks at a result:
     the first two repeat recordings of each hard number on each model, and both helper recordings of the same number.
@@ -177,7 +188,7 @@ def page_data(out):
     products = [summarise_product(p, out) for p in PRODUCTS]
     tasks = load_results("text_tasks")
     main_tasks = {t["id"]: t for t in load_results("text_tasks_main")}
-    return {"ta": tamil_wording(out), "blind": blind_order(), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
+    return {"ta": tamil_wording(out), "blind": blind_order(), "blindResult": blind_result(), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
             "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "cowork": [sum(row[3] for row in cowork_test.score()), len(cowork_test.score())], "pattern": long_number_pattern(), "ordinary": [[f"ordinary|{r['id']}", f"ordinary|{r['id']}-helper"] for r in load_results("ordinary")], "three": [f"ordinary|{r['id']}" for r in load_results("ordinary-three")], "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks), "mainPassed": sum(t["result"] == "pass" for t in main_tasks.values()),

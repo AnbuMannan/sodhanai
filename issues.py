@@ -6,7 +6,9 @@ Every count below is read from results/, so the reports always match the publish
 """
 import json
 import sys
+from datetime import date
 
+import blind_test
 from build_report import load_results
 from sarvam_api import ROOT, TTS_MODELS
 from text_tasks import make_prompt
@@ -42,12 +44,23 @@ def find(name, **wanted):
     return next(r for r in load_results(name) if all(r[k] == v for k, v in wanted.items()))
 
 
+def checked_again(issue):
+    """What recheck.py found when it sent the same request again."""
+    rows = [r for r in load_results("recheck") if r["issue"] == issue]
+    return f"{date.fromisoformat(rows[0]['date']):%b %d}: " + "; ".join(f"{r['now']} right on {r['on']}" for r in rows) + "."
+
+
 def build():
+    return [{**issue, "again": checked_again(issue["id"])} for issue in reports()]
+
+
+def reports():
     repeat = load_results("repeat")
     languages = load_results("languages")
     ways = load_results("workaround")
     human = {r["id"]: r for r in load_results("human")}
     verbatim = {r["case_id"]: r for r in load_results("settings-listen") if r["model"] == "human"}
+    plain_zeros = blind_test.count(load_results("blind"), False, "digits-09")
     sevens, fraction, times = find("flash", id="digits-23"), find("flash", id="money-24"), find("flash", id="datetime-19")
     zeros, amount = human["digits-09"], human["money-14"]
     tidied = [r for r in load_results("dictate") if r["transcript_result"] == "pass" and r["result"] == "fail"]
@@ -76,8 +89,9 @@ def build():
         {"id": "repeated-digits", "title": "Extra digits when one digit repeats", "product": "Bulbul v4 Flash",
          "given": sevens["spoken_text"], "got": sevens["heard"],
          "seen": f"A listener heard 10 to 11 sevens. In five more recordings, {takes('digits-23')} came back right. "
-                 f"For 1111 2222 3333 4444 it was {takes('digits-08')}. Ordinary numbers did not do this: {right(load_results('ordinary'))} came back right.",
-         "checked": "First clip by ear. The five more recordings by transcript.",
+                 f"For 1111 2222 3333 4444 it was {takes('digits-08')}. "
+                 f"In a blind test, a listener heard an extra 1 in both v4 Flash recordings of it. Ordinary numbers did not do this: {right(load_results('ordinary'))} came back right.",
+         "checked": "First clip and the blind test by ear. The five more recordings by transcript.",
          "impact": "A customer hears a wrong account or phone number, with no warning.",
          "until": "Speak up to four digits at a time and check each group (safe_numbers.py).",
          "request": speech(sevens["spoken_text"]), "clips": ["flash|digits-23", "flash|digits-08"]},
@@ -85,8 +99,9 @@ def build():
          "given": zeros["spoken_text"], "got": zeros["heard"],
          "seen": f"Two zeros missing from a clip read by a person. Verbatim mode lost two as well. "
                  f"In four clips joined from short groups, a listener heard all ten zeros, and Saaras wrote between 8 and 24. "
+                 f"In a blind test, a listener heard all ten in {' of '.join(map(str, plain_zeros))} plain Bulbul recordings, and Saaras wrote eight every time. "
                  f"Across ten languages and both Bulbul models, {across('reference')} clips came back right.",
-         "checked": "The person's clip by counting its pauses. The four joined clips by ear. The language clips by transcript, so some of those may be Bulbul.",
+         "checked": "The person's clip by counting its pauses. The joined clips and the blind test by ear. The language clips by transcript, so some of those may be Bulbul.",
          "impact": "Reference and account numbers are stored wrongly.",
          "until": "Check numbers in short groups. Saaras usually hears four zeros correctly.",
          "request": upload("/speech-to-text", "audio/human-digits-09.mp3", model="saaras:v4", mode="transcribe", language_code="ta-IN"),
@@ -133,7 +148,7 @@ def build():
          "request": upload("/v2/dictate", "audio/v3-digits-08.mp3", language_code="ta-IN"), "clips": ["v3|digits-08"]},
         {"id": "lakh-to-dollars", "title": "Lakh rupees become million dollars", "product": "Sarvam Translate",
          "given": price["input"], "got": price["output"],
-         "seen": "Asked once. ₹12.5 lakh is ₹1.25 million, so the number is right but the currency is not.",
+         "seen": "The same answer on both days we asked. ₹12.5 lakh is ₹1.25 million, so the number is right but the currency is not.",
          "checked": "By reading the reply.",
          "impact": "The price becomes many times higher.",
          "until": "Compare the currency and amount before and after translating.",
@@ -141,7 +156,7 @@ def build():
                                         "model": "sarvam-translate:v1", "mode": "formal"}), "clips": []},
         {"id": "quarter-hour", "title": "ஏழேகால் (7:15) is read as 7:45", "product": "Sarvam 105B, conversational model",
          "given": f"{clock['message']} {clock['question']}", "got": clock["reply"],
-         "seen": "Asked once. Sarvam Translate made the same kind of mistake with ஆறேகால் (6:15), writing 6:45.",
+         "seen": "The same answer on both days we asked. Sarvam Translate made the same kind of mistake with ஆறேகால் (6:15), writing 6:45.",
          "checked": "By reading the reply.",
          "impact": "Someone could miss a bus or an appointment.",
          "until": "Use the main model, sarvam-105b, which answered 07:15. Or write clock times in digits.",
@@ -152,14 +167,14 @@ def build():
 def markdown():
     lines = ["# Bug reports for the Sarvam team", "",
              f"{len(build())} findings, each with the exact request we sent, so you can try it yourself. Made by `issues.py` from the saved",
-             "results. Tested on Dec 25, 2026. Speech changes between recordings, so one try may come back right.", "",
+             "results. Tested on Dec 25, 2026, and checked again on Dec 26: none looked fixed yet. Speech changes between recordings, so one try may come back right.", "",
              "**Changed something? Check all nine again:** `python recheck.py` shows the cost, and `--go` runs it. It sends the same requests and",
              "says which reports look fixed. Add `--bulbul MODEL --voice SPEAKER` to try another Bulbul model your key can use.", "",
              f"[Hear the clips in the app]({SITE}#compare-issues). For uploads, the link gives an MP3 copy. Our test sent the original WAV.", ""]
     for number, issue in enumerate(build(), 1):
         lines += [f"## {number}. {issue['title']}", "", "| | |", "|---|---|", f"| **Product** | {issue['product']} |",
                   f"| **Given** | {issue['given']} |", f"| **Got back** | {issue['got']} |", f"| **How often** | {issue['seen']} |",
-                  f"| **How we know** | {issue['checked']} |", f"| **Why it matters** | {issue['impact']} |",
+                  f"| **How we know** | {issue['checked']} |", f"| **Checked again** | {issue['again']} |", f"| **Why it matters** | {issue['impact']} |",
                   f"| **Until it is fixed** | {issue['until']} |", "", "```bash", issue["request"], "```", ""]
     return "\n".join(lines)
 

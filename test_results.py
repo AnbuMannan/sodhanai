@@ -12,9 +12,11 @@ import json
 import re
 import sys
 
+import blind_test
 import build_app
 import cowork_test
 import issues
+import recheck
 from build_report import load_labels, load_results
 from language_test import is_right, load_languages
 from normaliser import judge
@@ -61,6 +63,17 @@ labels = load_labels()
 order = build_app.blind_order()
 if len(set(order)) != 40 or sum(name.startswith("safe|") for name in order) != 20:
     problems.append("The blind test should have 20 plain clips and 20 helper clips")
+blind = load_results("blind")
+for listener in {row["listener"] for row in blind}:
+    if [row["clip"] for row in blind if row["listener"] == listener] != order:
+        problems.append(f"Blind test: the clips of {listener} do not match the test")
+if (blind_test.count(blind, False), blind_test.count(blind, True)) != ((14, 20), (20, 20)):
+    problems.append("Blind test: the README, RESULTS.md and report say 14 of 20 plain and 20 of 20 with the helper")
+for check, row in zip(recheck.build_checks(), load_results("recheck"), strict=True):
+    if (check["issue"], check["on"]) != (row["issue"], row["on"]) or row["now"] != f"{sum(map(check['right'], row['answers']))} of {len(row['answers'])}":
+        problems.append(f"Re-check of {row['issue']} on {row['on']}: the saved count is wrong")
+if any(row["verdict"] == "Looks fixed" for row in load_results("recheck")):
+    problems.append("A bug report looks fixed, but the pages say none do")
 failures = [(model, row["id"]) for model in ("flash", "v3") for row in load_results(model) if row["result"] == "fail"]
 problems += [f"No label for {model} {case}" for model, case in failures if (model, case) not in labels]
 helper = load_results("settings-safe")
