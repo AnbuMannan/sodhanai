@@ -7,6 +7,7 @@ compares the two. A Tamil speaker listened to all 67 failures of the main test t
 
 **[Open the app](https://anbumannan.github.io/sodhanai/app/)** |
 **[Answer the call](https://anbumannan.github.io/sodhanai/call/)** |
+**[You be the judge, in one minute](https://anbumannan.github.io/sodhanai/judge/)** |
 **[Play: You vs Saaras](https://anbumannan.github.io/sodhanai/play/)** |
 **[Check all your messages](https://anbumannan.github.io/sodhanai/messages/)** |
 **[Tips for developers](https://anbumannan.github.io/sodhanai/app/#tips)** |
@@ -17,6 +18,14 @@ compares the two. A Tamil speaker listened to all 67 failures of the main test t
 
 A wrong digit in a spoken account number or loan amount is a real problem for a bank, clinic or helpline.
 Sodhanai is for the Sarvam team, and for developers who need spoken numbers to be right. It is a stress test, **not a benchmark**.
+
+## You be the judge
+
+[![Three phone screens: hear a Tamil number, see that the voice slipped, then see all the results](docs/judge.png)](https://anbumannan.github.io/sodhanai/judge/)
+
+[Start here if you have one minute](https://anbumannan.github.io/sodhanai/judge/). Hear three clips, count the digits, and decide who slipped: the voice (Bulbul), the listener
+(Saaras), or nobody. That is how this whole test works: a wrong transcript alone does not say which side went wrong, so one Tamil speaker listened
+to all 67 failures. The voice slipped in 37, Saaras in 14, and in 16 the listener could not tell.
 
 ## Answer the call
 

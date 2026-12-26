@@ -155,11 +155,13 @@ a.btn { text-decoration:none; } .btn { display:inline-flex; gap:10px; align-item
 .tile { border-radius:22px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; gap:8px; color:#fff; text-decoration:none; } .tile.meena { --tone:#2b3aa6; } .tile strong { align-self:stretch; padding:14px 14px 0; font-size:17px; line-height:1.25; overflow-wrap:anywhere; } .tile .character { width:min(78%,132px); } .tile:hover strong { text-decoration:underline; } .tile:focus-visible { outline-color:var(--pen); }
 .pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .pair > div { border-radius:22px; padding:12px 12px 18px; display:grid; gap:4px; justify-items:center; align-content:start; text-align:center; } .pair .puzzled { background:var(--fail-soft); } .pair .happy { background:var(--pass); } .pair .character { width:76px; } .pair .play { width:68px; height:68px; margin-bottom:6px; } .pair .play svg { width:28px; } .pair strong { font-size:17px; }
 .dark { background:var(--ink); color:#fff; } .dark a:not(.btn) { color:#c5cffc; } .dark :focus-visible { outline-color:#fff; }
-.facts { display:grid; } .facts a { color:inherit; text-decoration:none; display:grid; grid-template-columns:104px minmax(0,1fr); gap:14px; align-items:center; padding:11px 0; border-top:1px solid var(--line); line-height:1.35; } .facts b { font-size:20px; line-height:1.15; white-space:nowrap; color:var(--pen); } .facts a:hover span { text-decoration:underline; }
+.facts { display:grid; } .facts > * { color:inherit; text-decoration:none; display:grid; grid-template-columns:104px minmax(0,1fr); gap:14px; align-items:center; padding:11px 0; border-top:1px solid var(--line); line-height:1.35; } .facts b { font-size:20px; line-height:1.15; white-space:nowrap; color:var(--pen); } .facts a:hover span { text-decoration:underline; }
 .more { display:block; border-bottom:1px solid var(--line); padding:0; } a.more { color:inherit; text-decoration:none; font-size:17px; font-weight:600; position:relative; padding:13px 34px 13px 2px; } .more > summary { display:block; position:relative; padding:13px 34px 13px 2px; list-style:none; } .more > summary::-webkit-details-marker { display:none; }
 .more > summary::after, a.more::after { content:"›"; position:absolute; right:8px; top:50%; font:700 28px/1 system-ui,sans-serif; color:var(--pen); transform:translateY(-55%); } .more[open] > summary::after { transform:translateY(-50%) rotate(90deg); } .more > .stack { padding:4px 0 24px; } .more .h3 b.n { color:var(--pen); font-size:20px; margin-right:12px; } .more .two.even { width:100%; }
 .shares { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; } .shares .btn { background:#fff; } @media (max-width:700px) { .shares { grid-template-columns:1fr 1fr; } .shares .btn:last-child:nth-child(odd) { grid-column:1/-1; } }
 /* Games: the caller on one side, the keypad on the other */
+.verdicts { grid-template-columns:1fr; } .verdicts button { min-height:58px; font-weight:600; font-size:17px; align-items:center; } .facts.wide > * { grid-template-columns:44px minmax(0,1fr) !important; }
+.fast { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 16px; padding:14px 20px; border-radius:16px; background:var(--pen-soft); color:var(--ink); text-decoration:none; } .fast strong { color:var(--pen); font-size:18px; } .fast span { grid-row:2; } .fast i { grid-row:1/3; grid-column:2; align-self:center; font:600 28px/1 sans-serif; color:var(--pen); }
 .game { max-width:920px; } .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; } .split .act .btn { width:100%; } .split .act small { width:100%; text-align:center; color:var(--muted); font-size:15px; }
 .top { display:flex; gap:16px; align-items:center; } .top h1 { font-size:22px; margin-right:auto; } .close { flex:none; width:44px; height:44px; border-radius:50%; background:var(--soft); display:grid; place-items:center; color:inherit; text-decoration:none; font-weight:700; } .score { display:flex; gap:14px; font-weight:600; } .score b { font-size:20px; }
 .end { font-size:clamp(24px,2.6vw,30px); } #final:focus, #paid:focus { outline:none; }
@@ -634,7 +636,47 @@ const saveMany = {
   test: () => { const ready = messages().filter(m => !m.gap && m.language === "ta-IN"); if (!ready.length) return notice(T("There are no complete Tamil messages to test.")); saveFile("my_sentences.txt", "text/plain", ready.map(m => m.better).join("\n") + "\n"); },
 };
 
+// ---------- You be the judge: three clips, each with a verdict from our own listener ----------
+const JUDGE = [["flash|digits-23", "speech", "Count the 7s. In Tamil, 7 sounds like “ezhu”.", "The voice slipped", "It was given seven 7s. Our listener heard 10 or 11."],
+  ["v3|digits-09", "transcript", "Count the zeros. In Tamil, 0 sounds like “poojyam”.", "Saaras slipped", "The voice said all ten zeros. Saaras wrote eight."],
+  ["safe|flash-digits-23-safe-run1", "none", "The first number again, spoken with our helper.", "Nobody slipped", "Our open source helper speaks small groups and checks each one, so all seven 7s are there."]];
+const VERDICT = { speech:"The voice", transcript:"Saaras", none:"Nobody" };
+const judge = { step:-1, picks:[] };  // step -1 is the first screen, 3 the last
+function judgeGo(d) {
+  if (VERDICT[d]) judge.picks[judge.step] = d;
+  else if (d === "start") Object.assign(judge, { step:0, picks:[] });
+  else judge.step++;
+  if (!VERDICT[d]) { audio.pause(); if (JUDGE[judge.step]) S.clip = JUDGE[judge.step][0]; }
+  draw(); toRound(); ($("#paid") || $("#play")).focus({ preventScroll:true });
+}
+const slips = label => Object.values(D.clips).filter(c => c.k === "case" && c.r === "fail" && (!label || c.l === label)).length;
+
 const PAGES = {
+  judge() {
+    if (judge.step < 0) return `<div class="stack">${banner("saaras", T("You be the judge"), T("Three clips. Who slipped, the voice or the listener?"), `<button class="btn" data-judge="start">${ICON.play}${T("Begin")}</button>`, T("About a minute. No Tamil needed."))}
+      <p class="text">${T("Bulbul gets a number and speaks it. Saaras listens and writes it down. If the two differ, somebody slipped. Count the digits, then decide who.")}</p></div>`;
+    if (judge.step === JUDGE.length) {
+      const link = `https://anbumannan.github.io/sodhanai/judge/${inTamil() ? "?ta" : ""}`, right = JUDGE.filter(([, answer], i) => judge.picks[i] === answer).length;
+      return `<div class="game stack">${gameTop(T("You be the judge"))}<div class="split"><div class="stack"><h2 class="end" tabindex="-1" id="paid">${T("You judged {0} of {1} right", right, JUDGE.length)}</h2>
+        <p>${T("We did the same for all {0} failures in our test, by ear.", slips())}</p>
+        <div class="facts"><div><b>${slips("speech")}</b><span>${T("the voice slipped")}</span></div><div><b>${slips("transcript")}</b><span>${T("Saaras slipped")}</span></div><div><b>${slips("unsure")}</b><span>${T("our listener could not tell")}</span></div>
+          <div><b>${T("{0} of {1}", ...D.blindResult.helper)}</b><span>${T("hard numbers right with our helper, and {0} without. One listener, blind", T("{0} of {1}", ...D.blindResult.plain))}</span></div></div>
+        ${act(`<a class="btn" href="#sheet">${T("See the evidence")}</a>`)}</div>
+      <div class="stack"><h2>${T("Check it yourself")}</h2><div class="facts wide">
+          <a href="#compare-issues"><b>9</b><span>${T("bug reports, each with the exact request to try")}</span></a>
+          <a href="#compare-products"><b>${proof().length}</b><span>${T("Sarvam products, each with code and saved results")}</span></a>
+          <a href="#compare-languages"><b>10</b><span>${T("Indian languages tested")}</span></a></div>
+        <p><a href="https://github.com/AnbuMannan/sodhanai">${T("Code and every result")}</a></p><p><a href="https://youtu.be/IxzvazG3eMk">${T("Watch the two-minute video")}</a></p>
+        <h2>${T("Share this")}</h2>${shares(`${T("Who slipped, the voice or the listener? Judge three Tamil number clips in about a minute.")} ${link}`, link)}
+        <p><button class="btn line" data-judge="start">${T("Start again")}</button></p>
+        <p class="small muted">${T("One person has checked these clips by ear so far. This is a stress test, not a benchmark.")}</p></div></div></div>`;
+    }
+    const [, answer, hint, title, why] = JUDGE[judge.step], pick = judge.picks[judge.step], given = digitsOf(clip().e), wrote = digitsOf(clip().h);
+    const row = (name, digits) => `<p><strong>${T(name)}</strong> <span class="muted">${T("{0} digits", digits.length)}</span></p>${changedPart(given, digits)}`;
+    return `<div class="game stack">${gameTop(T("Clip {0} of {1}", judge.step + 1, JUDGE.length))}<div class="split"><div class="stack">${talking("chittu", T("Listen"), T(hint), player(clip()))}${row("The voice should say", given)}${row("Saaras wrote", wrote)}</div>
+      <div class="stack">${pick ? `${receipt(answer === "transcript" ? "saaras" : "chittu", answer === "none", T(title), `<p>${T(why)}</p>`)}<p>${T(pick === answer ? "You agree with our listener." : "Our listener decided differently. Listen once more and count.")}</p>${act(`<button class="btn" data-judge="next">${T(judge.step === JUDGE.length - 1 ? "See the full picture" : "Next clip")}</button>`)}`
+        : `<h2>${T("Who slipped?")}</h2><div class="choices verdicts">${Object.entries(VERDICT).map(([k, name]) => `<button data-judge="${k}">${T(name)}</button>`).join("")}</div>`}</div></div></div>`;
+  },
   secret() {
     const about = more(T("How can it read any number?"), `<p class="text">${T("It joins ten short sounds, one for each digit, cut from saved recordings of Sarvam’s Bulbul v4 Flash. Every digit is its own sound, so none can be added or lost. It runs in your browser: no API call, no key and no cost for each number.")}</p>
       <p class="text">${T("A voice app can use the same idea for long account numbers, and let Bulbul speak the rest of the sentence. The digits sound less natural than a full sentence, so use it only for the number.")}</p>
@@ -668,7 +710,7 @@ const PAGES = {
         <p class="row"><a href="https://github.com/AnbuMannan/sodhanai#check-every-push">${T("How to test on every change")}</a> <a href="#tips">${T("Use it in your app")}</a></p>`)}</div>`;
   },
   call() {
-    if (call.phase === "intro") return `<div class="stack"><div class="scene banner hero"><div class="stack"><h1>${T("Answer the call")}</h1><p>${T("A voice app reads out your bill. Type the long number, then pay.")}</p>${act(`<button class="btn" data-call="start">${ICON.play}${T("Start")}</button>`, T("Four calls, about 3 minutes"))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi"].map(name => character(name)).join("")}</div></div>
+    if (call.phase === "intro") return `<div class="stack"><div class="scene banner hero"><div class="stack"><h1>${T("Answer the call")}</h1><p>${T("A voice app reads out your bill. Type the long number, then pay.")}</p>${act(`<button class="btn" data-call="start">${ICON.play}${T("Begin")}</button>`, T("Four calls, about 3 minutes"))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi"].map(name => character(name)).join("")}</div></div>
       <p class="text">${T("The voice speaks Tamil. The long number comes first, then the amount and the date. Every key shows how its digit sounds.")}</p>
       <p class="small muted text">${T("The callers and bills are made up, and nothing is called or paid. Please do not type a real account number.")}</p></div>`;
     if (call.phase === "end") { const link = `https://anbumannan.github.io/sodhanai/call/${inTamil() ? "?ta" : ""}`;
@@ -698,6 +740,7 @@ const PAGES = {
     const passed = cases("flash").filter(([, c]) => c.r === "pass").length;
     return `<div class="scene banner hero"><div class="stack"><h1>${T("Can you hear every digit?")}</h1><p>${T("Three quick Tamil listening games.")}</p>
         ${act(`<a class="btn" href="#call">${ICON.play}${T("Play now")}</a>`, T("About 3 minutes. No login."))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi", "chittu"].map(name => character(name)).join("")}</div></div>
+      <a class="fast" href="#judge"><strong>${T("Only have a minute? You be the judge")}</strong><span>${T("Hear three clips and decide who slipped, the voice or the listener.")}</span><i aria-hidden="true">›</i></a>
       <div class="two"><div class="stack"><h2>${T("Pick a game")}</h2><div class="tiles">${[["call", "meena", "Answer the call"], ["secret", "chittu", "Secret number"], ["play", "saaras", "You vs Saaras"]].map(([page, who, name]) => `<a class="scene tile ${who}" href="#${page}"><strong>${T(name)}</strong>${character(who)}</a>`).join("")}</div></div>
         <section class="panel dark"><h2>${T("Building a voice app?")}</h2><p>${T("Paste your messages and see which ones need care. Free, no key.")}</p><p><a class="btn" href="#messages">${T("Check my messages")}</a></p><p><a href="#try">${T("Or just one sentence")}</a></p></section></div>
       <div class="two"><div class="stack"><h2>${T("Hear the difference")}</h2><p>${T("Bulbul was given seven 7s. Count what you hear.")}</p>${difference()}</div>
@@ -1182,6 +1225,7 @@ document.addEventListener("click", event => {
     await navigator.clipboard.writeText(text); el.textContent = T("Copied");
   });
   if (d.call) return callGo(d.call);
+  if (d.judge) return judgeGo(d.judge);
   if (d.game === "new") { if (game.answers.length) game.friend = null; newGame(); draw(); toRound(); return $("#play").focus({ preventScroll:true }); }
   if (d.game === "next") {
     game.typed = ""; game.checked = false; audio.pause();
@@ -1270,7 +1314,7 @@ document.addEventListener("keydown", event => {
 
 function route() {
   const [page, ...rest] = location.hash.slice(1).split("-"), tab = rest[0], language = rest.at(-1);
-  S.page = NAV[page] || ["call", "messages", "secret"].includes(page) ? page : "start"; if (page === "call" && call.phase === "end") call.phase = "intro"; if (["ta", "en"].includes(language)) { S.lang = language; try { localStorage.setItem("sodhanai-lang", language); } catch {} } if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
+  S.page = NAV[page] || ["call", "messages", "secret", "judge"].includes(page) ? page : "start"; if (page === "call" && call.phase === "end") call.phase = "intro"; if (["ta", "en"].includes(language)) { S.lang = language; try { localStorage.setItem("sodhanai-lang", language); } catch {} } if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
   if (page === "listen" && (tab === "quick" || tab === "blind")) { S.queue = "blind"; S.quick = tab === "quick"; }
   if (S.page === "listen" && S.queue === "blind") S.clip = "";  // start at the first clip without an answer
   if (S.page === "play" && tab?.[0] === "c" && game.friend?.code !== tab.slice(1)) { game.friend = readChallenge(tab.slice(1)); if (game.friend) Object.assign(game, { clips:[], answers:[], typed:"", checked:false }); }
@@ -1280,6 +1324,7 @@ function route() {
     if (number && (number !== secret.number || !secret.from)) { Object.assign(secret, { from:true, phase:"ring", guess:"", show:false, tries:0 }); setSecret(number); }
     else if (!number && !secret.number) setSecret(randomNumber());
   }
+  if (S.page === "judge") { if (judge.step === JUDGE.length) judge.step = -1; else if (judge.step >= 0) S.clip = JUDGE[judge.step][0]; }
   S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
   if (tab === "back" && $("#back")) { $("#back").open = true; $("#back").scrollIntoView(); }
 }

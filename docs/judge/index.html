@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You be the judge: who slipped?</title>
+<meta name="description" content="Hear three Tamil number clips and decide who slipped, the voice or the listener. About a minute, no Tamil needed.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://anbumannan.github.io/sodhanai/judge/">
+<meta property="og:title" content="You be the judge: who slipped, the voice or the listener?">
+<meta property="og:description" content="Three Tamil number clips, about a minute. Count the digits, give your verdict, then see the evidence.">
+<meta property="og:image" content="https://anbumannan.github.io/sodhanai/judge/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three phone screens: hear a clip, see that the voice slipped, then see every result">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+body { margin:0; min-height:100vh; display:grid; place-content:center; justify-items:start; gap:18px; padding:24px; font:18px/1.5 "Anek Tamil","Nirmala UI",system-ui,sans-serif; color:#17191f; }
+h1 { margin:0; font-size:32px; line-height:1.15; max-width:18ch; } p { margin:0; }
+a { background:#1f3fd6; color:#fff; padding:12px 22px; border-radius:8px; font-weight:600; text-decoration:none; }
+</style>
+<!-- A link that shows its own picture when it is shared, then opens the judge page. /judge/?ta opens it in Tamil. -->
+<script>location.replace("../app/#judge" + (new URLSearchParams(location.search).has("ta") ? "-ta" : ""));</script>
+</head>
+<body>
+<h1>You be the judge: who slipped, the voice or the listener?</h1>
+<p>Three Tamil number clips, about a minute.</p>
+<a href="../app/#judge">Start</a>
+</body>
+</html>
