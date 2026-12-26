@@ -176,6 +176,17 @@ def save_page(results, model, language, folder):
     return path
 
 
+def summary(results):
+    """A short table in Markdown, for a GitHub check."""
+    def cell(text):
+        return " ".join(html.escape(text).replace("|", "&#124;").split())
+
+    right = sum(r["result"] in ("pass", "alike") for r in results)
+    lines = [f"### Sodhanai: {right} of {len(results)} came back right", "", "| Result | Given | Heard |", "|---|---|---|"]
+    lines += [f"| {VERDICTS[r['result']]} | {cell(r['given'])} | {cell(r['heard'])} |" for r in results]
+    return "\n".join(lines + ["", "Bulbul or Saaras can be the one that is wrong, so listen to the clips before you decide.", ""])
+
+
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your sentences - Sodhanai</title><style>
 body{font:17px/1.5 "Anek Tamil","Nirmala UI","Noto Sans",system-ui,sans-serif;color:#17191f;max-width:820px;margin:auto;padding:24px 16px}
@@ -204,6 +215,9 @@ def main():
     parser.add_argument("--helper", action="store_true", help="try safe_numbers.py on the sentences that change")
     parser.add_argument("--go", action="store_true", help="run it, after you have seen the cost")
     parser.add_argument("--out", type=Path, default=ROOT / "private" / "own")
+    parser.add_argument("--strict", action="store_true", help="end with an error if a number changed, for automatic checks")
+    parser.add_argument("--max-rupees", type=float, help="stop before sending anything if the estimate is higher")
+    parser.add_argument("--summary", type=Path, help="also add a short table to this Markdown file")
     args = parser.parse_args()
     try:
         rows = read_sentences(args.file.read_text(encoding="utf-8"))
@@ -213,6 +227,8 @@ def main():
     print(f"{cost['count']} {'sentence' if cost['count'] == 1 else 'sentences'}, {cost['new']} new, up to {2 * cost['new']} API calls, about ₹{cost['cost']:.2f} before GST")
     if cost["helper"]:
         print(f"The helper runs only on sentences that change. It could add up to ₹{cost['helper']:.2f}")
+    if args.max_rupees is not None and cost["cost"] + cost["helper"] > args.max_rupees:
+        sys.exit(f"Stopped: this could cost more than ₹{args.max_rupees:g}. Nothing was sent.")
     if not args.go:
         return print("Add --go to run it.")
     results = run(rows, args.model, args.language, args.helper)
@@ -221,6 +237,12 @@ def main():
         if "helped" in r:
             print(f"   with our helper, {VERDICTS[r['helped']['result']].lower()}: {r['helped']['heard']}")
     print(f"Saved: {save_page(results, args.model, args.language, args.out)}")
+    if args.summary:
+        with open(args.summary, "a", encoding="utf-8") as file:
+            file.write(summary(results))
+    bad = sum(r["result"] in ("fail", "error") for r in results)
+    if args.strict and bad:
+        sys.exit(f"{bad} of {len(results)} did not come back right. Listen to the clips, or see safe_numbers.py for long numbers.")
 
 
 if __name__ == "__main__":

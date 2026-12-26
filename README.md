@@ -24,7 +24,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | **Checked by ear** | All 67 failures from Bulbul v4 Flash and v3, and a [blind test](#what-you-can-use-today) of 40 clips with and without our helper |
 | **10 languages** | Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia |
 | **11 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents, Cowork ([where each is used](#eleven-sarvam-products)) |
-| **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed |
+| **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed. [A GitHub Action](#check-every-push) can do it on every push |
 | **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it. After a model update, `python recheck.py` tries all nine again and says which look fixed. None did on Dec 26 |
 | **For developers** | [Check a sentence](https://anbumannan.github.io/sodhanai/app/#try) or [compare what came back](https://anbumannan.github.io/sodhanai/app/#try-back), free in the browser. [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and an [installable helper](#what-you-can-use-today) |
 | **In Tamil too** | [Start, Try it, Tips](https://anbumannan.github.io/sodhanai/app/#start-ta) and the [blind test](https://anbumannan.github.io/sodhanai/app/#listen-blind-ta) can be read in Tamil |
@@ -99,6 +99,36 @@ python own_test.py my_sentences.txt --helper --go    # also tries our helper on 
 
 The page plays each clip, shows what came back and marks what changed. With `--helper`, a sentence that changed is recorded again
 with [safe_numbers.py](safe_numbers.py), and you can play both. You can do the same on the app's **Run** page.
+
+### Check every push
+
+If your project is on GitHub, it can test your sentences by itself whenever they change. Save your Sarvam key as a repository
+secret named `SARVAM_API_KEY`, then add this file as `.github/workflows/voice.yml`:
+
+```yaml
+name: Voice numbers
+on:
+  push:
+    paths: [my_sentences.txt]
+permissions:
+  contents: read
+jobs:
+  numbers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: AnbuMannan/sodhanai@main
+        with:
+          file: my_sentences.txt
+          api-key: ${{ secrets.SARVAM_API_KEY }}
+          max-rupees: 5
+```
+
+The check fails if a number changed, shows a table, and keeps the clips so you can listen. It stops before sending anything if the
+estimate is above `max-rupees`, and sentences it has already tested cost nothing. Without a key it only shows the cost.
+So far we have tested it with pretend services and without a key, not yet with a real key on GitHub.
+
+### Good to know
 
 - **Scoring in Tamil:** if the sentence has numbers, all of them must come back the same. ₹5,00,000 and ஐந்து லட்சம் are equal, and so
   are 6:45 and 6 மணி 45 நிமிடம். Without numbers, the whole sentence must match. Text after a `|` sign says exactly what must come back.

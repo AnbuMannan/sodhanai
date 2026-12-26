@@ -33,3 +33,19 @@ jobs:
         run: python test_numbers.py
       - name: Saved scores, labels and clips
         run: python test_results.py
+  action:
+    name: The action other projects use
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Without a key it only shows the cost
+        uses: ./
+        with:
+          file: example_sentences.txt
+      - name: A wrong file name fails
+        id: wrong
+        continue-on-error: true
+        uses: ./
+        with:
+          file: not-here.txt
+      - run: test "${{ steps.wrong.outcome }}" = failure

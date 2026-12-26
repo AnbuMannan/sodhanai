@@ -1,0 +1,70 @@
+# Use Sodhanai in another project: check that Bulbul says your numbers correctly, on every push.
+# How to add it: https://github.com/AnbuMannan/sodhanai#check-every-push
+name: Sodhanai voice number check
+description: Sarvam's Bulbul speaks your sentences, Saaras writes them down, and the check fails if a number changed.
+author: Anbalagan Mannan
+branding:
+  icon: volume-2
+  color: blue
+inputs:
+  file:
+    description: Text file with one sentence on each line
+    required: true
+  api-key:
+    description: Your Sarvam API key, from a repository secret. Without it, only the cost is shown.
+    default: ""
+  language:
+    description: Language code, such as ta-IN or hi-IN
+    default: ta-IN
+  model:
+    description: flash (Bulbul v4 Flash) or v3
+    default: flash
+  max-rupees:
+    description: Stop before sending anything if the estimate is higher than this
+    default: "5"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+    - shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+      run: python -m pip install -q -r "$ACTION/requirements.txt"
+    # Sentences that were tested before are kept, so only new or changed ones cost anything
+    - id: saved
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ github.action_path }}/cache
+        key: sodhanai-${{ inputs.model }}-${{ inputs.language }}-${{ hashFiles(inputs.file) }}
+        restore-keys: sodhanai-${{ inputs.model }}-${{ inputs.language }}-
+    - shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+        SARVAM_API_KEY: ${{ inputs.api-key }}
+        FILE: ${{ inputs.file }}
+        LANGUAGE_CODE: ${{ inputs.language }}
+        MODEL: ${{ inputs.model }}
+        MOST: ${{ inputs.max-rupees }}
+        PYTHONUTF8: "1"
+      run: |
+        set -- "$FILE" --language "$LANGUAGE_CODE" --model "$MODEL"
+        if [ -z "$SARVAM_API_KEY" ]; then
+          echo "::warning::No Sarvam key, so nothing was tested. This only shows the cost."
+          python "$ACTION/own_test.py" "$@"
+        else
+          python "$ACTION/own_test.py" "$@" --go --strict --max-rupees "$MOST" --summary "$GITHUB_STEP_SUMMARY" --out "$RUNNER_TEMP/sodhanai"
+        fi
+    - if: always() && inputs.api-key != '' && steps.saved.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ github.action_path }}/cache
+        key: sodhanai-${{ inputs.model }}-${{ inputs.language }}-${{ hashFiles(inputs.file) }}
+    - if: always() && inputs.api-key != ''
+      uses: actions/upload-artifact@v7
+      with:
+        name: sodhanai-${{ inputs.model }}-${{ inputs.language }}
+        path: ${{ runner.temp }}/sodhanai
+        if-no-files-found: ignore
+        overwrite: true

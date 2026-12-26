@@ -376,6 +376,7 @@ Without `--go` (or `--plan` for the first one), these show the cost or try a few
 | `token_factory.py` | Token Factory calls: chat with Sarvam 105B, and decisions with Sarvam Prism |
 | `normaliser.py` | Makes spoken and heard text comparable |
 | `own_test.py` | Tests your own sentences and makes a results page |
+| `action.yml`, `example_sentences.txt` | Lets other GitHub projects run that test on every push |
 | `numbers.js` | The same number checker for the Try it page |
 | `test_*.py` | Free checks of the checker, the helper, your-own-sentences and the published results |
 | `runner.py` | Runs the cases and prints pass or fail |
