@@ -62,15 +62,23 @@ def pretend_speak(text, model, preprocess, language, speaker):
 
 spoken = {}
 own_test.speak = pretend_speak
-own_test.transcribe = lambda audio, model, language: spoken[audio].replace("7777777", "7777777777")
-own_test.speak_safely = lambda text, model, language: (next(p for p, t in spoken.items() if "1234" in t),
-                                                       [{"group": "777", "ok": True}, {"group": "7777", "ok": True}])
+own_test.transcribe = lambda audio, model, language: {"எண் 7777777.": "எண் 7777777777."}.get(spoken[audio], spoken[audio])
+
+
+def pretend_helper(text, model, language):
+    audio = pretend_speak("எண் 777 7777", model, True, language, None)
+    return audio, [{"group": "777", "ok": True}, {"group": "7777", "ok": True}]
+
+
+own_test.speak_safely = pretend_helper
 rows = own_test.read_sentences("எண் 1234.\n\nஎண் 7777777.\n<script>alert(1)</script> எண் 5 | 5\nerror 1\n")
 results = own_test.run(rows, "flash", "ta-IN", helper=True)
 if [r["result"] for r in results] != ["pass", "fail", "pass", "error"]:
     problems.append(f"Pretend run: {[r['result'] for r in results]}")
 if [("helped" in r) for r in results] != [False, True, False, False]:
     problems.append("The helper must run only on the sentence that changed")
+if results[1]["helped"]["result"] != "pass":
+    problems.append("The helper's clip was scored wrongly")
 page = own_test.save_page(results, "flash", "ta-IN", folder / "page").read_text(encoding="utf-8")
 if "<script>" in page or "<mark>7777777777" not in page or len(list((folder / "page").glob("*.wav"))) != 4 or "With our helper" not in page:
     problems.append("The results page is wrong")
