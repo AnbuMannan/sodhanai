@@ -52,8 +52,9 @@ This counts every long number we have spoken without the helper, on both Bulbul 
 | A digit four or more times in a row, or only two different digits | 1000 0000 0001 | **41 of 110** |
 
 - So save the helper for the last two kinds. `needs_care()` in [safe_numbers.py](safe_numbers.py) tells you which kind you have.
-- These were scored from transcripts, not by ear. A few numbers were spoken many times, so read this as a pattern and not a rate.
+- Except for the two misses below, these rows count transcripts, not listening. A few numbers were spoken many times, so read this as a pattern and not a rate.
 - With three in a row, v4 Flash got 8 of 10 right and v3 got all 10. On v4 Flash, one number gained an extra 2 and one had a digit changed.
+  A listener who had seen the transcripts heard the same two mistakes, so they are Bulbul's and not Saaras's.
   Each was spoken once, so this is too little to rank the models.
 
 Run it with `python ordinary_test.py`, and add `--v3` for that model. Results are in [results/ordinary.jsonl](results/ordinary.jsonl),

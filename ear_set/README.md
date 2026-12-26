@@ -1,12 +1,12 @@
 # Tamil clips judged by a person
 
-112 short Tamil clips, each with the sentence, the sound, what Saaras v4 wrote, and whether the **voice** said it correctly.
+114 short Tamil clips, each with the sentence, the sound, what Saaras v4 wrote, and whether the **voice** said it correctly.
 [clips.csv](clips.csv) opens in Excel, Google Sheets or any code. Made by `ear_set.py` from the saved results.
 
 | The voice was | Clips | Use them to |
 |---|---|---|
 | Right | 53 | Test speech to text. Saaras v4 wrote 28 of these wrong |
-| Wrong | 43 | Test whether a checker notices a wrong voice |
+| Wrong | 45 | Test whether a checker notices a wrong voice |
 | Unsure | 16 | Leave out, or listen again |
 
 ## Test a speech-to-text model

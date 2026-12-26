@@ -15,7 +15,7 @@ says which reports look fixed. Add `--bulbul MODEL --voice SPEAKER` to try anoth
 | **Product** | Bulbul v4 Flash |
 | **Given** | பதிவு எண் 7777777. |
 | **Got back** | பதிவு எண் 7777777777. |
-| **How often** | A listener heard 10 to 11 sevens. In five more recordings, 2 of 5 came back right. For 1111 2222 3333 4444 it was 0 of 5. In a blind test, a listener heard an extra 1 in both v4 Flash recordings of it. Ordinary numbers did not do this: 20 of 20 came back right. |
+| **How often** | A listener heard 10 to 11 sevens. In five more recordings, 2 of 5 came back right. For 1111 2222 3333 4444 it was 0 of 5. In a blind test, a listener heard an extra 1 in both v4 Flash recordings of it. Three in a row can be enough: a listener heard four 2s in 32226468. Ordinary numbers did not do this: 20 of 20 came back right. |
 | **How we know** | First clip and the blind test by ear. The five more recordings by transcript. |
 | **Checked again** | Dec 26: 1 of 5 right on Bulbul v4 Flash. |
 | **Why it matters** | A customer hears a wrong account or phone number, with no warning. |

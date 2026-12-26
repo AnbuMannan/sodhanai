@@ -90,7 +90,7 @@ def reports():
          "given": sevens["spoken_text"], "got": sevens["heard"],
          "seen": f"A listener heard 10 to 11 sevens. In five more recordings, {takes('digits-23')} came back right. "
                  f"For 1111 2222 3333 4444 it was {takes('digits-08')}. "
-                 f"In a blind test, a listener heard an extra 1 in both v4 Flash recordings of it. Ordinary numbers did not do this: {right(load_results('ordinary'))} came back right.",
+                 f"In a blind test, a listener heard an extra 1 in both v4 Flash recordings of it. Three in a row can be enough: a listener heard four 2s in 32226468. Ordinary numbers did not do this: {right(load_results('ordinary'))} came back right.",
          "checked": "First clip and the blind test by ear. The five more recordings by transcript.",
          "impact": "A customer hears a wrong account or phone number, with no warning.",
          "until": "Speak up to four digits at a time and check each group (safe_numbers.py).",

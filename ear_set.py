@@ -15,7 +15,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 SITE = "https://anbumannan.github.io/sodhanai/app/"
 VOICE = {"speech": "wrong", "transcript": "right", "right": "right", "unsure": "unsure"}
-SOURCES = {"case": "Bulbul", "repeat": "Bulbul", "safe": "Bulbul with safe_numbers.py", "human": "person"}
+SOURCES = {"case": "Bulbul", "repeat": "Bulbul", "safe": "Bulbul with safe_numbers.py", "ordinary": "Bulbul", "human": "person"}
 RESULTS = {"pass": "right", "alike": "sounds alike", "fail": "wrong"}
 
 
@@ -26,7 +26,8 @@ def rows():
         if clip["k"] not in SOURCES or not (clip["l"] or clip["k"] == "human"):
             continue
         group, name = key.split("|")
-        case = cases[re.search(r"(money|datetime|digits|places|tanglish|kural)-\d+(-(roman|mixed))?", name)[0]]
+        found = re.search(r"(money|datetime|digits|places|tanglish|kural)-\d+(-(roman|mixed))?", name)
+        case = cases[found[0]] if found else {"category": "digits", "spoken_text": clip["e"], "accepted_answers": [build_app.digits(clip["e"])]}
         table.append({
             "clip": f"{group}-{name}", "audio": SITE + clip["a"], "source": SOURCES[clip["k"]],
             "bulbul": "" if clip["k"] == "human" else "v3" if "v3" in key else "v4-flash", "category": case["category"],

@@ -111,3 +111,5 @@ safe-flash-digits-23-safe-run1,https://anbumannan.github.io/sodhanai/app/audio/s
 safe-flash-digits-23-safe-run2,https://anbumannan.github.io/sodhanai/app/audio/safe-flash-digits-23-safe-run2.mp3,Bulbul with safe_numbers.py,v4-flash,digits,பதிவு எண் 7777777.,7777777,right,பதிவு எண் 7777777.,right,
 safe-v3-digits-23-safe-run1,https://anbumannan.github.io/sodhanai/app/audio/safe-v3-digits-23-safe-run1.mp3,Bulbul with safe_numbers.py,v3,digits,பதிவு எண் 7777777.,7777777,right,பதிவு எண் 7777777.,right,
 safe-v3-digits-23-safe-run2,https://anbumannan.github.io/sodhanai/app/audio/safe-v3-digits-23-safe-run2.mp3,Bulbul with safe_numbers.py,v3,digits,பதிவு எண் 7777777.,7777777,right,பதிவு எண் 7777777.,right,
+ordinary-three-2,https://anbumannan.github.io/sodhanai/app/audio/ordinary-three-2.mp3,Bulbul,v4-flash,digits,உங்கள் ஆர்டர் எண் 32226468.,32226468,wrong,உங்கள் ஆர்டர் எண் 322226468.,wrong,Four 2s spoken instead of three
+ordinary-three-9,https://anbumannan.github.io/sodhanai/app/audio/ordinary-three-9.mp3,Bulbul,v4-flash,digits,உங்கள் கணக்கு எண் 4721 5399 9310.,472153999310,wrong,உங்கள் கணக்கு எண் 472153999110.,wrong,Ends in 110 instead of 310
