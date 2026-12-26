@@ -24,7 +24,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 # file: which field holds the score of the whole clip
 SCORED = {"flash": "result", "v3": "result", "human": "result", "repeat": "result", "workaround": "result",
-          "settings-listen": "result", "settings-speak": "result", "settings-safe": "whole_result"}
+          "settings-listen": "result", "settings-speak": "result", "settings-safe": "whole_result", "ordinary": "result"}
 
 problems = []
 answers = {case["id"]: case["accepted_answers"] for case in load_cases()}
@@ -32,7 +32,7 @@ answers = {case["id"]: case["accepted_answers"] for case in load_cases()}
 checked = 0
 for name, field in SCORED.items():
     for row in load_results(name):
-        accepted = row.get("accepted_answers") or answers[row["case_id"]]
+        accepted = row.get("accepted_answers") or ([re.sub(r"\D", "", row["number"])] if "number" in row else answers[row["case_id"]])
         now = judge(row.get("heard") or row["output"], accepted)
         checked += 1
         if now != row[field]:

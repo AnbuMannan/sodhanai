@@ -31,7 +31,6 @@
  "Bulbul skipped ¾ in all 6 recordings. Written as முக்கால், it was right in all 6.": "6 பதிவுகளிலும் Bulbul ¾ குறியைச் சொல்லாமல் விட்டது. முக்கால் என்று எழுதியபோது 6 பதிவுகளும் சரியாக வந்தன.",
  "AM or PM": "AM அல்லது PM",
  "Neither reached the transcript in our 6 recordings. With காலை and மதியம், all 6 were right.": "எங்கள் 6 பதிவுகளில் AM, PM எதுவும் எழுத்தில் வரவில்லை. காலை, மதியம் என்று எழுதியபோது 6 பதிவுகளும் சரியாக வந்தன.",
- "A long number: {0}": "நீண்ட எண்: {0}",
  "Speak it in {0} short pieces and check each one: {1}": "இதை {0} சிறு பகுதிகளாகப் பேச வைத்து, ஒவ்வொன்றையும் சரிபாருங்கள்: {1}",
  "A large amount": "பெரிய தொகை",
  "₹10,05,00,050 came back as ₹10,05,50,000, even from a human voice. Listen to amounts this long before you use them.": "மனிதக் குரலில் சொன்னபோதும் ₹10,05,00,050 என்பது ₹10,05,50,000 என்று வந்தது. இவ்வளவு பெரிய தொகைகளைப் பயன்படுத்தும் முன் கேட்டுப் பாருங்கள்.",
@@ -50,8 +49,6 @@
  "{0} of {1}": "{1}-இல் {0}",
  "Write fractions and times in Tamil words": "பின்னங்களையும் நேரத்தையும் தமிழ்ச் சொற்களில் எழுதுங்கள்",
  "In words, {0} recordings came back right. With the signs, {1} did. Our helper makes this change for you.": "சொற்களில் எழுதியபோது சரியாக வந்த பதிவுகள்: {0}. குறிகளுடன் எழுதியபோது: {1}. எங்கள் helper code இந்த மாற்றத்தை உங்களுக்காகச் செய்யும்.",
- "Speak long numbers in small groups": "நீண்ட எண்களைச் சிறு பகுதிகளாகப் பேச வையுங்கள்",
- "For account, card and phone numbers, speak up to four digits at a time, check each group with Saaras, then join the audio. Whole clips that came back right went from {0} to {1}. Long runs of zeros still need a check by ear.": "கணக்கு, அட்டை, தொலைபேசி எண்களை ஒரு நேரத்தில் நான்கு இலக்கங்கள் வரை பேச வையுங்கள். ஒவ்வொரு பகுதியையும் Saaras கொண்டு சரிபார்த்து, பிறகு ஒலியை இணையுங்கள். முழுப் பதிவும் சரியாக வந்தது முன்பு {0}, இப்போது {1}. தொடர்ந்து பல பூஜ்யங்கள் வந்தால், காதால் கேட்டுச் சரிபாருங்கள்.",
  "Get safe_numbers.py": "safe_numbers.py-ஐப் பெறுங்கள்",
  "see every result": "எல்லா முடிவுகளையும் பாருங்கள்",
  "Ask Saaras for the exact words when they matter": "சொன்ன சொற்கள் அப்படியே வேண்டும்போது verbatim முறையைப் பயன்படுத்துங்கள்",
@@ -122,5 +119,12 @@
  "Sarvam products used": "Sarvam தயாரிப்புகள்",
  "bug reports Sarvam can reproduce": "Sarvam மீண்டும் சோதிக்கக்கூடிய பிழை அறிக்கைகள்",
  "This is a stress test, not a benchmark.": "இது கடினமான சோதனை, benchmark அல்ல.",
- "Watch the two-minute video": "இரண்டு நிமிட வீடியோவைப் பாருங்கள்"
+ "Watch the two-minute video": "இரண்டு நிமிட வீடியோவைப் பாருங்கள்",
+ "A number with repeated digits: {0}": "ஒரே இலக்கம் திரும்பத் திரும்ப வரும் எண்: {0}",
+ "Ordinary number: {0}": "சாதாரண எண்: {0}",
+ "No digit is repeated many times, so speak it normally. All {0} ordinary numbers in our test came back right. Listen once to be sure.": "எந்த இலக்கமும் அதிகம் திரும்ப வரவில்லை, எனவே வழக்கம்போலப் பேச வையுங்கள். எங்கள் சோதனையில் {0} சாதாரண எண்களும் சரியாக வந்தன. உறுதி செய்ய ஒருமுறை கேளுங்கள்.",
+ "Speak repeated digits in small groups": "திரும்பத் திரும்ப வரும் இலக்கங்களைச் சிறு பகுதிகளாகப் பேச வையுங்கள்",
+ "When a digit repeats, as in 7777777 or 1000 0000 0001, speak up to four digits at a time, check each group with Saaras, then join the audio. Whole clips that came back right went from {0} to {1}. Long runs of zeros still need a check by ear. Ordinary numbers need no help: {2} came back right.": "7777777, 1000 0000 0001 போல ஒரே இலக்கம் திரும்பத் திரும்ப வந்தால், ஒரு நேரத்தில் நான்கு இலக்கங்கள் வரை பேச வையுங்கள். ஒவ்வொரு பகுதியையும் Saaras கொண்டு சரிபார்த்து, பிறகு ஒலியை இணையுங்கள். முழுப் பதிவும் சரியாக வந்தது முன்பு {0}, இப்போது {1}. தொடர்ந்து பல பூஜ்யங்கள் வந்தால், காதால் கேட்டுச் சரிபாருங்கள். சாதாரண எண்களுக்கு இது தேவையில்லை: {2} சரியாக வந்தன.",
+ "The good news: ordinary numbers do well. {0} of {1} came back right.": "நல்ல செய்தி: சாதாரண எண்கள் நன்றாக வருகின்றன. {1}-இல் {0} சரியாக வந்தன.",
+ "See which numbers need care": "எந்த எண்களில் கவனம் தேவை என்று பாருங்கள்"
 }

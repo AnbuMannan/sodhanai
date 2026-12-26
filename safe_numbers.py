@@ -42,6 +42,16 @@ def rewrite(text):
     return re.sub(r"\b(\d{1,2}):(\d\d) ?(AM|PM)\b", _time_in_tamil, text, flags=re.I)
 
 
+def needs_care(text):
+    """True if the text has a long number with a digit three or more times in a row, or with only two different digits.
+
+    In our saved results, 40 of 42 other long numbers came back right without help, against 41 of 110 of these.
+    We have not tested exactly three in a row, so it is counted here to be safe.
+    """
+    numbers = (re.sub(r"\D", "", ascii_digits(n)) for n in LONG_NUMBER.findall(text))
+    return any(re.search(r"(\d)\1\1", n) or len(set(n)) <= 2 for n in numbers)
+
+
 def digit_groups(number):
     """'1111 2222' -> ['1111', '2222'] and '7777777' -> ['777', '7777']"""
     groups = []

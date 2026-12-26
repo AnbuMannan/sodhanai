@@ -12,7 +12,7 @@ results. Tested on Dec 25, 2026. Speech changes between recordings, so one try m
 | **Product** | Bulbul v4 Flash |
 | **Given** | பதிவு எண் 7777777. |
 | **Got back** | பதிவு எண் 7777777777. |
-| **How often** | A listener heard 10 to 11 sevens. In five more recordings, 2 of 5 came back right. For 1111 2222 3333 4444 it was 0 of 5. |
+| **How often** | A listener heard 10 to 11 sevens. In five more recordings, 2 of 5 came back right. For 1111 2222 3333 4444 it was 0 of 5. Ordinary numbers did not do this: 20 of 20 came back right. |
 | **How we know** | First clip by ear. The five more recordings by transcript. |
 | **Why it matters** | A customer hears a wrong account or phone number, with no warning. |
 | **Until it is fixed** | Speak up to four digits at a time and check each group (safe_numbers.py). |

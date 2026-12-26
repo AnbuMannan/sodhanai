@@ -91,7 +91,8 @@ The hardest numbers were tested in ten Indian languages too.</p>
 <section id="fix">
 <h2>What can developers do today?</h2>
 <p>The short version, with code to copy, is on the <a href="app/#tips">Tips page</a>.</p>
-<h3>1. Speak long numbers in small groups</h3>
+<h3>1. Speak repeated digits in small groups</h3>
+<p><strong>Ordinary numbers do well:</strong> all 20 made-up account, phone and order numbers came back right on v4 Flash. <a href="app/#compare-ordinary">See which numbers need care</a>.</p>
 <p>Bulbul and Saaras both lose count in long runs of the same digit. So our helper, <a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">safe_numbers.py</a>, speaks up to four digits at a time, checks each group with Saaras, records a wrong group again, and joins the audio.</p>
 <div class="scroll"><table id="fixes"></table></div>
 <p>Saaras heard every group correctly in all 20 clips, within four tries. The table is stricter: it asks Saaras to write the whole joined clip, as in our other tests. There it still miscounts the zeros, even though it had just heard each group of zeros correctly. So use the group checks, not one transcript of the whole clip.</p>

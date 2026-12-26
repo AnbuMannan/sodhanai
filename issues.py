@@ -76,7 +76,7 @@ def build():
         {"id": "repeated-digits", "title": "Extra digits when one digit repeats", "product": "Bulbul v4 Flash",
          "given": sevens["spoken_text"], "got": sevens["heard"],
          "seen": f"A listener heard 10 to 11 sevens. In five more recordings, {takes('digits-23')} came back right. "
-                 f"For 1111 2222 3333 4444 it was {takes('digits-08')}.",
+                 f"For 1111 2222 3333 4444 it was {takes('digits-08')}. Ordinary numbers did not do this: {right(load_results('ordinary'))} came back right.",
          "checked": "First clip by ear. The five more recordings by transcript.",
          "impact": "A customer hears a wrong account or phone number, with no warning.",
          "until": "Speak up to four digits at a time and check each group (safe_numbers.py).",

@@ -36,7 +36,9 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 3. **It is not only Tamil.** The same number came back wrong in all ten languages. A date and ₹25,50,000 came back right in all ten.
 4. **Both Bulbul models skip the ¾ sign, and AM and PM go missing.** Written in Tamil words, they came back right
    all 12 times.
-5. **Much of it works well.** Amounts, dates and place names mostly passed, and Document AI read every long number,
+5. **Ordinary numbers do well.** All 20 made-up account, phone and order numbers came back right on v4 Flash. The trouble is
+   with [repeated digits](#which-numbers-need-care).
+6. **Much else works well.** Amounts, dates and place names mostly passed, and Document AI read every long number,
    even on blurred pages.
 
 ## What you can use today
@@ -48,11 +50,12 @@ pip install git+https://github.com/AnbuMannan/sodhanai
 ```
 
 ```python
-from safe_numbers import speak_safely
+from safe_numbers import needs_care, speak_safely
 
-audio, groups = speak_safely("கணக்கு எண் 1111 2222 3333 4444.")   # add language="hi-IN" for Hindi, and so on
-if all(g["ok"] for g in groups):
-    print("Ready to use:", audio)
+text = "கணக்கு எண் 1111 2222 3333 4444."
+if needs_care(text):  # False for ordinary numbers, so speak those as usual
+    audio, groups = speak_safely(text)   # add language="hi-IN" for Hindi, and so on
+    print(audio, "ready" if all(g["ok"] for g in groups) else "needs a listener")
 ```
 
 Set `SARVAM_API_KEY` in your environment or in a `.env` file. Clips are saved in a `sodhanai_files` folder, so asking for the same
@@ -388,6 +391,24 @@ Each cell is right out of three on v4 Flash, then on v3.
 
 Results are in [results/workaround.jsonl](results/workaround.jsonl).
 
+## Which numbers need care?
+
+Our first numbers were chosen to be hard. So we made up 20 ordinary ones, such as 2588 1399 8698, and spoke each once on
+Bulbul v4 Flash. **All 20 came back right**, and all 20 with the helper too.
+
+This counts every long number we have spoken without the helper, on both Bulbul models and in ten languages:
+
+| Long number | Example | Came back right |
+|---|---|---|
+| Ordinary | 2588 1399 8698 | **40 of 42** |
+| A digit three or more times in a row, or only two different digits | 1000 0000 0001 | **41 of 110** |
+
+- So save the helper for the second kind. `needs_care()` in [safe_numbers.py](safe_numbers.py) tells you which kind you have.
+- These were scored from transcripts, not by ear. A few numbers were spoken many times, so read this as a pattern and not a rate.
+- We have not tested exactly three in a row. `needs_care()` includes it to be safe.
+
+Run it with `python ordinary_test.py`. Results are in [results/ordinary.jsonl](results/ordinary.jsonl).
+
 ## A fix for long numbers
 
 Bulbul and Saaras both lose count in long runs of the same digit. [safe_numbers.py](safe_numbers.py) works around it:
@@ -463,6 +484,7 @@ Results are in `results/settings-*.jsonl`. They were scored by script, not by ea
 | `product_tests.py`, `translation_facts.json` | Tests eight of the added products, and repeats failed digit clips |
 | `language_test.py`, `languages.json` | The same values in ten languages |
 | `workaround_test.py` | The same facts as digits, spaced out and in words |
+| `ordinary_test.py` | 20 ordinary numbers, spoken normally and with the helper |
 | `safe_numbers.py` | The helper: speaks long numbers in small, checked groups |
 | `settings_test.py` | Tests the helper, and Sarvam's own settings |
 | `voice_agent_test.py`, `voice_agent.json` | Tests a Tamil Voice Agent with simulated callers |
@@ -479,7 +501,7 @@ Results are in `results/settings-*.jsonl`. They were scored by script, not by ea
 - A failure can come from Bulbul, from Saaras or from our checker. Failures are labelled by ear before any claim is made.
 - "Sounds alike" means the heard spelling differs but sounds the same in everyday Tamil, such as கசடறக் and கசடரக். It is counted apart from failures.
 - A pass does not prove perfect audio, because Saaras may correct a small slip.
-- Bulbul's output varies, so one clip is one sample. Only the nine failed digit sentences were repeated.
+- Bulbul's output varies, so one clip is one sample. Only the hardest numbers were repeated.
 - The Document AI pages are made on a computer. The blurred ones imitate a poor photo, they are not real photos.
 
 ## Sources

@@ -28,7 +28,10 @@ GROUPS = [
     ("15/03/2026", []),
     ("டோக்கன் 417", []),
 ]
-problems = [f"{text}: got {got}" for text, want in REWRITES if (got := safe_numbers.rewrite(text)) != want]
+CARE = [("எண் 7777777.", True), ("எண் 1000 0000 0001.", True), ("எண் 0909 9090 0990 9009.", True), ("எண் 5551 2340 9871.", True),
+        ("எண் 2588 1399 8698.", False), ("+91 54055 76169", False), ("டோக்கன் 777", False), ("₹10,00,00,000", False)]
+problems = [f"{text}: needs_care should be {want}" for text, want in CARE if safe_numbers.needs_care(text) != want]
+problems += [f"{text}: got {got}" for text, want in REWRITES if (got := safe_numbers.rewrite(text)) != want]
 problems += [f"{text}: got {got}" for text, want in GROUPS
              if (got := [piece for piece, is_number in safe_numbers.split_text(text) if is_number]) != want]
 
@@ -63,5 +66,5 @@ for language in ("ta-IN", "hi-IN"):
     if not audio.exists():
         problems.append(f"{language}: no joined clip")
 
-print("\n".join(problems) or f"All {len(REWRITES) + len(GROUPS) + 2} helper checks passed")
+print("\n".join(problems) or f"All {len(CARE) + len(REWRITES) + len(GROUPS) + 2} helper checks passed")
 sys.exit(bool(problems))

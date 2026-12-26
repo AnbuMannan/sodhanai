@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from build_report import CATEGORIES, HUMAN_NOTES, MODELS, PRODUCTS, load_labels, load_results, summarise_product, summarise_voice_agent
 import issues
 import normaliser
+import safe_numbers
 from language_test import VALUES
 from sarvam_api import ROOT
 
@@ -69,6 +70,10 @@ def all_clips():
     for r in load_results("settings-safe-languages"):
         add("safe-language", "safe-language", r["id"], f"{names[r['language']]}, with the helper", r["text"], r["heard"], r["whole_result"], r["audio"], f"safe-{r['id']}")
         clips[f"safe-language|{r['id']}"]["g"] = r["language"]
+    for r in load_results("ordinary"):
+        add("ordinary", "ordinary", r["id"], "Ordinary number, v4 Flash", r["text"], r["heard"], r["result"], r["audio"], f"ordinary-{r['id']}")
+        h = r["helped"]
+        add("ordinary", "ordinary", f"{r['id']}-helper", "Ordinary number, with the helper", r["text"], h["heard"], h["result"], h["audio"], f"ordinary-{r['id']}-helper")
     return clips
 
 
@@ -155,7 +160,7 @@ def page_data(out):
     tasks = load_results("text_tasks")
     main_tasks = {t["id"]: t for t in load_results("text_tasks_main")}
     return {"ta": tamil_wording(out), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
-            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
+            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "pattern": long_number_pattern(), "ordinary": [[f"ordinary|{r['id']}", f"ordinary|{r['id']}-helper"] for r in load_results("ordinary")], "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks), "mainPassed": sum(t["result"] == "pass" for t in main_tasks.values()),
                           "differ": [{**{k: t[k] for k in ("message", "question", "answer")}, "quick": [t["reply"], t["result"]],
@@ -168,6 +173,20 @@ def number_words():
     """The word lists that numbers.js needs, taken from normaliser.py so there is only one copy."""
     return {"numbers": {word: float(value) for word, value in normaliser.NUMBER_WORDS.items()}, "sizes": normaliser.MULTIPLIERS,
             "variants": normaliser.VARIANTS, "loans": normaliser.LOANWORDS, "months": [names[0] for names in normaliser.MONTHS]}
+
+
+def long_number_pattern():
+    """Every long number spoken without the helper: [right, total] for those with repeated digits, and for the rest."""
+    rows = [(r["text"], r["result"]) for r in load_results("ordinary")] + [(r["input"], r["result"]) for r in load_results("repeat")]
+    rows += [(r["spoken_text"], r["result"]) for model in MODELS for r in load_results(model) if r["category"] == "digits"]
+    rows += [(r["text"], r["result"]) for r in load_results("languages") if r["kind"] in ("account", "reference", "registration")]
+    groups = {"repeated": [0, 0], "ordinary": [0, 0]}
+    for text, result in rows:
+        if safe_numbers.LONG_NUMBER.search(text):
+            group = groups["repeated" if safe_numbers.needs_care(text) else "ordinary"]
+            group[0] += result == "pass"
+            group[1] += 1
+    return groups
 
 
 def tamil_wording(out):
