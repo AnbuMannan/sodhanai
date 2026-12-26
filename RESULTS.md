@@ -409,7 +409,7 @@ Without `--go` (or `--plan` for the first one), these show the cost or try a few
 | `workaround_test.py` | The same facts as digits, spaced out and in words |
 | `ordinary_test.py` | 20 ordinary numbers, spoken normally and with the helper |
 | `safe_numbers.py` | The helper: speaks long numbers in small, checked groups |
-| `safe_numbers.mjs`, `package.json` | The same helper for JavaScript, and what `npm install` needs |
+| `safe_numbers.mjs`, `package.json` | The same helper for JavaScript, and what `npm install` needs. After a change, run `npm pack --pack-destination docs` |
 | `settings_test.py` | Tests the helper, and Sarvam's own settings |
 | `voice_agent_test.py`, `voice_agent.json` | Tests a Tamil Voice Agent with simulated callers |
 | `app.py`, `app_template.html`, `build_app.py` | The answer sheet: public page, and the local app that runs tests |

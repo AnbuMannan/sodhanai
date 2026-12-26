@@ -89,10 +89,10 @@ so in a small test it took **3.0 seconds** on average, close to speaking the num
 listening test, every digit was right in 20 of 20 clips with the helper, and in 14 of 20 without it.** One person listened ([details and limits](RESULTS.md#blind-listening-test)).
 Saaras wrote only 13 of the 20 helper clips correctly as whole clips, so trust the group checks.
 
-**In JavaScript**, for a Node 20 server: install it, or copy the one file [safe_numbers.mjs](safe_numbers.mjs) into your project.
+**In JavaScript**, for a Node 20 server: install it (a small file, with nothing else to download), or copy [safe_numbers.mjs](safe_numbers.mjs) into your project.
 
 ```
-npm install github:AnbuMannan/sodhanai
+npm install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0.tgz
 ```
 
 ```js

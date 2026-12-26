@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import wave
 from pathlib import Path
@@ -36,6 +37,12 @@ def pieces(text):
 words = [w for w, value in normaliser.NUMBER_WORDS.items() if value in range(10)]
 words += [w for w, same in normaliser.VARIANTS.items() if normaliser.NUMBER_WORDS.get(same, 99) in range(10)]
 heard = words + [f"{w} {w}, {w}." for w in words] + ["௧௨ 3", "மூஞ்ச மூஞ்ச", "7777"]
+
+package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))  # the file that npm install downloads must hold this same helper
+with tarfile.open(ROOT / "docs" / f"sodhanai-{package['version']}.tgz") as packed:
+    for name in ("safe_numbers.mjs", "package.json"):
+        if packed.extractfile(f"package/{name}").read().decode().split() != (ROOT / name).read_text(encoding="utf-8").split():
+            sys.exit(f"docs/sodhanai-{package['version']}.tgz has an old {name}. Run: npm pack --pack-destination docs")
 
 folder = Path(tempfile.mkdtemp())
 clips = []

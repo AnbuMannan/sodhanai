@@ -29,7 +29,7 @@ jobs:
           cd /tmp && /tmp/other/bin/python -c "from safe_numbers import rewrite, speak_safely; assert rewrite('¾ பங்கு') == 'முக்கால் பங்கு'"
       - name: JavaScript helper installs in another project
         run: |
-          pack=$PWD/$(npm pack --silent) && mkdir /tmp/other-js && cd /tmp/other-js && npm init -y >/dev/null && npm install --silent "$pack"
+          pack=$(ls "$PWD"/docs/sodhanai-*.tgz) && mkdir /tmp/other-js && cd /tmp/other-js && npm init -y >/dev/null && npm install --silent "$pack"
           node --input-type=module -e 'import { needsCare } from "sodhanai"; process.exit(needsCare("எண் 7777777") && !needsCare("எண் 4827 1593 6048") ? 0 : 1)'
       - name: Your own sentences
         run: python test_own.py

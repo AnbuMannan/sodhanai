@@ -2,7 +2,7 @@
 //
 //   node --env-file=.env safe_numbers.mjs "கணக்கு எண் 1111 2222 3333 4444." out.wav
 //
-//   npm install github:AnbuMannan/sodhanai
+//   npm install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0.tgz
 //   import { speakSafely } from "sodhanai";  // or from "./safe_numbers.mjs" if you copy this file
 //   const { audio, groups, ok } = await speakSafely("கணக்கு எண் 1111 2222 3333 4444.");
 //
