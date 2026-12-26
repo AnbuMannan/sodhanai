@@ -3,6 +3,7 @@
 A stress test for Sarvam AI in real Tamil. It is a stress test, **not a benchmark**.
 
 **[Open the answer sheet](https://anbumannan.github.io/sodhanai/app/)** |
+**[Tips for developers](https://anbumannan.github.io/sodhanai/app/#tips)** |
 **[Read the report](https://anbumannan.github.io/sodhanai/)** |
 **[Watch the two-minute video](https://youtu.be/bi4eLYsPmzs)**
 

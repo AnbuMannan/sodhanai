@@ -121,10 +121,13 @@ def page_data(out):
     for r in load_results("settings-safe"):
         fix.setdefault(r["case_id"], {"s": r["text"], "flash": [], "v3": []})[r["model"]].append(f"safe|{r['id']}")
     fix = [{**row, "before": repeats[case]} for case, row in fix.items()]
+    versions = [r for r in load_results("settings-listen") if r["case_id"] == "digits-19"]  # 4.10.2
+    verbatim = {"before": sum(r["default_result"] == "pass" for r in versions),
+                "after": sum(r["result"] == "pass" for r in versions), "total": len(versions)}
     products = [summarise_product(p, out) for p in PRODUCTS]
     tasks = load_results("text_tasks")
     return {"models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
-            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "fix": fix, "agent": summarise_voice_agent(),
+            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "fix": fix, "verbatim": verbatim, "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks),
                           "misses": [{k: t[k] for k in ("message", "question", "answer", "reply")} for t in tasks if t["result"] != "pass"]}}

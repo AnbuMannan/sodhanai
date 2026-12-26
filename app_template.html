@@ -95,6 +95,9 @@ code { background:var(--ink); color:#fff; border-radius:6px; padding:3px 9px; fo
 label.tick { display:grid; grid-template-columns:24px minmax(0,1fr) auto; gap:10px; min-height:44px; align-items:center; border-bottom:1px solid var(--line); } .tick input { width:20px; height:20px; accent-color:var(--pen); }
 dialog { border:0; border-radius:14px; padding:24px; max-width:440px; } dialog::backdrop { background:#0008; }
 .show-passes { display:none; }
+.tip { border-top:1px solid var(--line); padding-top:20px; display:grid; gap:12px; }
+.swap { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; align-items:baseline; } .swap dt { color:var(--muted); } .swap dd { font-size:20px; overflow-wrap:anywhere; } .swap dd.use { font-weight:600; color:var(--pen); }
+.code { position:relative; } .code pre { padding:14px 14px 58px; } .code .btn { position:absolute; right:10px; bottom:10px; }
 
 @media (max-width:1000px) { .two { grid-template-columns:minmax(0,1fr); gap:26px; } .sticky { position:static; } }
 @media (max-width:700px) {
@@ -224,6 +227,38 @@ const PAGES = {
       <p class="small muted">Space plays, 1 to 4 choose, left and right arrows move.</p>${local ? "" : `<p class="small muted">Your choices here are not saved or sent.</p>`}</div></div>`;
   },
 
+  tips() {
+    const score = keys => `${keys.filter(k => D.clips[k].r === "pass").length} of ${keys.length}`;
+    const both = end => Object.keys(D.models).flatMap(m => Object.keys(D.clips).filter(k => k.startsWith(`${m}|tanglish-`) && k.endsWith(end) && D.clips[k.replace(end, end === "-roman" ? "-mixed" : "-roman")]));
+    const words = [D.workaround["¾"], D.workaround["10:50 AM, 1:20 PM"]], signs = words.flatMap(w => w.digits), spoken = words.flatMap(w => w.words);
+    const plain = D.fix.flatMap(f => [...f.before.flash, ...f.before.v3]), grouped = D.fix.flatMap(f => [...f.flash, ...f.v3]);
+    const roman = both("-roman"), mixed = both("-mixed");
+    const product = name => { const p = D.products.find(x => x.name.includes(name)); return `${p.passed} of ${p.total}`; };
+    const same = Object.keys(D.clips).filter(k => D.clips[k].k === "language" && /-(date|loan)$/.test(k));
+    const listen = (a, b) => `<div class="row"><button class="btn line" data-clip="${a}">Hear it before</button><button class="btn line" data-clip="${b}">Hear it after</button></div>`;
+    const code = (id, text) => `<div class="code"><pre id="${id}" tabindex="0">${esc(text)}</pre><button class="btn" data-code="${id}">Copy code</button></div>`;
+    const swap = (from, to) => `<dl class="swap" lang="ta"><dt lang="en">Instead of</dt><dd>${from}</dd><dt lang="en">Write</dt><dd class="use">${to}</dd></dl>`;
+    const tips = [
+      ["Write fractions and times in Tamil words", `${swap("¾ பங்கு", "முக்கால் பங்கு")}${swap("10:50 AM முதல் 1:20 PM", "காலை 10:50 முதல் மதியம் 1:20")}
+        <p>In words, ${score(spoken)} recordings came back right. With the signs, ${score(signs)} did. Our helper makes this change for you.</p>${listen(signs[0], spoken[0])}
+        ${code("code-words", 'from safe_numbers import rewrite\n\nprint(rewrite("கூட்டம் 10:50 AM முதல் 1:20 PM வரை."))\n# கூட்டம் காலை 10:50 முதல் மதியம் 1:20 வரை.')}`],
+      ["Speak long numbers in small groups", `<p>For account, card and phone numbers, speak up to four digits at a time, check each group with Saaras, then join the audio. Whole clips that came back right went from ${score(plain)} to ${score(grouped)}. Long runs of zeros still need a check by ear.</p>
+        ${listen(D.fix[0].before.flash[0], D.fix[0].flash[0])}
+        ${code("code-groups", 'from safe_numbers import speak_safely\n\naudio, groups = speak_safely("கணக்கு எண் 1111 2222 3333 4444.")\nif all(g["ok"] for g in groups):\n    print("Ready to use:", audio)')}
+        <p><a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">Get safe_numbers.py</a> or <a href="#compare-fix">see every result</a></p>`],
+      ["Ask Saaras for the exact words when they matter", `<p>Saaras’s verbatim mode writes what was said without tidying it. The version number 4.10.2 went from ${D.verbatim.before} of ${D.verbatim.total} right to ${D.verbatim.after} of ${D.verbatim.total}. It also kept casual Tamil such as <span lang="ta">சாப்டியா</span>, in the one human clip we tried. Numbers come back as words, so turn them into digits yourself.</p>
+        ${code("code-verbatim", 'import requests\n\nreply = requests.post(\n    "https://api.sarvam.ai/speech-to-text",\n    headers={"api-subscription-key": key},\n    data={"model": "saaras:v4", "mode": "verbatim", "language_code": "ta-IN"},\n    files={"file": ("clip.wav", open("clip.wav", "rb"), "audio/wav")},\n)\nprint(reply.json()["transcript"])')}`],
+      ["Keep Tamil words in Tamil script", `${swap(esc(D.clips["v3|tanglish-02-roman"].e), esc(D.clips["v3|tanglish-02-mixed"].e))}
+        <p>English words can stay in English. Across both Bulbul models, ${score(mixed)} lines came back right this way, and ${score(roman)} when everything was in English letters. If your users type in English letters, Sarvam’s Transliteration can convert the text first.</p>${listen("v3|tanglish-02-roman", "v3|tanglish-02-mixed")}`],
+      ["Compare the numbers after translating", `<p>Sarvam Translate kept every fact in ${product("Sarvam Translate")} sentences and Mayura in ${product("Mayura")}. That is a good start. Before you send a translation, check that each amount, date and place still matches the original.</p>`],
+    ];
+    if (![signs[0], spoken[0], D.fix[0].before.flash[0], D.fix[0].flash[0], "v3|tanglish-02-roman", "v3|tanglish-02-mixed"].includes(S.clip)) S.clip = spoken[0];
+    return `<div class="two"><div class="stack loose"><div class="stack"><h1>Five tips for building with Sarvam in Tamil</h1><p class="text">Each tip comes from our saved tests. Copy the code, or press a button to hear the difference.</p></div>
+      ${tips.map(([title, body], i) => `<section class="tip text"><h2>${i + 1}. ${title}</h2>${body}</section>`).join("")}
+      <section class="tip text"><h2>What already works well</h2><ul class="stack"><li>A date and ₹25,50,000 came back right in ${score(same)} clips, across ten Indian languages.</li><li>Tamil place names passed in ${score(cases("flash").filter(([, c]) => c.c === "Place names").map(([k]) => k))} sentences on v4 Flash.</li><li>Document AI read ${product("Document AI")} printed Tamil lines exactly, blurred pages included.</li></ul></section>
+      <p class="muted text small">These are small tests, scored from transcripts. Most of these clips were not checked by ear, so try each tip on your own text too.</p></div>${clipPanel()}</div>`;
+  },
+
   compare() {
     const tabs = `<div class="row">${Object.entries(COMPARE).map(([k, t]) => `<a class="chip" style="color:inherit;text-decoration:none;display:grid;place-items:center;${S.compare === k ? "background:var(--ink);color:#fff" : ""}" href="#compare-${k}" ${S.compare === k ? 'aria-current="true"' : ""}>${t}</a>`).join("")}</div>`;
     const panel = first => { if (!first.includes(S.clip)) S.clip = first.find(k => D.clips[k]?.r === "fail") || first[0]; };
@@ -304,6 +339,7 @@ const PAGES = {
   help: () => `<h1>Help</h1><div class="two"><ol class="stack loose steps">${[
       ["Look at the answer sheet", "Every square is one sentence. A tick passed, ≈ sounds alike, and a cross failed. Press one to hear it."],
       ["Listen and decide", "Count the digits yourself, choose who made the mistake, then see what our listener chose."],
+      ["Tips", "Five ways to get better results from Bulbul and Saaras in Tamil, with code to copy."],
       ["Compare", "The fix, repeats, ten languages, more products, Sarvam 105B, a human voice, and workarounds."],
       ["Run a test", "On your own computer only. Try 5 first, check the cost, then run all. Saved answers are free."],
       ["Share", "On your own computer only. Copy a post, tick off points and export the report."]].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h3>${t}</h3><p class="muted">${x}</p></div></li>`).join("")}</ol>
@@ -313,7 +349,7 @@ const PAGES = {
 };
 
 // ---------- Drawing ----------
-const NAV = { sheet:"Answer sheet", listen:"Listen", compare:"Compare", run:"Run", share:"Share", help:"Help" };
+const NAV = { sheet:"Answer sheet", tips:"Tips", listen:"Listen", compare:"Compare", run:"Run", share:"Share", help:"Help" };
 const signature = el => el && el !== document.body ? el.id || JSON.stringify(el.dataset) : "";
 
 function draw() {
@@ -338,7 +374,7 @@ function choose(key, listen) {
   draw();
   $("#live").textContent = `${RESULT[c.r]}. ${c.c}`;
   if (listen) play();
-  if (innerWidth <= 1000 && listen) $("#panel")?.scrollIntoView({ block:"nearest" });
+  if (innerWidth <= 1000 && listen && S.page !== "tips") $("#panel")?.scrollIntoView({ block:"nearest" });
 }
 
 const audio = $("#audio");
@@ -412,6 +448,7 @@ document.addEventListener("click", event => {
   if ("save" in d) return attempt(async () => { const c = clip(), label = S.guess || c.l, note = $("#note").value.trim(); await api("label", { model:c.m, id:c.id, label, note }); c.l = label; c.n = note; step(1); });
   if (d.run) { const t = local.tests.find(x => x.id === S.test); if (d.run === "try") return ask("Try 5 items?", "This uses a small amount of credit if they are not saved yet.", "Try 5", () => start("try")); return t.new ? ask("Run all?", `${t.name}: ${t.new} new, about ₹${t.cost.toFixed(2)} before GST from your Sarvam credits.`, "Run all", () => start("go")) : attempt(() => start("go")); }
   if ("stop" in d) return attempt(() => api("stop", {}));
+  if (d.code) return attempt(async () => { await navigator.clipboard.writeText($(`#${d.code}`).textContent); el.textContent = "Copied"; });
   if (d.copy) return attempt(async () => { await navigator.clipboard.writeText(Object.values(local.posts).flat().find(p => p.id === d.copy).text); el.textContent = "Copied"; });
   if ("export" in d) return attempt(async () => { const r = await api("export", {}); $("#exported").textContent = `Saved: ${r.path}`; });
 });
