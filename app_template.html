@@ -684,7 +684,7 @@ const PAGES = {
           <a href="#compare-ordinary"><b>${T("{0} of {1}", D.ordinary.length, D.ordinary.length)}</b><span>${T("ordinary numbers right on both Bulbul models")}</span></a>
           <a href="#compare-issues"><b>${D.issues.length}</b><span>${T("bug reports Sarvam can reproduce")}</span></a></div>
         ${more(T("What Sodhanai does"), `<p>${T("Sodhanai makes Sarvam’s Bulbul speak, lets Saaras write down what it hears, and shows what changed. One wrong digit in an account number matters.")}</p>`)}
-        <p class="small muted">${T("This is a stress test, not a benchmark.")} <a href="https://youtu.be/-osIcu_qMKI">${T("Watch the two-minute video")}</a></p></div></div>`;
+        <p class="small muted">${T("This is a stress test, not a benchmark.")} <a href="https://youtu.be/IxzvazG3eMk">${T("Watch the two-minute video")}</a></p></div></div>`;
   },
 
   play() {
@@ -737,7 +737,7 @@ const PAGES = {
           ${open ? `<div class="cells" role="group" aria-label="${name}">${group.map(([k, c]) => mark(k, S.cause && c.l !== S.cause ? "dim" : "")).join("")}</div><select id="cause" aria-label="Show one cause"><option value="">Any cause</option>${Object.keys(LABELS).filter(k => k !== "checker").map(k => `<option value="${k}" ${S.cause === k ? "selected" : ""}>${LABELS[k]}</option>`).join("")}</select>` : ""}</div>`; }).join("")}</div>
       <p class="muted">Press a group, then a square, to hear any sentence.</p>
       <p class="row small"><i class="mark key"></i>Right <i class="mark key alike"></i>Sounds alike, ${count("alike")} <i class="mark key fail"></i>Changed, ${count("fail")}</p>
-      <p class="small muted">A stress test, not a benchmark. <a href="https://youtu.be/-osIcu_qMKI">Two-minute video</a></p></div>
+      <p class="small muted">A stress test, not a benchmark. <a href="https://youtu.be/IxzvazG3eMk">Two-minute video</a></p></div>
       ${clipPanel(`<button class="btn line" data-clip="${otherModel}|${esc(clip().id)}">Hear it on ${D.models[otherModel]}</button>`)}</div>
     <div>${more("What we tested", `<div class="cover">
       <div class="panel"><h3>10 languages</h3><p>${D.languages.map(l => l.n).join(", ")}</p><a href="#compare-languages">See the languages</a></div>
@@ -1015,7 +1015,7 @@ print(audio if all(g["ok"] for g in groups) else "Listen before you send this on
       ...(local ? [["Share", "Copy a post, tick off points and export the report."]] : [])].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h2 class="h3">${t}</h2><p class="muted">${x}</p></div></li>`).join("")}</ol>`)}</div>
     <div class="stack"><div class="panel"><h2>What the marks mean</h2><p class="markline"><i class="mark key"></i><span>The number or word came back right</span></p><p class="markline"><i class="mark key alike"></i><span>Spelled differently, sounds the same</span></p><p class="markline"><i class="mark key fail"></i><span>A number, word or place changed</span></p><p class="small">“Unsure” means our listener could not tell which side went wrong.</p></div>
     ${more("Limits of this test", `<p>A right mark does not prove perfect audio, because Saaras may correct a small slip.</p><p>One clip per sentence, so small gaps mean little. The two Bulbul models use different voices. Clips here are MP3, but Saaras heard the original WAV.</p><p>Sarvam 105B and Sarvam Prism were called through Sarvam’s Token Factory API.</p>`)}
-    <p><a href="https://youtu.be/-osIcu_qMKI">Watch the two-minute video</a></p><p><a href="https://github.com/AnbuMannan/sodhanai">Code, sentences and every result</a></p><p class="small">Built by Anbalagan Mannan (<a href="https://x.com/AnbalaganMannan">X</a>, <a href="https://www.linkedin.com/in/anbalagan-mannan/">LinkedIn</a>) with help from Claude Code.</p></div></div>`,
+    <p><a href="https://youtu.be/IxzvazG3eMk">Watch the two-minute video</a></p><p><a href="https://github.com/AnbuMannan/sodhanai">Code, sentences and every result</a></p><p class="small">Built by Anbalagan Mannan (<a href="https://x.com/AnbalaganMannan">X</a>, <a href="https://www.linkedin.com/in/anbalagan-mannan/">LinkedIn</a>) with help from Claude Code.</p></div></div>`,
 };
 
 // ---------- Drawing ----------

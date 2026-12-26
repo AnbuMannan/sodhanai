@@ -11,7 +11,7 @@ compares the two. A Tamil speaker listened to all 67 failures of the main test t
 **[Check all your messages](https://anbumannan.github.io/sodhanai/messages/)** |
 **[Tips for developers](https://anbumannan.github.io/sodhanai/app/#tips)** |
 **[Read the report](https://anbumannan.github.io/sodhanai/)** |
-**[Watch the two-minute video](https://youtu.be/-osIcu_qMKI)**
+**[Watch the two-minute video](https://youtu.be/IxzvazG3eMk)**
 
 [![Kumar, Meena, Selvi and Chittu the bird ask: does your Tamil voice app say the right number?](docs/start.png)](https://anbumannan.github.io/sodhanai/app/)
 
