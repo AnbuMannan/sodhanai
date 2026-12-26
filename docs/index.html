@@ -54,7 +54,9 @@ select { font:inherit; color:inherit; background:var(--soft); border:1px solid v
 .label { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:.4rem 1rem; }
 .label label { padding:.3rem 0; }
 .panel { background:var(--soft); border-radius:8px; padding:1rem; margin:1rem 0; }
-.panel button { font:inherit; padding:.5rem 1rem; min-height:40px; }
+.panel button, #more { background:var(--soft); color:inherit; border:1px solid var(--line); border-radius:6px; }
+#more[hidden] { display:none; }
+.panel button, #more { font:inherit; padding:.5rem 1rem; min-height:40px; }
 textarea { width:100%; min-height:5rem; font:14px/1.4 monospace; margin-top:.8rem; }
 :focus-visible { outline:3px solid #4a83e0; outline-offset:2px; }
 .short { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.5rem; border-block:1px solid var(--line); padding:1.2rem 0; margin:1.5rem 0; }
@@ -218,6 +220,7 @@ The hardest numbers were tested in ten Indian languages too.</p>
 </div>
 <p id="count" class="muted" aria-live="polite"></p>
 <div id="failures"></div>
+<p><button id="more" type="button">Show all</button></p>
 </section>
 
 <section>
@@ -276,11 +279,19 @@ function progress() {
   $("output").value = lines.join("\n");
 }
 
+let all = false;
+$("more").addEventListener("click", () => {  // then go to the first clip that was hidden
+  all = true; showFailures();
+  const next = $("failures").children[6]; next.tabIndex = -1; next.focus();
+});
 function showFailures() {
   const list = failures.filter(f => (!$("model").value || f.model === $("model").value) && (!$("category").value || f.category === $("category").value));
-  $("count").textContent = `${list.length} failures`;
+  const shown = labelling || all ? list : list.slice(0, 6);  // the full list is very long on a phone
+  $("count").textContent = shown.length < list.length ? `Showing ${shown.length} of ${list.length} failures` : `${list.length} failures`;
+  $("more").hidden = shown.length === list.length;
+  $("more").textContent = `Show all ${list.length}`;
   $("failures").replaceChildren();
-  list.forEach(f => clip($("failures"), f));
+  shown.forEach(f => clip($("failures"), f));
 }
 
 const head = add(add($("scores"), "thead"), "tr"), body = add($("scores"), "tbody");

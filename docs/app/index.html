@@ -111,7 +111,7 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
 .cover { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; } .cover a { align-self:end; min-height:44px; display:flex; align-items:center; }
 .tip { border-top:1px solid var(--line); padding-top:20px; display:grid; gap:12px; }
 .swap { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; align-items:baseline; } .swap dt { color:var(--muted); } .swap dd { font-size:20px; overflow-wrap:anywhere; } .swap dd.use { font-weight:600; color:var(--pen); }
-.code { position:relative; } .code pre { padding:14px 14px 58px; } .code .btn { position:absolute; right:10px; bottom:10px; }
+.code { display:grid; background:#17191f; border-radius:8px; } .code pre { padding:14px; max-height:none; } .code .btn { justify-self:end; margin:0 10px 10px; }
 
 .invite { display:grid; gap:2px; background:var(--pen); color:#fff; text-decoration:none; border-radius:14px; padding:16px 20px; max-width:620px; } .invite strong { font-size:21px; } .invite:hover span { text-decoration:underline; }
 .game { width:100%; max-width:560px; margin:auto; }
@@ -133,7 +133,8 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
   .takes { gap:6px; flex-wrap:wrap; } .takes .mark { width:44px; height:44px; font-size:18px; }
   .cards thead { display:none; } .cards tr { display:grid; padding:12px 0; border-bottom:1px solid var(--line); } .cards th, .cards td { border:0; padding:4px 0; }
   .cards td { display:grid; grid-template-columns:86px minmax(0,1fr); gap:8px; align-items:center; } .cards td::before { content:attr(data-l); color:var(--muted); font-size:14px; }
-  th, td { padding-right:8px; } .matrix .mark { height:44px; min-width:44px; }
+  th, td { padding-right:8px; } .matrix { table-layout:fixed; } .matrix thead th { font-size:11px; line-height:1.25; padding:4px 1px; } .matrix thead th:first-child { width:21%; text-align:left; font-size:12px; }
+  .matrix td { padding:2px; } .matrix tbody th { font-size:14px; padding-right:2px; } .matrix .mark { height:44px; } .example { width:33%; white-space:nowrap; font-size:14px; }
   .player { position:sticky; bottom:0; }
   summary { grid-template-columns:minmax(0,1fr) 92px; } summary .bar { grid-column:1/-1; grid-row:2; }
 }
@@ -667,7 +668,8 @@ const PAGES = {
         ${listen(D.fix[0].before.flash[0], D.fix[0].flash[0])}
         ${code("code-groups", '# pip install git+https://github.com/AnbuMannan/sodhanai\nfrom safe_numbers import needs_care, speak_safely\n\ntext = "கணக்கு எண் 1111 2222 3333 4444."\nif needs_care(text):  # False for ordinary numbers, so speak those as usual\n    audio, groups = speak_safely(text)\n    print(audio, "ready" if all(g["ok"] for g in groups) else "needs a listener")')}
         <p><a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">${T("Get safe_numbers.py")}</a> ${T("or")} <a href="#compare-fix">${T("see every result")}</a></p>
-        <p>${T("Is your server in JavaScript? Use")} <a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.mjs">safe_numbers.mjs</a></p>`],
+        <p>${T("Is your server in JavaScript? Use")} <a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.mjs">safe_numbers.mjs</a></p>
+        ${code("code-js", '// npm install github:AnbuMannan/sodhanai\nimport { needsCare, speakSafely } from "sodhanai";\n\nconst text = "கணக்கு எண் 1111 2222 3333 4444.";\nif (needsCare(text)) {\n  const { audio, ok } = await speakSafely(text);  // a WAV file. Do not use it if ok is false\n}')}`],
       [T("Ask Saaras for the exact words when they matter"), `<p>${T("Saaras’s verbatim mode writes what was said without tidying it. The version number 4.10.2 went from {0} right to {1}. It also kept casual Tamil such as சாப்டியா, in the one human clip we tried. Numbers come back as words, so turn them into digits yourself.", T("{0} of {1}", D.verbatim.before, D.verbatim.total), T("{0} of {1}", D.verbatim.after, D.verbatim.total))}</p>
         ${code("code-verbatim", '# pip install requests\nimport requests\n\nreply = requests.post(\n    "https://api.sarvam.ai/speech-to-text",\n    headers={"api-subscription-key": key},\n    data={"model": "saaras:v4", "mode": "verbatim", "language_code": "ta-IN"},\n    files={"file": ("clip.wav", open("clip.wav", "rb"), "audio/wav")},\n)\nprint(reply.json()["transcript"])')}`],
       [T("Keep Tamil words in Tamil script"), `${swap(esc(D.clips["v3|tanglish-02-roman"].e), esc(D.clips["v3|tanglish-02-mixed"].e))}
@@ -735,7 +737,7 @@ python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" d
         panel(D.languages.flatMap(l => l[S.model]).filter(k => D.clips[k]));
         return `<div class="two"><div class="stack"><h1>One number fails in all ten languages</h1><p class="text">The date and ₹25,50,000 were right every time. 1000 0000 0001 was wrong every time, on both models.</p>${ear}
           <div class="row">${Object.entries(D.models).map(([k, name]) => `<button class="chip" data-model="${k}" aria-pressed="${S.model === k}">${name}</button>`).join("")}</div>
-          <div class="scroll"><table class="matrix"><thead><tr><th scope="col">Language</th>${D.values.map(v => `<th scope="col">${v}</th>`).join("")}</tr></thead><tbody>${D.languages.map(l => `<tr><th scope="row">${l.n}</th>${l[S.model].map(k => `<td>${mark(k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+          <div class="scroll"><table class="matrix"><thead><tr><th scope="col">Language</th>${D.values.map(v => `<th scope="col">${v.replace(/[,/]/g, "$&<wbr>")}</th>`).join("")}</tr></thead><tbody>${D.languages.map(l => `<tr><th scope="row">${l.n}</th>${l[S.model].map(k => `<td>${mark(k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
           <p class="small muted text">AI wrote the sentences in the nine other languages, and native speakers have not checked them.</p></div>${clipPanel()}</div>`; },
       products() {
         const dubs = Object.keys(D.clips).filter(k => D.clips[k].k === "dubbing"); panel(dubs);
@@ -753,10 +755,10 @@ python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" d
         return `<div class="two"><div class="stack"><h1>Ordinary numbers came back right</h1>
           <p class="text">Our other numbers were chosen to be hard. So we made up ${D.ordinary.length} ordinary account, phone and order numbers and spoke each once on both Bulbul models. <strong>${right(0)} of ${D.ordinary.length} came back right on v4 Flash and ${right(2)} of ${D.ordinary.length} on v3.</strong> With our helper on v4 Flash it was ${right(1)} of ${D.ordinary.length}.</p>
           <h2 style="padding-top:8px">So which numbers need care?</h2><p class="text">Ones where a digit repeats. This counts every long number we have spoken without the helper, on both Bulbul models and in ten languages.</p>
-          <div class="scroll text"><table><thead><tr><th scope="col">Long number</th><th scope="col">Example</th><th scope="col">Came back right</th></tr></thead><tbody>
-            <tr><th scope="row">Ordinary</th><td>2588 1399 8698</td><td><strong>${ordinary[0]} of ${ordinary[1]}</strong></td></tr>
-            <tr><th scope="row">A digit exactly three times in a row</th><td>4721 5399 9310</td><td><strong>${three[0]} of ${three[1]}</strong></td></tr>
-            <tr><th scope="row">A digit four or more times in a row, or only two different digits</th><td>1000 0000 0001</td><td><strong>${repeated[0]} of ${repeated[1]}</strong></td></tr></tbody></table></div>
+          <div class="scroll text"><table><thead><tr><th scope="col">Long number</th><th scope="col" class="example">Example</th><th scope="col">Came back right</th></tr></thead><tbody>
+            <tr><th scope="row">Ordinary</th><td class="example">2588 1399 8698</td><td><strong>${ordinary[0]} of ${ordinary[1]}</strong></td></tr>
+            <tr><th scope="row">A digit exactly three times in a row</th><td class="example">4721 5399 9310</td><td><strong>${three[0]} of ${three[1]}</strong></td></tr>
+            <tr><th scope="row">A digit four or more times in a row, or only two different digits</th><td class="example">1000 0000 0001</td><td><strong>${repeated[0]} of ${repeated[1]}</strong></td></tr></tbody></table></div>
           <p class="muted text">Scored from transcripts, not by ear. A few numbers were spoken many times, so read this as a pattern and not a rate.</p>
           <h2 style="padding-top:8px">Hear them</h2><p class="text">Three in a row, one for each digit from 0 to 9. v4 Flash got ${D.three[0].filter(k => D.clips[k].r === "pass").length} of 10 right, and v3 got ${D.three[1].filter(k => D.clips[k].r === "pass").length} of 10. A listener checked the two misses: Bulbul spoke both wrong. With our helper on v4 Flash, the listener heard every digit of both.</p>${[["v4 Flash", D.three[0]], ["v3", D.three[1]], ["The two misses, with our helper", D.threeHelper]].map(([name, keys]) => `<p class="small muted">${name}</p><div class="takes" style="flex-wrap:wrap">${keys.map(k => mark(k)).join("")}</div>`).join("")}<p class="text">The ${D.ordinary.length} ordinary numbers:</p><div class="scroll"><table class="cards"><thead><tr><th scope="col">Sentence</th><th scope="col">v4 Flash</th><th scope="col">v3</th><th scope="col">v4 Flash with the helper</th></tr></thead><tbody>${D.ordinary.map(([a, b, c]) => `<tr><th scope="row" lang="ta">${esc(D.clips[a].e)}</th><td data-l="v4 Flash"><div class="takes">${mark(a)}</div></td><td data-l="v3"><div class="takes">${mark(c)}</div></td><td data-l="With helper"><div class="takes">${mark(b)}</div></td></tr>`).join("")}</tbody></table></div></div>${clipPanel()}</div>`; },
       questions() {
@@ -825,7 +827,7 @@ python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" d
   help: () => `<h1>Help</h1><div class="two"><ol class="stack loose steps">${[
       ["Start here", "Hear one mistake and its fix, then try your own sentence."],
       ["Look at the answer sheet", "Every square is one sentence. A tick passed, ≈ sounds alike, and a cross failed. Press one to hear it."],
-      ["Take the blind test", "Ten or forty clips of hard numbers, half with our helper and half without. Count the digits, and see which was which at the end."],
+      ["Take the blind test", "Ten or forty clips of hard numbers, half with our helper and half without. Count the digits, and see how each half did at the end."],
       ["Listen and decide", "Count the digits yourself and choose who made the mistake. Then see what Saaras wrote and what our listener chose. You can copy your answers and send them to us."],
       ["Try it", "Paste your own sentence and see which parts are risky. Or paste what came back from any voice tool, and see which numbers changed."],
       ["Tips", "Five ways to get better results from Bulbul and Saaras in Tamil, with code to copy."],

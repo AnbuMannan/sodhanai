@@ -2,7 +2,8 @@
 //
 //   node --env-file=.env safe_numbers.mjs "கணக்கு எண் 1111 2222 3333 4444." out.wav
 //
-//   import { speakSafely } from "./safe_numbers.mjs";
+//   npm install github:AnbuMannan/sodhanai
+//   import { speakSafely } from "sodhanai";  // or from "./safe_numbers.mjs" if you copy this file
 //   const { audio, groups, ok } = await speakSafely("கணக்கு எண் 1111 2222 3333 4444.");
 //
 // Run it on your server. Never put your Sarvam key in a web page, where every visitor can read it.

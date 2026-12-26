@@ -89,10 +89,14 @@ so in a small test it took **3.0 seconds** on average, close to speaking the num
 listening test, every digit was right in 20 of 20 clips with the helper, and in 14 of 20 without it.** One person listened ([details and limits](RESULTS.md#blind-listening-test)).
 Saaras wrote only 13 of the 20 helper clips correctly as whole clips, so trust the group checks.
 
-**In JavaScript**, for a Node 20 server: copy [safe_numbers.mjs](safe_numbers.mjs) into your project. It needs nothing else.
+**In JavaScript**, for a Node 20 server: install it, or copy the one file [safe_numbers.mjs](safe_numbers.mjs) into your project.
+
+```
+npm install github:AnbuMannan/sodhanai
+```
 
 ```js
-import { needsCare, speakSafely } from "./safe_numbers.mjs";
+import { needsCare, speakSafely } from "sodhanai";
 
 const text = "கணக்கு எண் 1111 2222 3333 4444.";
 if (needsCare(text)) {
@@ -245,7 +249,7 @@ To run any other test, see [every test and its command](RESULTS.md#run-every-tes
 ## Help us listen
 
 Speak Tamil? [Take the blind test](https://anbumannan.github.io/sodhanai/app/#listen-blind) ([in Tamil](https://anbumannan.github.io/sodhanai/app/#listen-blind-ta)): 10 or 40 clips of hard numbers,
-half with our helper and half without. It says which was which only at the end. Count the digits, press **Copy my answers**, and paste them in a
+half with our helper and half without. It shows how each half did only at the end. Count the digits, press **Copy my answers**, and paste them in a
 [new issue](https://github.com/AnbuMannan/sodhanai/issues/new?title=Blind%20listening%20test). One person has done all the listening
 so far, so a second pair of ears would make the results stronger.
 
