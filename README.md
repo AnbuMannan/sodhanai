@@ -66,7 +66,7 @@ Many of the same sentences then go through the other Sarvam products.
 **In your own Python project:**
 
 ```
-pip install git+https://github.com/AnbuMannan/sodhanai
+pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl
 ```
 
 ```python

@@ -1,4 +1,4 @@
-# Installs the number helper into another project:  pip install git+https://github.com/AnbuMannan/sodhanai
+# Installs the number helper into another project:  pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl
 # The tests, results and app stay in the repository and are not installed.
 [build-system]
 requires = ["setuptools>=77"]

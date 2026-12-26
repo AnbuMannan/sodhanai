@@ -25,7 +25,7 @@ jobs:
         run: python test_js_helper.py
       - name: Helper installs in another project
         run: |
-          python -m venv /tmp/other && /tmp/other/bin/pip install -q .
+          python -m venv /tmp/other && /tmp/other/bin/pip install -q docs/sodhanai-*.whl
           cd /tmp && /tmp/other/bin/python -c "from safe_numbers import rewrite, speak_safely; assert rewrite('¾ பங்கு') == 'முக்கால் பங்கு'"
       - name: JavaScript helper installs in another project
         run: |

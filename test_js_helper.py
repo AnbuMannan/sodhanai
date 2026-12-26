@@ -42,7 +42,7 @@ package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))  # the
 with tarfile.open(ROOT / "docs" / f"sodhanai-{package['version']}.tgz") as packed:
     for name in ("safe_numbers.mjs", "package.json"):
         if packed.extractfile(f"package/{name}").read().decode().split() != (ROOT / name).read_text(encoding="utf-8").split():
-            sys.exit(f"docs/sodhanai-{package['version']}.tgz has an old {name}. Run: npm pack --pack-destination docs")
+            sys.exit(f"docs/sodhanai-{package['version']}.tgz has an old {name}. Run: python make_packages.py")
 
 folder = Path(tempfile.mkdtemp())
 clips = []

@@ -5,7 +5,7 @@
 
 To use it in your own project:
 
-    pip install git+https://github.com/AnbuMannan/sodhanai
+    pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl
 
 1. Write ¾, AM, PM and + in Tamil words, because Bulbul skips some signs. Tamil only.
 2. Speak a long number in groups of up to four digits, each as its own clip, four at the same time.

@@ -2,14 +2,17 @@
 
     python test_safe_numbers.py
 """
+import re
 import sys
 import tempfile
 import threading
 import time
 import wave
+import zipfile
 from pathlib import Path
 
 import safe_numbers
+from sarvam_api import ROOT
 from test_safe_numbers_cases import CARE, GROUPS, REWRITES
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -65,6 +68,15 @@ spoken.clear()
 audio, groups = safe_numbers.speak_safely("எண் 0000 1234 0000")
 if [g["group"] for g in groups] != ["0000", "1234", "0000"] or len(spoken) != 3:
     problems.append(f"A repeated group should be recorded once and kept in its place: {groups}, {len(spoken)} recordings")
+
+version = re.search(r'version = "(.+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"))[1]
+with zipfile.ZipFile(ROOT / "docs" / f"sodhanai-{version}-py3-none-any.whl") as wheel:  # the file that pip install downloads
+    names = {name for name in wheel.namelist() if "/" not in name}
+    if names != {"safe_numbers.py", "normaliser.py", "sarvam_api.py"}:
+        problems.append(f"The pip package holds {names}")
+    for name in names:
+        if wheel.read(name).decode().split() != (ROOT / name).read_text(encoding="utf-8").split():
+            problems.append(f"The pip package has an old {name}. Run: python make_packages.py")
 
 print("\n".join(problems) or f"All {len(CARE) + len(REWRITES) + len(GROUPS) + 4} helper checks passed")
 sys.exit(bool(problems))
