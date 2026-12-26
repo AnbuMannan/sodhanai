@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://anbumannan.github.io/sodhanai/start.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root { color-scheme:light; --bg:#fff; --ink:#17191f; --soft:#f2f3f5; --muted:#5b606b; --line:#d6d9df; --pen:#1f3fd6; --pen-soft:#e8ecfd;
   --fail:#b3201a; --fail-soft:#fdeae8; --pass:#dbe6e0; --pass-ink:#1d5b3f; --alike:#f0b429; }
@@ -20,6 +20,11 @@ body { background:var(--bg); color:var(--ink); font:17px/1.5 "Anek Tamil","Nirma
 button, select, input { font:inherit; color:inherit; }
 button { cursor:pointer; background:none; border:0; padding:0; }
 :focus-visible { outline:3px solid var(--pen); outline-offset:2px; }
+#notice { position:fixed; left:16px; right:16px; bottom:16px; z-index:9; max-width:520px; margin:auto; padding:12px 16px; border-radius:10px; background:var(--ink); color:#fff; }
+#notice:empty { display:none; }
+[aria-busy=true] { animation:busy 1s ease-in-out infinite alternate; }
+@keyframes busy { to { opacity:.45; } }
+@media (prefers-reduced-motion:reduce) { [aria-busy=true] { animation:none; opacity:.6; } }
 h1, h2, h3, p, ul, ol, dl, dd { margin:0; padding:0; }
 ul, ol { list-style:none; }
 h1 { font-size:clamp(28px,4vw,44px); line-height:1.1; text-wrap:balance; }
@@ -131,6 +136,7 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
 <main id="page" tabindex="-1" style="outline:0"></main>
 <p id="live" aria-live="polite" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></p>
 <audio id="audio" preload="none"></audio>
+<p id="notice" role="status"></p>
 <dialog id="confirm"></dialog>
 <noscript>This page needs JavaScript. The results are also at https://github.com/AnbuMannan/sodhanai</noscript>
 
@@ -641,23 +647,36 @@ function choose(key, listen) {
 const audio = $("#audio");
 function play() {
   const source = clip().a;
-  if (!source) return void ($("#live").textContent = "This clip is not on this computer yet.");
+  if (!source) return notice("This clip is not on this computer yet.");
   if (audio.getAttribute("src") !== source) audio.src = source;
-  audio.play().catch(() => { $("#live").textContent = "This clip could not be played."; });
+  audio.play().catch(error => {
+    if (error.name === "AbortError") return;  // another clip was chosen before this one began
+    audio.removeAttribute("src");             // so the next press tries again
+    notice(T("This clip could not be played. Check your connection, then press play again."));
+    tick();
+  });
+}
+let noticeTimer;
+function notice(text) {
+  $("#notice").textContent = text;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { $("#notice").textContent = ""; }, 6000);
 }
 function tick() {
   for (const button of document.querySelectorAll("[data-start]")) {
     const on = audio.getAttribute("src") === D.clips[button.dataset.start].a && !audio.paused;
     button.innerHTML = on ? ICON.pause : ICON.play;
+    button.ariaBusy = on && audio.readyState < 3;
   }
   if (!$("#play")) return;
   const mine = audio.getAttribute("src") === clip().a, on = mine && !audio.paused;
   $("#play").innerHTML = on ? ICON.pause : ICON.play;
+  $("#play").ariaBusy = on && audio.readyState < 3;
   $("#play").ariaLabel = T(on ? "Pause clip" : "Play clip");
   const at = mine && audio.duration ? audio.currentTime / audio.duration : 0;
   [...$("#wave").children].forEach((bar, i, all) => bar.classList.toggle("on", i / all.length < at));
 }
-for (const name of ["play", "pause", "ended", "timeupdate"]) audio.addEventListener(name, tick);
+for (const name of ["play", "pause", "ended", "timeupdate", "waiting", "canplay", "playing"]) audio.addEventListener(name, tick);
 
 function step(by) {
   const keys = queue(), next = keys[(keys.indexOf(S.clip) + by + keys.length) % keys.length];
