@@ -126,7 +126,10 @@ jobs:
 
 The check fails if a number changed, shows a table, and keeps the clips so you can listen. It stops before sending anything if the
 estimate is above `max-rupees`, and sentences it has already tested cost nothing. Without a key it only shows the cost.
-So far we have tested it with pretend services and without a key, not yet with a real key on GitHub.
+
+**Tested so far:** we ran the same command on our own computer with a real key. The [three example sentences](example_sentences.txt) came
+back right for ₹0.35, a saved clip with extra digits failed the check, and a low limit stopped it before anything was sent. On GitHub itself it has run
+only without a key.
 
 ### Good to know
 
