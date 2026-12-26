@@ -80,6 +80,21 @@ so in a small test it took **3.0 seconds** on average, close to speaking the num
 listening test, every digit was right in 20 of 20 clips with the helper, and in 14 of 20 without it.** One person listened ([details and limits](RESULTS.md#blind-listening-test)).
 Saaras wrote only 13 of the 20 helper clips correctly as whole clips, so trust the group checks.
 
+**In JavaScript**, for a Node 20 server: copy [safe_numbers.mjs](safe_numbers.mjs) into your project. It needs nothing else.
+
+```js
+import { needsCare, speakSafely } from "./safe_numbers.mjs";
+
+const text = "கணக்கு எண் 1111 2222 3333 4444.";
+if (needsCare(text)) {
+  const { audio, ok } = await speakSafely(text);  // audio is a WAV file. Do not use it if ok is false
+}
+```
+
+Set `SARVAM_API_KEY` on the server, and never put it in a web page. This version does not save clips, so each call is paid for.
+It splits and rewrites every sentence in our tests the same way as the Python one. We ran it for real on two numbers, and a listener heard every digit
+([details](RESULTS.md#the-javascript-helper)).
+
 ## Test your own sentences
 
 This is the quickest way to check the sentences your app will speak. Put one on each line of a text file:
@@ -183,12 +198,13 @@ pip install -r requirements.txt
 ```
 python test_normaliser.py
 python test_safe_numbers.py
+python test_js_helper.py
 python test_own.py
 python test_recheck.py
 python test_results.py
 ```
 
-The first should end with `56 of 56 correct`. The next three use pretend Sarvam services. The last should end with
+The first should end with `56 of 56 correct`. The next four use pretend Sarvam services, and `test_js_helper.py` needs Node. The last should end with
 `All consistent`: every published score, label and clip still matches.
 
 **3. Add your key**

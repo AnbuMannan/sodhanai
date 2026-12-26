@@ -10,28 +10,10 @@ import wave
 from pathlib import Path
 
 import safe_numbers
+from test_safe_numbers_cases import CARE, GROUPS, REWRITES
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-REWRITES = [
-    ("நிலத்தில் ¾ பங்கு.", "நிலத்தில் முக்கால் பங்கு."),
-    ("விலை 3¾ கோடி.", "விலை 3¾ கோடி."),                              # already spoken correctly
-    ("கூட்டம் 10:50 AM முதல் 1:20 PM வரை.", "கூட்டம் காலை 10:50 முதல் மதியம் 1:20 வரை."),
-    ("கடை 9:30 pm வரை.", "கடை இரவு 9:30 வரை."),
-    ("+91 10203 04050", "பிளஸ் 91 10203 04050"),
-]
-GROUPS = [
-    ("எண் 1111 2222 3333 4444.", ["1111", "2222", "3333", "4444"]),
-    ("எண் 7777777.", ["777", "7777"]),
-    ("எண் 123456789012.", ["1234", "5678", "9012"]),
-    ("विवरण 1000 0000 0001।", ["1000", "0000", "0001"]),
-    ("खाता १११११११", ["111", "1111"]),
-    ("₹10,05,00,050", []),                                         # amounts, dates and short numbers stay whole
-    ("15/03/2026", []),
-    ("டோக்கன் 417", []),
-]
-CARE = [("எண் 7777777.", True), ("எண் 1000 0000 0001.", True), ("எண் 0909 9090 0990 9009.", True), ("எண் 5551 2340 9871.", True),
-        ("எண் 2588 1399 8698.", False), ("+91 54055 76169", False), ("டோக்கன் 777", False), ("₹10,00,00,000", False)]
 problems = [f"{text}: needs_care should be {want}" for text, want in CARE if safe_numbers.needs_care(text) != want]
 problems += [f"{text}: got {got}" for text, want in REWRITES if (got := safe_numbers.rewrite(text)) != want]
 problems += [f"{text}: got {got}" for text, want in GROUPS

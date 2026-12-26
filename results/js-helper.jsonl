@@ -1,0 +1,2 @@
+{"id": "digits-08", "text": "கணக்கு எண் 1111 2222 3333 4444.", "model": "flash", "groups": [{"group": "1111", "tries": 1, "ok": true}, {"group": "2222", "tries": 1, "ok": true}, {"group": "3333", "tries": 1, "ok": true}, {"group": "4444", "tries": 1, "ok": true}], "audio": "docs/app/audio/js-helper-1.mp3", "heard_by_ear": "1111 2222 3333 4444"}
+{"id": "digits-23", "text": "பதிவு எண் 7777777.", "model": "flash", "groups": [{"group": "777", "tries": 1, "ok": true}, {"group": "7777", "tries": 1, "ok": true}], "audio": "docs/app/audio/js-helper-2.mp3", "heard_by_ear": "7777777"}

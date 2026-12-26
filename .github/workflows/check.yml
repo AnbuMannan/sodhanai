@@ -21,6 +21,8 @@ jobs:
         run: python test_normaliser.py
       - name: Number helper
         run: python test_safe_numbers.py
+      - name: JavaScript helper matches Python
+        run: python test_js_helper.py
       - name: Helper installs in another project
         run: |
           python -m venv /tmp/other && /tmp/other/bin/pip install -q .

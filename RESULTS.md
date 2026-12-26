@@ -166,6 +166,21 @@ nine other languages on v4 Flash, 18 clips in all.
 - These were scored by script. Nobody has checked them by ear. Results are in
   [results/settings-safe-languages.jsonl](results/settings-safe-languages.jsonl).
 
+## The JavaScript helper
+
+[safe_numbers.mjs](safe_numbers.mjs) does the same job on a Node server. `python test_js_helper.py` checks, for free, that it splits and rewrites
+every sentence in our results the same way as the Python helper, reads digit words the same way, and joins audio into the same file.
+
+We ran it for real on Dec 26 with Bulbul v4 Flash. Every group passed the first time, and the listener heard every digit:
+
+| Number | Clip |
+|---|---|
+| 1111 2222 3333 4444 | [Listen](https://anbumannan.github.io/sodhanai/app/audio/js-helper-1.mp3) |
+| 7777777 | [Listen](https://anbumannan.github.io/sodhanai/app/audio/js-helper-2.mp3) |
+
+This is only two clips. The listener was not told the numbers, but had heard both many times in our other tests. We make no claim about its speed:
+these two took 36 and 19 seconds on a slow connection. Results are in [results/js-helper.jsonl](results/js-helper.jsonl).
+
 ## Human voice check
 
 A person read five of the same sentences, and Saaras transcribed them. A mistake here cannot come from Bulbul.
@@ -393,6 +408,7 @@ Without `--go` (or `--plan` for the first one), these show the cost or try a few
 | `workaround_test.py` | The same facts as digits, spaced out and in words |
 | `ordinary_test.py` | 20 ordinary numbers, spoken normally and with the helper |
 | `safe_numbers.py` | The helper: speaks long numbers in small, checked groups |
+| `safe_numbers.mjs` | The same helper for JavaScript |
 | `settings_test.py` | Tests the helper, and Sarvam's own settings |
 | `voice_agent_test.py`, `voice_agent.json` | Tests a Tamil Voice Agent with simulated callers |
 | `app.py`, `app_template.html`, `build_app.py` | The answer sheet: public page, and the local app that runs tests |
