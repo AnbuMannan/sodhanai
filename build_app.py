@@ -74,6 +74,8 @@ def all_clips():
         add("ordinary", "ordinary", r["id"], "Ordinary number, v4 Flash", r["text"], r["heard"], r["result"], r["audio"], f"ordinary-{r['id']}")
         h = r["helped"]
         add("ordinary", "ordinary", f"{r['id']}-helper", "Ordinary number, with the helper", r["text"], h["heard"], h["result"], h["audio"], f"ordinary-{r['id']}-helper")
+    for r in load_results("ordinary-three"):
+        add("ordinary", "ordinary", r["id"], "Three in a row, v4 Flash", r["text"], r["heard"], r["result"], r["audio"], f"ordinary-{r['id']}")
     return clips
 
 
@@ -160,7 +162,7 @@ def page_data(out):
     tasks = load_results("text_tasks")
     main_tasks = {t["id"]: t for t in load_results("text_tasks_main")}
     return {"ta": tamil_wording(out), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
-            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "pattern": long_number_pattern(), "ordinary": [[f"ordinary|{r['id']}", f"ordinary|{r['id']}-helper"] for r in load_results("ordinary")], "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
+            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "pattern": long_number_pattern(), "ordinary": [[f"ordinary|{r['id']}", f"ordinary|{r['id']}-helper"] for r in load_results("ordinary")], "three": [f"ordinary|{r['id']}" for r in load_results("ordinary-three")], "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks), "mainPassed": sum(t["result"] == "pass" for t in main_tasks.values()),
                           "differ": [{**{k: t[k] for k in ("message", "question", "answer")}, "quick": [t["reply"], t["result"]],
@@ -176,7 +178,7 @@ def number_words():
 
 
 def long_number_pattern():
-    """Every long number spoken without the helper: [right, total] for those with repeated digits, and for the rest."""
+    """Every long number spoken without the helper: [right, total] for ordinary ones, exactly three repeats, and more."""
     rows = [(r["text"], r["result"]) for r in load_results("ordinary")] + [(r["input"], r["result"]) for r in load_results("repeat")]
     rows += [(r["spoken_text"], r["result"]) for model in MODELS for r in load_results(model) if r["category"] == "digits"]
     rows += [(r["text"], r["result"]) for r in load_results("languages") if r["kind"] in ("account", "reference", "registration")]
@@ -186,7 +188,8 @@ def long_number_pattern():
             group = groups["repeated" if safe_numbers.needs_care(text) else "ordinary"]
             group[0] += result == "pass"
             group[1] += 1
-    return groups
+    three = load_results("ordinary-three")
+    return {**groups, "three": [sum(r["result"] == "pass" for r in three), len(three)]}
 
 
 def tamil_wording(out):

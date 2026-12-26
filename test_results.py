@@ -24,7 +24,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 # file: which field holds the score of the whole clip
 SCORED = {"flash": "result", "v3": "result", "human": "result", "repeat": "result", "workaround": "result",
-          "settings-listen": "result", "settings-speak": "result", "settings-safe": "whole_result", "ordinary": "result"}
+          "settings-listen": "result", "settings-speak": "result", "settings-safe": "whole_result", "ordinary": "result", "ordinary-three": "result"}
 
 problems = []
 answers = {case["id"]: case["accepted_answers"] for case in load_cases()}

@@ -4,6 +4,7 @@
     python ordinary_test.py --try      five numbers, spoken normally and with our helper
     python ordinary_test.py --go       all 20, spoken normally
     python ordinary_test.py --helper --go    all 20, both ways
+    python ordinary_test.py --three --go     10 numbers with one digit exactly three times in a row
 
 The numbers are made up by a fixed random seed. The phone numbers start with 1 to 5 after +91, so nobody can own them.
 """
@@ -38,6 +39,25 @@ def make_items():
     return [{**item, "text": item["text"].format(item["number"])} for item in items]
 
 
+def make_threes():
+    """One digit exactly three times in a row, as in 4555 2781 9036. No other digit is next to itself."""
+    dice, items = random.Random(3), []
+    for number, repeated in enumerate("0123456789"):
+        kind, length = [("account", 12), ("phone", 10), ("order", 8)][number % 3]
+        while True:
+            start = dice.randrange(1, length - 3)
+            d = [dice.choice("12345" if kind == "phone" else "123456789")] + [dice.choice("0123456789") for _ in range(length - 1)]
+            d[start:start + 3] = repeated * 3
+            d = "".join(d)
+            pairs = [i for i in range(length - 1) if d[i] == d[i + 1]]
+            if pairs == [start, start + 1] and (kind != "phone" or d[0] in "12345"):
+                break
+        shown = {"account": f"{d[:4]} {d[4:8]} {d[8:]}", "phone": f"+91 {d[:5]} {d[5:]}", "order": d}[kind]
+        text = {"account": "உங்கள் கணக்கு எண் {}.", "phone": "தொலைபேசி எண் {}.", "order": "உங்கள் ஆர்டர் எண் {}."}[kind]
+        items.append({"id": f"three-{repeated}", "kind": kind, "number": shown, "text": text.format(shown)})
+    return items
+
+
 def score(heard, item):
     return judge(heard, ["".join(c for c in item["number"] if c.isdigit())])
 
@@ -58,7 +78,8 @@ def run(item, helper):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    items, trial, helper = make_items(), "--try" in sys.argv, "--helper" in sys.argv or "--try" in sys.argv
+    three = "--three" in sys.argv
+    items, trial, helper = make_threes() if three else make_items(), "--try" in sys.argv, "--helper" in sys.argv or "--try" in sys.argv
     if trial:
         items = items[:5]
     normal = sum(clip_cost(i["text"], MODEL) for i in items if not is_spoken(i["text"], MODEL, True))
@@ -78,7 +99,7 @@ def main():
         sys.exit("Some calls failed, so nothing was saved. Run it again: finished calls are free.")
     if not trial:
         text = "\n".join(json.dumps(r, ensure_ascii=False) for r in results)
-        (ROOT / "results" / "ordinary.jsonl").write_text(text + "\n", encoding="utf-8")
+        (ROOT / "results" / ("ordinary-three.jsonl" if three else "ordinary.jsonl")).write_text(text + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
