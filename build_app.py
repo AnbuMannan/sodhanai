@@ -1,4 +1,4 @@
-"""Build the Answer sheet page from saved results. Makes no API calls. Needs ffmpeg.
+"""Build the Answer sheet page from saved results. Makes no API calls. Needs ffmpeg only for clips recorded on this computer.
 
     python build_app.py              -> private/app/ (a preview only you can see)
     python build_app.py --publish    -> docs/app/ (public after the next push)
@@ -6,6 +6,7 @@
 import array
 import json
 import re
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -81,11 +82,21 @@ def sound_wave(audio):
     return "".join(str(round(9 * peak / top)) for peak in peaks)
 
 
+def published_waves():
+    """Sound waves of the published clips, read back from the public page."""
+    page = PUBLIC / "index.html"
+    if not page.exists():
+        return {}
+    data = re.search(r'<script[^>]*id="data"[^>]*>(.*?)</script>', page.read_text(encoding="utf-8"), re.S)
+    return {c["a"]: c["w"] for c in json.loads(data[1])["clips"].values() if c["a"]}
+
+
 def prepare_audio(clips, out):
     """Make the small MP3 files and sound waves that are missing."""
     (out / "audio").mkdir(parents=True, exist_ok=True)
     saved = PREVIEW / "waves.json"
     waves = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else {}
+    published = published_waves()
 
     def prepare(clip):
         wav, mp3 = ROOT / clip.pop("wav"), out / clip["a"]
@@ -93,6 +104,11 @@ def prepare_audio(clips, out):
             wav = PUBLIC / clip["a"]
         if not wav.exists():
             clip.update(a="", w="0" * BARS)
+            return
+        if wav.parent == PUBLIC / "audio" and clip["a"] in published:  # nothing to convert, so no ffmpeg and a quick start
+            clip["w"] = published[clip["a"]]
+            if mp3 != wav and not mp3.exists():
+                shutil.copyfile(wav, mp3)
             return
         source = wav.relative_to(ROOT).as_posix()
         if source not in waves:

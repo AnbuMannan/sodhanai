@@ -175,7 +175,7 @@ def summarise_languages(out):
         if row["id"] in LANGUAGE_CLIPS:
             name = f"audio/language-{row['id']}.mp3"
             save_mp3(ROOT / row["audio"], out / name)
-            clips.append({"title": f"{names[row['language']]}, {MODELS[row['model']]}", "audio": name, "lang": row["language"],
+            clips.append({"title": f"{names[row['language']]}, {MODELS[row['model']]}", "audio": name, "lang": row["language"].replace("od-", "or-"),
                           "expected": row["text"], "heard": mark_changes(row["text"], row["heard"])})
     return {"values": [[value, count("kind", kind)] for kind, value in VALUES.items()],
             "languages": [[name, count("language", code)] for code, name in names.items()], "clips": clips}

@@ -24,7 +24,7 @@ h1, h2, h3, p, ul, ol, dl, dd { margin:0; padding:0; }
 ul, ol { list-style:none; }
 h1 { font-size:clamp(28px,4vw,44px); line-height:1.1; text-wrap:balance; }
 h2 { font-size:24px; line-height:1.2; }
-h3 { font-size:18px; }
+h3, .h3 { font-size:18px; }
 a { color:var(--pen); }
 .muted { color:var(--muted); } .small { font-size:15px; } .big { font-size:42px; font-weight:700; line-height:1; }
 .row { display:flex; gap:10px 12px; align-items:center; flex-wrap:wrap; } .spread { justify-content:space-between; }
@@ -150,7 +150,7 @@ const clip = () => D.clips[S.clip];
 const cases = model => Object.entries(D.clips).filter(([, c]) => c.k === "case" && c.m === model);
 const queue = () => Object.keys(D.clips).filter(k => D.clips[k].k === S.queue && (S.queue !== "case" || D.clips[k].r === "fail"));
 const voice = c => D.models[c.m] || { human:"Human voice", dubbing:"Dubbing API" }[c.m] || "";
-const lang = c => c.g || "ta";
+const lang = c => (c.g || "ta").replace("od-", "or-");  // Sarvam says od, web pages say or
 const mark = (key, extra = "") => {
   const c = D.clips[key];
   if (!c) return `<i class="mark none" role="img" aria-label="Not tested"></i>`;
@@ -271,7 +271,7 @@ const PAGES = {
     return `<div class="two"><div class="stack" style="gap:18px"><h1>Listen, then decide</h1>
       <div class="row"><select id="queue" aria-label="Choose clips">${Object.entries(QUEUES).map(([k, t]) => `<option value="${k}" ${S.queue === k ? "selected" : ""}>${t}</option>`).join("")}</select><span class="muted">${at + 1} of ${keys.length}. ${esc(c.c)}, ${esc(voice(c)) || RESULT[c.r]}</span></div>
       ${player(c)}${compareText(c)}
-      ${S.queue === "human" ? `<p>${esc(c.n)}</p>` : `<h3>${S.queue === "safe" ? "Did the voice say every digit?" : "Who made the mistake?"}</h3><div class="choices">${Object.entries(CHOICES()).map(([k, t], i) => `<button data-guess="${k}" aria-pressed="${chosen === k}">${t}<kbd>${i + 1}</kbd></button>`).join("")}</div>`}
+      ${S.queue === "human" ? `<p>${esc(c.n)}</p>` : `<h2 class="h3">${S.queue === "safe" ? "Did the voice say every digit?" : "Who made the mistake?"}</h2><div class="choices">${Object.entries(CHOICES()).map(([k, t], i) => `<button data-guess="${k}" aria-pressed="${chosen === k}">${t}<kbd>${i + 1}</kbd></button>`).join("")}</div>`}
       ${local && S.queue !== "human" ? `<input type="text" id="note" aria-label="Note" placeholder="Note, such as: ten sevens" value="${esc(c.m === "dubbing" && !c.l ? "" : c.n)}">` : answer || ""}
       <div class="row spread"><button class="btn line" data-step="-1">Previous</button>${local && S.queue !== "human" ? `<button class="btn" data-save ${chosen ? "" : "disabled"}>Save and next</button>` : `<button class="btn" data-step="1">Next</button>`}</div></div>
       <div class="panel"><div><span class="big">${done} of ${keys.length}</span><p>checked by ear</p></div><div class="bar"><i style="width:${100 * done / keys.length}%"></i></div>
@@ -353,12 +353,12 @@ const PAGES = {
         panel(D.languages.flatMap(l => l[S.model]).filter(k => D.clips[k]));
         return `<div class="two"><div class="stack"><h1>One number fails in all ten languages</h1><p class="text">The date and ₹25,50,000 were right every time. 1000 0000 0001 was wrong every time, on both models.</p>${ear}
           <div class="row">${Object.entries(D.models).map(([k, name]) => `<button class="chip" data-model="${k}" aria-pressed="${S.model === k}">${name}</button>`).join("")}</div>
-          <div class="scroll"><table class="matrix"><thead><tr><th scope="col"></th>${D.values.map(v => `<th scope="col">${v}</th>`).join("")}</tr></thead><tbody>${D.languages.map(l => `<tr><th scope="row">${l.n}</th>${l[S.model].map(k => `<td>${mark(k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+          <div class="scroll"><table class="matrix"><thead><tr><th scope="col">Language</th>${D.values.map(v => `<th scope="col">${v}</th>`).join("")}</tr></thead><tbody>${D.languages.map(l => `<tr><th scope="row">${l.n}</th>${l[S.model].map(k => `<td>${mark(k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
           <p class="small muted text">AI wrote the sentences in the nine other languages, and native speakers have not checked them.</p></div>${clipPanel()}</div>`; },
       products() {
         const dubs = Object.keys(D.clips).filter(k => D.clips[k].k === "dubbing"); panel(dubs);
         return `<div class="two"><div class="stack"><h1>More Sarvam products, same sentences</h1><p class="muted text">A script did the scoring. No Tamil speaker has checked these results yet. Open a row for examples.</p>
-          <div>${D.products.map(p => `<details><summary><h3>${esc(p.name)}</h3><div class="bar" aria-hidden="true"><i style="width:${100 * p.passed / p.total}%"></i></div><span>${p.passed} of ${p.total}</span></summary>
+          <div>${D.products.map(p => `<details><summary><h2 class="h3">${esc(p.name)}</h2><div class="bar" aria-hidden="true"><i style="width:${100 * p.passed / p.total}%"></i></div><span>${p.passed} of ${p.total}</span></summary>
             <div class="stack text" style="padding-top:8px"><p class="muted">${esc(p.test)}</p><p>${esc(p.good)}</p>${p.misses.map(m => `<dl class="miss"><dt>Given</dt><dd lang="ta">${esc(m.input)}</dd>${m.subtitle ? `<dt>Subtitle</dt><dd>${esc(m.subtitle)}</dd>` : ""}<dt>${m.subtitle ? "Heard" : "Got"}</dt><dd>${esc(m.output)}</dd></dl>`).join("")}</div></details>`).join("")}</div>
           <h2 style="padding-top:16px">One number, tried everywhere</h2><p class="text">We gave 1000 0000 0001, with ten zeros in a row, to every product that could take it.</p>
           <table class="text"><tbody>${[["Document AI", 1, "Right, on the clean and the blurred page"], ["Sarvam Translate", 1, "Right"], ["Voice Agents", 1, "Right in both conversations, as text"], ["Bulbul v3", 1, "Right: a listener heard all ten zeros"], ["Bulbul v4 Flash", 0, "A listener heard nine zeros"], ["Mayura", 0, "One zero short"], ["Saaras", 0, "Two zeros short, even with a human voice"], ["Dictate", 0, "Two zeros short, the same as Saaras"], ["Sarvam 105B", 0, "Could not count the zeros"], ["Dubbing API", 0, "Two zeros short in the English subtitles"], ["Sarvam Prism", 0, "97% sure a transcript two zeros short was the same"]].map(([n, ok, t]) => `<tr><th scope="row">${n}</th><td><i class="mark key ${ok ? "" : "fail"}" role="img" aria-label="${ok ? "Right" : "Wrong"}"></i></td><td>${t}</td></tr>`).join("")}</tbody></table></div>
@@ -388,7 +388,7 @@ const PAGES = {
 
   run() {
     if (!local) return `<h1>Run the tests yourself</h1><div class="panel text"><p>This public page only shows saved results, so it never asks for an API key. To run tests, start the same page on your own computer:</p>
-      <ol class="stack steps">${[["Get the code", `<a href="https://github.com/AnbuMannan/sodhanai">github.com/AnbuMannan/sodhanai</a>`], ["Put your Sarvam key in the .env file", "It stays on your computer and never enters the browser."], ["Start the app", "<code>python app.py</code>"]].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h3>${t}</h3><p>${x}</p></div></li>`).join("")}</ol></div>`;
+      <ol class="stack steps">${[["Get the code", `<a href="https://github.com/AnbuMannan/sodhanai">github.com/AnbuMannan/sodhanai</a>`], ["Put your Sarvam key in the .env file", "It stays on your computer and never enters the browser."], ["Start the app", "<code>python app.py</code>"]].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h2 class="h3">${t}</h2><p>${x}</p></div></li>`).join("")}</ol></div>`;
     const t = local.tests.find(x => x.id === S.test) || local.tests[0], job = local.job; S.test = t.id;
     const busy = job?.running;
     return `<h1>Run a test</h1><div class="two"><div class="stack">${local.tests.map(x => `<button class="option" data-test="${x.id}" aria-pressed="${x.id === t.id}"><span><strong>${esc(x.name)}</strong><br><span class="small muted">${esc(x.about)}</span></span><span class="small">${x.new ? `${x.new} new` : "All saved"}</span></button>`).join("")}</div>
@@ -415,7 +415,7 @@ const PAGES = {
       ["Tips", "Five ways to get better results from Bulbul and Saaras in Tamil, with code to copy."],
       ["Compare", "The fix, bug reports, repeats, ten languages, more products, Sarvam 105B, a human voice, and workarounds."],
       ["Run a test", "On your own computer only. Try 5 first, check the cost, then run all. Saved answers are free."],
-      ["Share", "On your own computer only. Copy a post, tick off points and export the report."]].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h3>${t}</h3><p class="muted">${x}</p></div></li>`).join("")}</ol>
+      ["Share", "On your own computer only. Copy a post, tick off points and export the report."]].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h2 class="h3">${t}</h2><p class="muted">${x}</p></div></li>`).join("")}</ol>
     <div class="panel"><h2>Words we use</h2><p><strong>Pass:</strong> the key fact came back right. It does not prove perfect audio, because Saaras may correct a small slip.</p><p><strong>Sounds alike:</strong> the spelling differs, but everyday Tamil sounds the same.</p><p><strong>Fail:</strong> a number, word or place changed.</p><p><strong>Unsure:</strong> the listener could not tell which side went wrong.</p>
     <h2>Limits</h2><p>One clip per sentence, so small gaps mean little. The two Bulbul models use different voices. Clips here are MP3, but Saaras heard the original WAV.</p><p>Sarvam 105B and Sarvam Prism were called through Sarvam’s Token Factory API.</p>
     <p><a href="https://github.com/AnbuMannan/sodhanai">Code, sentences and every result</a></p><p class="small">Built by Anbalagan Mannan (<a href="https://x.com/AnbalaganMannan">X</a>, <a href="https://www.linkedin.com/in/anbalagan-mannan/">LinkedIn</a>) with help from Claude Code.</p></div></div>`,

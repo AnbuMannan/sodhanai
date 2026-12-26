@@ -5,6 +5,7 @@
 """
 import argparse
 import json
+import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -83,6 +84,9 @@ def main():
         return
     if new > SMALL_RUN and not args.go:
         sys.exit("Large run. Check the cost above, then add --go.")
+
+    if new and not os.environ.get("SARVAM_API_KEY"):
+        sys.exit("No API key found. Copy .env.example to .env and paste your key after SARVAM_API_KEY=")
 
     with ThreadPoolExecutor(WORKERS) as pool:
         finished = list(pool.map(lambda case: try_case(case, args.model), cases))

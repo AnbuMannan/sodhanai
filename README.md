@@ -60,8 +60,8 @@ The test sentences cover money, dates and times, long digit strings, Tamil Nadu 
 
 ## Run it
 
-**You need:** Python 3.10 or newer, and a [Sarvam API key](https://indus.sarvam.ai/key-management). Building the report also needs
-[ffmpeg](https://ffmpeg.org/download.html).
+**You need:** Python 3.10 or newer, and a [Sarvam API key](https://indus.sarvam.ai/key-management). To make and publish new clips you also
+need [ffmpeg](https://ffmpeg.org/download.html). You do not need it to look around.
 
 **1. Get the code**
 
@@ -114,7 +114,7 @@ Each sentence prints what was spoken, what was heard, and PASS, ALIKE or FAIL.
 python app.py
 ```
 
-It opens http://127.0.0.1:8130 and works only on your computer. Your key stays in `.env` and is never sent to the page.
+This works without a key too, to look at the saved results. It opens http://127.0.0.1:8130 and works only on your computer. Your key stays in `.env` and is never sent to the page.
 
 Every API response is saved in `cache/`, so running the same thing again costs nothing.
 Files in `results/` change only after a full run with no errors.
