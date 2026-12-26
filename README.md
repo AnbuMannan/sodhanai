@@ -9,7 +9,7 @@ compares the two. Then a Tamil speaker listens to every failure to find which si
 **[Try your own sentence](https://anbumannan.github.io/sodhanai/app/#try)** |
 **[Tips for developers](https://anbumannan.github.io/sodhanai/app/#tips)** |
 **[Read the report](https://anbumannan.github.io/sodhanai/)** |
-**[Watch the two-minute video](https://youtu.be/bi4eLYsPmzs)**
+**[Watch the two-minute video](https://youtu.be/cFdHRQfeLZE)**
 
 [![The answer sheet: one square per Tamil sentence, with a red cross where the wrong thing came back](docs/answer-sheet.png)](https://anbumannan.github.io/sodhanai/app/)
 
