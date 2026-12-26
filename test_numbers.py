@@ -1,4 +1,4 @@
-"""Check that numbers.js (the Try it page) agrees with own_test.py on every saved Tamil clip. Free. Needs Node.
+"""Check that numbers.js (the Try it page) agrees with own_test.py on our saved Tamil clips. Free. Needs Node.
 
     python test_numbers.py
 """
@@ -17,7 +17,8 @@ if not shutil.which("node"):
     sys.exit("This test needs Node: https://nodejs.org")
 
 pairs = [(r.get("spoken_text") or r.get("text") or r["input"], r.get("heard") or r["output"])
-         for name in ("flash", "v3", "human", "repeat", "workaround", "settings-listen", "settings-speak", "settings-safe")
+         for name in ("flash", "v3", "human", "repeat", "workaround", "settings-listen", "settings-speak", "settings-safe",
+                      "ordinary", "ordinary-v3", "ordinary-three", "ordinary-three-v3", "ordinary-three-helper")
          for r in load_results(name)]
 pairs += [("கட்டணம் ₹5,00,000.", "கட்டணம் ஐந்து லட்சம் ரூபாய்."), ("கூட்டம் 9:30 AM.", "கூட்டம் 9 மணி 30 நிமிடம்."), ("₹1.25 கோடி", "ஒன்றேகால் கோடி ரூபாய்"),
           ("நாளை வருகிறேன்.", "நேற்று வந்தேன்"), ("கசடறக் கற்பவை", "கசடரக் கற்பவை"), ("₹45,000", "நாற்பத்து ஐந்தாயிரம்"),
