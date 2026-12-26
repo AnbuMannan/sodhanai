@@ -20,7 +20,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 
 ## Answer the call
 
-[![Answer the call: Kumar, Selvi and Meena call about a bill, and Chittu the bird brings the helper](docs/call.png)](https://anbumannan.github.io/sodhanai/call/)
+[![Three phone screens: Kumar calls about a bill, you type the number you hear, and the payment goes through](docs/call.png)](https://anbumannan.github.io/sodhanai/call/)
 
 [A voice app calls about your bill](https://anbumannan.github.io/sodhanai/call/). Type the long number you hear, and see whether the payment
 goes through. On one call the voice leaves out a 4, so a customer who types exactly what they hear still cannot pay. Then the same bill comes
