@@ -180,7 +180,7 @@ const clip = () => D.clips[S.clip];
 const cases = model => Object.entries(D.clips).filter(([, c]) => c.k === "case" && c.m === model);
 const paise = rupees => Math.round(rupees * 100);
 const byEar = () => Object.values(D.clips).filter(c => c.k === "safe" && c.l === "right").length;
-const queue = () => S.queue === "blind" ? D.blind : Object.keys(D.clips).filter(k => D.clips[k].k === S.queue && (S.queue !== "case" || D.clips[k].r === "fail"));
+const queue = () => S.queue === "blind" ? blindKeys() : Object.keys(D.clips).filter(k => D.clips[k].k === S.queue && (S.queue !== "case" || D.clips[k].r === "fail"));
 const voice = c => D.models[c.m] || { human:"Human voice", dubbing:"Dubbing API" }[c.m] || "";
 const lang = c => (c.g || "ta").replace("od-", "or-");  // Sarvam says od, web pages say or
 const mark = (key, extra = "") => {
@@ -205,11 +205,15 @@ function keepAnswer(change) {
 let blind = {};
 try { blind = JSON.parse(localStorage.getItem("sodhanai-blind")) || {}; } catch {}
 const BLIND = { right:"Every digit is right", wrong:"Something is wrong", unsure:"Unsure" };
+// The short test is 10 of the 40. Finishing it shows its result, so that browser then stays with the 10: the other 30 would not be blind.
+const blindKeys = () => S.quick || blind.finished ? D.quick : D.blind;
+const answered = keys => keys.every(k => blind[k]?.choice);
 function keepBlind(change) {
   blind[S.clip] = { ...blind[S.clip], ...change };
+  if (S.quick && answered(D.quick) && !answered(D.blind)) blind.finished = true;
   try { localStorage.setItem("sodhanai-blind", JSON.stringify(blind)); } catch {}
 }
-const blindLines = () => D.blind.map((k, i) => [blind[k], i + 1]).filter(([a]) => a?.choice).map(([a, n]) => `blind ${n}: ${a.choice}${a.note ? `, ${a.note}` : ""}`);
+const blindLines = () => blindKeys().map(k => [blind[k], D.blind.indexOf(k) + 1]).filter(([a]) => a?.choice).map(([a, n]) => `blind ${n}: ${a.choice}${a.note ? `, ${a.note}` : ""}`);
 const answerLines = () => S.queue === "blind" ? blindLines() : Object.entries(answers).filter(([key, a]) => D.clips[key] && a.choice).map(([key, a]) => `${key.replace("|", " ")}: ${a.choice}${a.note ? `, ${a.note}` : ""}`);
 
 function compareText(c, hideHeard = false) {
@@ -400,6 +404,8 @@ const PAGES = {
         <div class="scroll" style="max-width:560px"><table><thead><tr><th scope="col">${T("Number")}</th><th scope="col">${T("You")}</th><th scope="col">Saaras</th></tr></thead><tbody>${game.clips.map((k, i) => {
           const ok = [game.answers[i] === digitsOf(D.clips[k].e), D.clips[k].r === "pass"];
           return `<tr><th scope="row">${esc(D.clips[k].e.match(/[+\d][\d ]*\d/)[0])}</th>${ok.map(x => `<td><i class="mark key ${x ? "pass" : "fail"}" role="img" aria-label="${T(x ? "Right" : "Not right")}"></i></td>`).join("")}</tr>`; }).join("")}</tbody></table></div>
+        <section class="panel" style="max-width:560px"><h2>${T("Lend us your ears")}</h2><p>${T("Check 10 more clips. Some use our helper and some do not, and you see how each did at the end. It takes about 4 minutes.")}</p>
+        <p class="row"><a class="btn" style="text-decoration:none" href="#listen-quick">${T("Check 10 clips")}</a></p></section>
         <div class="stack"><h2>${T("Why this matters")}</h2><p class="text">${T("Voice apps read out account numbers and listen to them too. One lost zero sends money or a parcel to the wrong place. Most ordinary numbers are fine, and our free helper takes care of the hard ones.")}</p>
         <p class="row"><a href="#tips">${T("Use it in your app")}</a> <a href="#compare-ordinary">${T("See which numbers need care")}</a></p>
         <p class="small muted text">${T("This is a game, not a benchmark: the numbers are hard on purpose, and Saaras’s answers were saved earlier.")}</p></div></div>`;
@@ -453,7 +459,7 @@ const PAGES = {
   },
 
   blind() {
-    const keys = D.blind;
+    const keys = blindKeys(), short = keys === D.quick;
     if (!keys.includes(S.clip)) S.clip = keys.find(k => !blind[k]?.choice) || keys[0];
     const c = clip(), mine = blind[S.clip] || {}, done = blindLines().length, all = done === keys.length;
     const count = kind => { const list = keys.filter(k => D.clips[k].k === kind); return ["right", "wrong", "unsure"].map(x => list.filter(k => blind[k].choice === x).length); };
@@ -461,6 +467,7 @@ const PAGES = {
       ${[["Spoken as usual", "repeat"], ["With our helper", "safe"]].map(([name, kind]) => `<tr><th scope="row">${T(name)}</th>${count(kind).map(n => `<td>${n}</td>`).join("")}</tr>`).join("")}</tbody></table>
       <p>${T("This is what you heard, not what Saaras wrote. Please send it to us.")}</p></section>`;
     return `<div class="two"><div class="stack" style="gap:18px"><div class="stack">${languageSwitch()}<h1>${T("Blind test: count the digits")}</h1></div>
+      ${blind.finished ? "" : `<div class="row" role="group" aria-label="${T("Length")}">${[[true, "10 clips, about 4 minutes"], [false, "All 40, about 15 minutes"]].map(([q, t]) => `<button class="chip" data-quick="${q ? 1 : ""}" aria-pressed="${short === q}">${T(t)}</button>`).join("")}</div>`}
       <div class="row"><select id="queue" aria-label="${T("Choose clips")}">${Object.entries(QUEUES).map(([k, t]) => `<option value="${k}" ${S.queue === k ? "selected" : ""}>${T(t)}</option>`).join("")}</select><span class="muted">${T("Clip {0} of {1}", keys.indexOf(S.clip) + 1, keys.length)}</span></div>
       ${player({ w:"5".repeat(c.w.length) })}
       <p class="who">${T("The voice should say")}</p><p class="said" lang="ta">${esc(c.e)}</p>
@@ -468,7 +475,7 @@ const PAGES = {
       ${mine.choice && mine.choice !== "right" ? `<input type="text" id="heard" maxlength="120" aria-label="${T("What did you hear?")}" placeholder="${T("What did you hear? For example: nine zeros")}" value="${esc(mine.note || "")}">` : ""}
       <div class="row spread"><button class="btn line" data-step="-1">${T("Previous")}</button><button class="btn" data-step="1">${T("Next")}</button></div>${result || ""}</div>
       <div class="panel"><div><span class="big">${T("{0} of {1}", done, keys.length)}</span><p>${T("answered")}</p></div><div class="bar" style="background:var(--line)"><i style="width:${100 * done / keys.length}%"></i></div>
-      <h3>${T("How it works")}</h3><p>${T("Half of these clips use our helper and half do not. We do not say which until you have answered all {0}.", keys.length)}</p><p>${T("Count the digits by ear, and play a clip again if you need to. It takes about 15 minutes, and you can stop and come back in this browser.")}</p>
+      <h3>${T("How it works")}</h3><p>${T("Half of these clips use our helper and half do not. We do not say which until you have answered all {0}.", keys.length)}</p><p>${T("Count the digits by ear, and play a clip again if you need to. It takes about {0} minutes, and you can stop and come back in this browser.", short ? 4 : 15)}</p>
       <p class="small muted">${T("Space plays, 1 to 3 choose, left and right arrows move.")}</p>
       <div class="row"><button class="btn" data-answers="copy" ${done ? "" : "disabled"}>${T("Copy my answers")}</button>${done ? `<button class="btn line" data-answers="clear">${T("Start again")}</button>` : ""}</div>
       <p class="small muted">${T("Then send them to the person who shared this test, or open a GitHub issue:")} <a href="https://github.com/AnbuMannan/sodhanai/issues/new?title=Blind%20listening%20test">${T("new issue")}</a></p></div></div>`;
@@ -685,7 +692,7 @@ python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" d
   help: () => `<h1>Help</h1><div class="two"><ol class="stack loose steps">${[
       ["Start here", "Hear one mistake and its fix, then try your own sentence."],
       ["Look at the answer sheet", "Every square is one sentence. A tick passed, ≈ sounds alike, and a cross failed. Press one to hear it."],
-      ["Take the blind test", "Forty clips of hard numbers, some with our helper and some without. Count the digits, and see which was which at the end."],
+      ["Take the blind test", "Ten or forty clips of hard numbers, half with our helper and half without. Count the digits, and see which was which at the end."],
       ["Listen and decide", "Count the digits yourself and choose who made the mistake. Then see what Saaras wrote and what our listener chose. You can copy your answers and send them to us."],
       ["Try it", "Paste your own sentence and see which parts are risky. Or paste what came back from any voice tool, and see which numbers changed."],
       ["Tips", "Five ways to get better results from Bulbul and Saaras in Tamil, with code to copy."],
@@ -819,7 +826,8 @@ document.addEventListener("click", event => {
   if (d.model) { S.model = d.model; audio.pause(); return draw(); }
   if ("all" in d) { S.all = !S.all; return draw(); }
   if (d.answers === "copy") return attempt(async () => { await navigator.clipboard.writeText(answerLines().join("\n")); el.textContent = T("Copied"); });
-  if (d.answers === "clear") return ask(T("Start again?"), T("This removes your answers from this browser."), T("Remove them"), async () => { const name = S.queue === "blind" ? "blind" : "answers"; if (name === "blind") { blind = {}; S.clip = D.blind[0]; } else answers = {}; try { localStorage.removeItem(`sodhanai-${name}`); } catch {} S.guess = ""; draw(); });
+  if (d.answers === "clear") return ask(T("Start again?"), T("This removes your answers from this browser."), T("Remove them"), async () => { const name = S.queue === "blind" ? "blind" : "answers"; if (name === "blind") { blind = {}; S.clip = blindKeys()[0]; } else answers = {}; try { localStorage.removeItem(`sodhanai-${name}`); } catch {} S.guess = ""; draw(); });
+  if ("quick" in d) { S.quick = Boolean(d.quick); S.clip = ""; audio.pause(); return draw(); }
   if (d.guess && S.queue === "blind") { keepBlind({ choice:d.guess, ...(d.guess === "right" ? { note:"" } : {}) }); return draw(); }
   if (d.guess && !local) keepAnswer({ choice:d.guess });
   if (d.guess) { S.note = $("#note")?.value; S.guess = d.guess; draw(); if (S.note !== undefined && $("#note")) $("#note").value = S.note; return; }
@@ -872,6 +880,7 @@ document.addEventListener("keydown", event => {
 function route() {
   const [page, ...rest] = location.hash.slice(1).split("-"), tab = rest[0], language = rest.at(-1);
   S.page = NAV[page] ? page : "start"; if (["ta", "en"].includes(language)) S.lang = language; if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
+  if (page === "listen" && (tab === "quick" || tab === "blind")) { S.queue = "blind"; S.quick = tab === "quick"; }
   if (S.page === "listen" && S.queue === "blind") S.clip = "";  // start at the first clip without an answer
   if (S.page === "play" && game.clips.length) { if (game.answers.length === ROUNDS && !game.checked) game.clips = []; else S.clip = game.clips[game.answers.length - (game.checked ? 1 : 0)]; }
   S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);

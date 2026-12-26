@@ -119,7 +119,8 @@ rule and not by their results.
   some away. The helper also gets up to four tries at each group, and a plain recording gets one.
 - Answers are in `results/blind.jsonl`. `python blind_test.py` counts them, and can add more listeners.
 
-[Take the test yourself](https://anbumannan.github.io/sodhanai/app/#listen-blind)
+[Take the test yourself](https://anbumannan.github.io/sodhanai/app/#listen-blind), or a [short version with 10 of the 40 clips](https://anbumannan.github.io/sodhanai/app/#listen-quick):
+one plain and one helper clip of each number, chosen by a fixed rule (`quick_order` in `build_app.py`). The listening game never plays those 10.
 
 ### What the helper costs
 

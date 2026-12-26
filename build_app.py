@@ -168,6 +168,16 @@ def blind_order():
     return [name for i in range(0, len(plain), 2) for name in mixed(plain[i:i + 2] + helper[i:i + 2])]
 
 
+def quick_order():
+    """The short blind test: 10 of the 40. For each number, its first plain and first helper clip from one model, taking the
+    models in turn. Like the 40, it is chosen by this rule and never by a result."""
+    order, chosen = blind_order(), set()
+    for i, number in enumerate(blind_test.NUMBERS):
+        for kind in ("repeat", "safe"):
+            chosen.add(next(name for name in order if name.startswith(f"{kind}|{('flash', 'v3')[i % 2]}-{number}-")))
+    return [name for name in order if name in chosen]
+
+
 def page_data(out):
     clips = all_clips()
     prepare_audio(clips, out)
@@ -196,7 +206,7 @@ def page_data(out):
     products = [summarise_product(p, out) for p in PRODUCTS]
     tasks = load_results("text_tasks")
     main_tasks = {t["id"]: t for t in load_results("text_tasks_main")}
-    return {"ta": tamil_wording(out), "blind": blind_order(), "game": game_clips(clips), "blindResult": blind_result(), "cost": helper_cost.summary(), "speed": helper_speed.summary(), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
+    return {"ta": tamil_wording(out), "blind": blind_order(), "quick": quick_order(), "game": game_clips(clips), "blindResult": blind_result(), "cost": helper_cost.summary(), "speed": helper_speed.summary(), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
             "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "cowork": [sum(row[3] for row in cowork_test.score()), len(cowork_test.score())], "pattern": long_number_pattern(), "ordinary": [[f"ordinary|{r['id']}", f"ordinary|{r['id']}-helper", f"ordinary|{r['id']}-v3"] for r in load_results("ordinary")], "three": [[f"ordinary|{r['id']}{end}" for r in load_results("ordinary-three")] for end in ("", "-v3")], "threeHelper": [f"ordinary|{r['id']}-helper" for r in load_results("ordinary-three-helper")], "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks), "mainPassed": sum(t["result"] == "pass" for t in main_tasks.values()),
@@ -207,14 +217,16 @@ def page_data(out):
 
 
 def game_clips(clips):
-    """The Play page: Bulbul clips of long numbers where a person confirmed the voice says every digit. One list for each number."""
+    """The Play page: Bulbul clips of long numbers where a person confirmed the voice says every digit. One list for each number.
+    The clips of the short blind test are left out, because the game says what the voice said."""
     import ear_set
+    hidden = set(quick_order())
     names = {key.replace("|", "-", 1): key for key in clips}
     numbers = {}
     for row in ear_set.rows():
         clip = clips[names[row["clip"]]]
         number = re.search(r"[+\d][\d ]*\d", clip["e"])
-        if row["voice"] != "right" or not row["source"].startswith("Bulbul") or row["category"] != "digits" or not safe_numbers.LONG_NUMBER.search(clip["e"]):
+        if row["voice"] != "right" or not row["source"].startswith("Bulbul") or row["category"] != "digits" or names[row["clip"]] in hidden or not safe_numbers.LONG_NUMBER.search(clip["e"]):
             continue
         given, wrote = (re.sub(r"\D", "", clip[side]) for side in "eh")
         if (given == wrote) == (clip["r"] == "pass"):  # what the page shows must agree with our score

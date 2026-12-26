@@ -149,7 +149,7 @@
  "answered": "பதில் அளித்தவை",
  "How it works": "இது எப்படி நடக்கிறது",
  "Half of these clips use our helper and half do not. We do not say which until you have answered all {0}.": "இவற்றில் பாதி எங்கள் helper code கொண்டு பேசியவை, மீதி வழக்கம்போல் பேசியவை. {0} பதிவுகளுக்கும் பதில் அளித்த பிறகே எது எது என்று சொல்வோம்.",
- "Count the digits by ear, and play a clip again if you need to. It takes about 15 minutes, and you can stop and come back in this browser.": "காதால் கேட்டு இலக்கங்களை எண்ணுங்கள். தேவைப்பட்டால் மீண்டும் கேளுங்கள். சுமார் 15 நிமிடம் ஆகும். நடுவில் நிறுத்திவிட்டு, இதே பிரவுசரில் பிறகு தொடரலாம்.",
+ "Count the digits by ear, and play a clip again if you need to. It takes about {0} minutes, and you can stop and come back in this browser.": "காதால் கேட்டு இலக்கங்களை எண்ணுங்கள். தேவைப்பட்டால் மீண்டும் கேளுங்கள். சுமார் {0} நிமிடம் ஆகும். நடுவில் நிறுத்திவிட்டு, இதே பிரவுசரில் பிறகு தொடரலாம்.",
  "Space plays, 1 to 3 choose, left and right arrows move.": "கணினியில்: Space அழுத்தினால் ஒலிக்கும், 1 முதல் 3 வரை தேர்வு, இடது வலது அம்புக்குறிகள் நகர்த்தும்.",
  "Copy my answers": "என் பதில்களை நகலெடு",
  "Start again": "மீண்டும் தொடங்கு",
@@ -209,5 +209,11 @@
  "Not quite": "சரியாக இல்லை",
  "Saaras got it right": "Saaras-உம் சரி",
  "Saaras missed it": "Saaras தவறவிட்டது",
- "I got {0} of {1} in a Tamil listening game. Can you beat me?": "தமிழ் எண்களைக் கேட்கும் விளையாட்டில் {1}-க்கு {0} சரி. என்னை வெல்ல முடியுமா?"
+ "I got {0} of {1} in a Tamil listening game. Can you beat me?": "தமிழ் எண்களைக் கேட்கும் விளையாட்டில் {1}-க்கு {0} சரி. என்னை வெல்ல முடியுமா?",
+ "Length": "நீளம்",
+ "10 clips, about 4 minutes": "10 பதிவுகள், சுமார் 4 நிமிடம்",
+ "All 40, about 15 minutes": "40 பதிவுகளும், சுமார் 15 நிமிடம்",
+ "Lend us your ears": "கேட்டுச் சொல்லி உதவுங்கள்",
+ "Check 10 more clips. Some use our helper and some do not, and you see how each did at the end. It takes about 4 minutes.": "இன்னும் 10 பதிவுகளைக் கேளுங்கள். சில எங்கள் helper code கொண்டு பேசியவை, சில வழக்கம்போல் பேசியவை. இரண்டும் எப்படி இருந்தன என்று கடைசியில் காட்டுவோம். சுமார் 4 நிமிடம் ஆகும்.",
+ "Check 10 clips": "10 பதிவுகளைக் கேளுங்கள்"
 }

@@ -66,6 +66,20 @@ labels = load_labels()
 order = build_app.blind_order()
 if len(set(order)) != 40 or sum(name.startswith("safe|") for name in order) != 20:
     problems.append("The blind test should have 20 plain clips and 20 helper clips")
+quick = build_app.quick_order()
+if len(quick) != 10 or sum(name.startswith("safe|") for name in quick) != 5:
+    problems.append("The short blind test should have 5 plain clips and 5 helper clips")
+for clips in (order, quick):  # answers copied from the app must read back, and a missing one must be refused
+    lines = [f"blind {order.index(name) + 1}: wrong, nine zeros" for name in clips]
+    if [row["clip"] for row in blind_test.read_answers("\n".join(lines), order, quick, "listener 9")] != clips:
+        problems.append("Blind test: copied answers do not read back")
+    try:
+        blind_test.read_answers("\n".join(lines[1:]), order, quick, "listener 9")
+        problems.append("Blind test: accepted answers with a clip missing")
+    except ValueError:
+        pass
+if set(quick) & {name for names in build_app.game_clips(build_app.all_clips()) for name in names}:
+    problems.append("The game gives away clips from the short blind test")
 cost = helper_cost.summary()
 written = {"flash": ("0.05", "0.13", "0.15", "9.4"), "v3": ("0.08", "0.14", "0.19", "9.0")}  # in README.md and RESULTS.md
 for model, numbers in written.items():
@@ -77,7 +91,7 @@ if times != {"plain": ("3.1", "5.8"), "one": ("7.5", "12.2"), "together": ("3.0"
     problems.append(f"Helper times: README.md and RESULTS.md are out of date, the results say {times}")
 blind = load_results("blind")
 for listener in {row["listener"] for row in blind}:
-    if [row["clip"] for row in blind if row["listener"] == listener] != order:
+    if [row["clip"] for row in blind if row["listener"] == listener] not in (order, quick):
         problems.append(f"Blind test: the clips of {listener} do not match the test")
 if (blind_test.count(blind, False), blind_test.count(blind, True)) != ((14, 20), (20, 20)):
     problems.append("Blind test: the README, RESULTS.md and report say 14 of 20 plain and 20 of 20 with the helper")

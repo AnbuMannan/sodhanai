@@ -21,8 +21,8 @@ NUMBERS = {"digits-08": "1111 2222 3333 4444", "digits-09": "1000 0000 0001", "d
 ANSWER = re.compile(r"blind (\d+): (right|wrong|unsure)(?:, (.*))?")
 
 
-def read_answers(text, order, listener):
-    """Turns "blind 13: wrong, 11 times heard" lines into rows. The number is the clip's place in the test."""
+def read_answers(text, order, quick, listener):
+    """Turns "blind 13: wrong, 11 times heard" lines into rows. The number is the clip's place among the 40, in the short test too."""
     rows = []
     for line in filter(None, map(str.strip, text.splitlines())):
         found = ANSWER.fullmatch(line)
@@ -30,8 +30,8 @@ def read_answers(text, order, listener):
             raise ValueError(f"Not an answer: {line}")
         place = int(found[1])
         rows.append({"listener": listener, "place": place, "clip": order[place - 1], "heard": found[2], "note": found[3] or ""})
-    if sorted(row["place"] for row in rows) != list(range(1, len(order) + 1)):
-        raise ValueError(f"Needs one answer for each of the {len(order)} clips")
+    if sorted(row["clip"] for row in rows) not in (sorted(order), sorted(quick)):
+        raise ValueError(f"Needs one answer for each of the {len(order)} clips, or for each of the {len(quick)} in the short test")
     return rows
 
 
@@ -46,11 +46,11 @@ def main():
     path = ROOT / "results" / "blind.jsonl"
     rows = load_results("blind") if path.exists() else []
     if len(sys.argv) == 3:
-        from build_app import blind_order
+        from build_app import blind_order, quick_order
         listener = sys.argv[2]
         if not re.fullmatch(r"listener \d+", listener):
             sys.exit('Use "listener 2", not a name')
-        new = read_answers(Path(sys.argv[1]).read_text(encoding="utf-8"), blind_order(), listener)
+        new = read_answers(Path(sys.argv[1]).read_text(encoding="utf-8"), blind_order(), quick_order(), listener)
         rows = [r for r in rows if r["listener"] != listener] + new
         path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8", newline="\n")
     elif len(sys.argv) > 1:
