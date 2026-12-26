@@ -19,6 +19,7 @@ import ear_set
 import helper_cost
 import helper_speed
 import issues
+import own_test
 import recheck
 from build_report import load_labels, load_results
 from language_test import is_right, load_languages
@@ -135,6 +136,11 @@ table = ear_set.rows()
 game = build_app.game_clips(build_app.all_clips())  # the Play page needs five different numbers, some that Saaras got right and some it did not
 if len(game) < 5 or len({build_app.all_clips()[key]["r"] for keys in game for key in keys}) != 2:
     problems.append("The Play page needs at least five numbers, with both right and wrong Saaras answers")
+reminders = load_results("reminder")
+problems += [f"reminder {row['id']} {row['way']}: scored {row['result']}" for row in reminders if row["result"] != own_test.compare(row["text"], row["heard"])]
+by_ear = {way: sum(labels[("reminder", f"{row['id']}-{way}")]["label"] == "right" for row in reminders if row["way"] == way) for way in ("plain", "helper")}
+if by_ear != {"plain": 2, "helper": 3}:
+    problems.append(f"The pages say the reminders were right by ear in 2 of 3 plain and 3 of 3 helper clips, but the labels say {by_ear}")
 for model in ("v4-flash", "v3"):  # both pages say this about 1000 0000 0001
     heard = [row["voice"] for row in table if row["bulbul"] == model and row["source"] == "Bulbul" and "digits-09" in row["clip"]]
     if sorted(heard) != ["right", "right", "wrong"]:
@@ -143,8 +149,8 @@ folder = ROOT / "ear_set"
 if (folder / "clips.csv").read_text(encoding="utf-8-sig") != ear_set.as_csv(table) or (folder / "README.md").read_text(encoding="utf-8") != ear_set.guide(table):
     problems.append("ear_set is out of date. Run python ear_set.py")
 problems += [f"ear_set: {row['clip']} has no sound" for row in table if not (ROOT / "docs/app" / row["audio"].removeprefix(ear_set.SITE)).exists()]
-if [ear_set.count(table), ear_set.count(table, voice="right"), ear_set.count(table, voice="right", saaras="wrong")] != [116, 55, 28]:
-    problems.append("ear_set: the README and the app say 116 clips, 55 with a right voice, 28 of them wrong in Saaras")
+if [ear_set.count(table), ear_set.count(table, voice="right"), ear_set.count(table, voice="right", saaras="wrong")] != [122, 60, 30]:
+    problems.append("ear_set: the README and the app say 122 clips, 60 with a right voice, 30 of them wrong in Saaras")
 
 if (ROOT / "ISSUES.md").read_text(encoding="utf-8") != issues.markdown():
     problems.append("ISSUES.md is out of date. Run python issues.py")

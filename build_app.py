@@ -90,6 +90,8 @@ def all_clips():
         add("ordinary", "ordinary", f"{r['id']}-helper", "Three in a row, with the helper", r["text"], r["heard"], r["result"], r["audio"], f"ordinary-{r['id']}-helper")
     for r in load_results("ordinary-three-v3"):
         add("ordinary", "ordinary", f"{r['id']}-v3", "Three in a row, v3", r["text"], r["heard"], r["result"], r["audio"], f"ordinary-{r['id']}-v3")
+    for r in load_results("reminder"):
+        add("reminder", "reminder", f"{r['id']}-{r['way']}", "Payment reminder, " + ("with the helper" if r["way"] == "helper" else "v4 Flash"), r["text"], r["heard"], r["result"], r["audio"], f"reminder-{r['id']}-{r['way']}")
     return clips
 
 

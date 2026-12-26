@@ -122,6 +122,23 @@ rule and not by their results.
 [Take the test yourself](https://anbumannan.github.io/sodhanai/app/#listen-blind), or a [short version with 10 of the 40 clips](https://anbumannan.github.io/sodhanai/app/#listen-quick):
 one plain and one helper clip of each number, chosen by a fixed rule (`quick_order` in `build_app.py`). The listening game never plays those 10.
 
+### In a real message
+
+Three payment reminders for made-up customers, each with a long number, an amount and a due date. Each was spoken once each way on
+v4 Flash, and the first recording was kept.
+
+| Reminder | Plain, by ear | With the helper, by ear | Saaras's transcript |
+|---|---|---|---|
+| Loan, 1111 2222 3333 4444 | One 4 missing | Right | Agreed both times |
+| Electricity, 3000 0005 1188 | Right | Right | Extra zeros both times: one in the plain clip, two with the helper |
+| Order, 45556660 | Right | Right | Right both times |
+
+- Every amount and date was right, by ear and in the transcripts.
+- One Tamil speaker wrote down each number. The clips were mixed and not named, but the listener had seen the loan number before.
+- Three reminders are an example, not a rate. They are not counted in [Which numbers need care?](#which-numbers-need-care)
+
+Run it with `python reminder_example.py`. Results are in [results/reminder.jsonl](results/reminder.jsonl).
+
 ### What the helper costs
 
 `helper_cost.py` replays our 20 Tamil helper clips from saved answers and counts every call, with repeated groups included.
@@ -410,6 +427,7 @@ Without `--go` (or `--plan` for the first one), these show the cost or try a few
 | `ordinary_test.py` | 20 ordinary numbers, spoken normally and with the helper |
 | `safe_numbers.py` | The helper: speaks long numbers in small, checked groups |
 | `safe_numbers.mjs`, `package.json` | The same helper for JavaScript, and what `npm install` needs. |
+| `reminder_example.py` | Three payment reminders, spoken as usual and with the helper |
 | `make_packages.py`, `pyproject.toml` | Builds the small files that `pip` and `npm` install the helper from |
 | `settings_test.py` | Tests the helper, and Sarvam's own settings |
 | `voice_agent_test.py`, `voice_agent.json` | Tests a Tamil Voice Agent with simulated callers |

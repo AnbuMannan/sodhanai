@@ -9,13 +9,14 @@ import sys
 
 import build_app
 from runner import load_cases
+from safe_numbers import LONG_NUMBER
 from sarvam_api import ROOT
 
 sys.stdout.reconfigure(encoding="utf-8")
 
 SITE = "https://anbumannan.github.io/sodhanai/app/"
 VOICE = {"speech": "wrong", "transcript": "right", "right": "right", "unsure": "unsure"}
-SOURCES = {"case": "Bulbul", "repeat": "Bulbul", "safe": "Bulbul with safe_numbers.py", "ordinary": "Bulbul", "human": "person"}
+SOURCES = {"case": "Bulbul", "repeat": "Bulbul", "safe": "Bulbul with safe_numbers.py", "ordinary": "Bulbul", "reminder": "Bulbul", "human": "person"}
 RESULTS = {"pass": "right", "alike": "sounds alike", "fail": "wrong"}
 
 
@@ -27,7 +28,10 @@ def rows():
             continue
         group, name = key.split("|")
         found = re.search(r"(money|datetime|digits|places|tanglish|kural)-\d+(-(roman|mixed))?", name)
-        case = cases[found[0]] if found else {"category": "digits", "spoken_text": clip["e"], "accepted_answers": [build_app.digits(clip["e"])]}
+        if clip["k"] == "reminder":  # the long number is what must come back
+            case = {"category": "reminder", "spoken_text": clip["e"], "accepted_answers": [build_app.digits(LONG_NUMBER.search(clip["e"])[0])]}
+        else:
+            case = cases[found[0]] if found else {"category": "digits", "spoken_text": clip["e"], "accepted_answers": [build_app.digits(clip["e"])]}
         table.append({
             "clip": f"{group}-{name}", "audio": SITE + clip["a"], "source": SOURCES["safe" if key.endswith("-helper") else clip["k"]],
             "bulbul": "" if clip["k"] == "human" else "v3" if "v3" in key else "v4-flash", "category": case["category"],

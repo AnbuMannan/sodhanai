@@ -34,7 +34,7 @@ voice says every digit. Saaras's answers were saved earlier. At the end, challen
 | **10 languages** | Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia |
 | **11 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents, Cowork ([where each is used](#eleven-sarvam-products)) |
 | **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed. [A GitHub Action](#check-every-push) can do it on every push |
-| **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it. After a model update, `python recheck.py` tries all nine again and says which look fixed. None did on Dec 26. Also [116 Tamil clips judged by a person](ear_set/README.md), to test speech to text |
+| **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it. After a model update, `python recheck.py` tries all nine again and says which look fixed. None did on Dec 26. Also [122 Tamil clips judged by a person](ear_set/README.md), to test speech to text |
 | **For developers** | [Check a sentence](https://anbumannan.github.io/sodhanai/app/#try) or [compare what came back](https://anbumannan.github.io/sodhanai/app/#try-back), free in the browser. [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and an [installable helper](#what-you-can-use-today) |
 | **In Tamil too** | [Start, Play, Try it, Tips](https://anbumannan.github.io/sodhanai/app/#start-ta) and the [blind test](https://anbumannan.github.io/sodhanai/app/#listen-blind-ta) can be read in Tamil |
 | **Every result** | [Results in detail](RESULTS.md) |
@@ -88,6 +88,9 @@ so in a small test it took **3.0 seconds** on average, close to speaking the num
 [safe_numbers.py](safe_numbers.py) speaks long numbers in small groups, checks each group and records wrong ones again. **In a blind
 listening test, every digit was right in 20 of 20 clips with the helper, and in 14 of 20 without it.** One person listened ([details and limits](RESULTS.md#blind-listening-test)).
 Saaras wrote only 13 of the 20 helper clips correctly as whole clips, so trust the group checks.
+
+**In a real message:** [reminder_example.py](reminder_example.py) speaks three Tamil payment reminders for made-up customers. By ear, the
+long number was right in 3 of 3 with the helper and 2 of 3 without it ([hear them](https://anbumannan.github.io/sodhanai/app/#compare-fix)).
 
 **In JavaScript**, for a Node 20 server: install it (a small file, with nothing else to download), or copy [safe_numbers.mjs](safe_numbers.mjs) into your project.
 
