@@ -73,6 +73,12 @@ Many of the same sentences then go through the other Sarvam products.
 
 ## What you can use today
 
+**Send a secret number:** [type any made-up number](https://anbumannan.github.io/sodhanai/secret/), and a Tamil voice reads it to a friend, who types what
+they hear. It joins ten digit sounds cut from saved Bulbul recordings ([digit_sounds.py](digit_sounds.py)), so it can read out any number in the browser
+with no API call. A voice app can use the same idea for long account numbers. The joined sound has not been checked by a listener yet.
+
+[![Three phone screens: type a secret number, a friend gets a call, and every digit is right](docs/secret.png)](https://anbumannan.github.io/sodhanai/secret/)
+
 **Check every message your app speaks:** [paste them all](https://anbumannan.github.io/sodhanai/messages/), one on each line. You see which look fine, which
 need safer text, and which need our helper. It spots blanks such as `{name}` and `{#var#}` too, and gives you a report and a file for the
 [automatic check](#check-every-push). It is free and nothing leaves your browser. The page also shows how well its advice matched our own results.

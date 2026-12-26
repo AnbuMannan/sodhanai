@@ -132,7 +132,9 @@ for number in ("08", "23"):  # the before and after buttons on The fix page
 share = (ROOT / "docs/play/index.html").read_text(encoding="utf-8")  # the link people share: its picture, and the page it opens
 if "../app/#play" not in share or (ROOT / "docs/play/preview.png").read_bytes()[16:24] != bytes.fromhex("000004b000000276"):
     problems.append("docs/play/ must open the game and have a 1200 by 630 picture")
-for page in ("call", "messages"):
+problems += [f"docs/app/audio/digit-{name}.mp3 is missing. Run python digit_sounds.py" for name in [*"0123456789", "intro"]
+             if not (ROOT / f"docs/app/audio/digit-{name}.mp3").exists()]
+for page in ("call", "messages", "secret"):
     if f"../app/#{page}" not in (ROOT / "docs" / page / "index.html").read_text(encoding="utf-8") or (ROOT / "docs" / page / "preview.png").read_bytes()[16:24] != bytes.fromhex("000004b000000276"):
         problems.append(f"docs/{page}/ must open its page and have a 1200 by 630 picture")
 table = ear_set.rows()

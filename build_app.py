@@ -268,6 +268,9 @@ def build(out):
     data = json.dumps(page_data(out), ensure_ascii=False).replace("</", "<\\/")
     page = (ROOT / "app_template.html").read_text(encoding="utf-8").replace("__NUMBERS__", (ROOT / "numbers.js").read_text(encoding="utf-8")).replace("__DATA__", data)
     (out / "index.html").write_text(page, encoding="utf-8")
+    if out != PUBLIC:  # the ten digit sounds, made by digit_sounds.py
+        for sound in (PUBLIC / "audio").glob("digit-*.mp3"):
+            shutil.copy(sound, out / "audio")
     return out / "index.html"
 
 
