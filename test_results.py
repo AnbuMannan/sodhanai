@@ -103,6 +103,10 @@ for page in ("docs/index.html", "docs/app/index.html"):
             problems.append(f"{page}: {clip} is missing")
 print(f"{clips} clips on the public pages checked")
 
+flash = [json.loads(line) for line in (ROOT / "results/flash.jsonl").read_text(encoding="utf-8").splitlines()]
+passed = [sum(row["category"] == name and row["result"] == "pass" for row in flash) for name in ("datetime", "places", "money")]
+if passed != [24, 24, 23]:
+    problems.append(f"The report's summary says 24, 24 and 23 of 25 passed on v4 Flash, but the results say {passed}")
 table = ear_set.rows()
 for model in ("v4-flash", "v3"):  # both pages say this about 1000 0000 0001
     heard = [row["voice"] for row in table if row["bulbul"] == model and row["source"] == "Bulbul" and "digits-09" in row["clip"]]
