@@ -104,6 +104,10 @@ for page in ("docs/index.html", "docs/app/index.html"):
 print(f"{clips} clips on the public pages checked")
 
 table = ear_set.rows()
+for model in ("v4-flash", "v3"):  # both pages say this about 1000 0000 0001
+    heard = [row["voice"] for row in table if row["bulbul"] == model and row["source"] == "Bulbul" and "digits-09" in row["clip"]]
+    if sorted(heard) != ["right", "right", "wrong"]:
+        problems.append(f"The pages say 1000 0000 0001 was right in 2 of 3 recordings by ear, but {model} has {heard}")
 folder = ROOT / "ear_set"
 if (folder / "clips.csv").read_text(encoding="utf-8-sig") != ear_set.as_csv(table) or (folder / "README.md").read_text(encoding="utf-8") != ear_set.guide(table):
     problems.append("ear_set is out of date. Run python ear_set.py")
