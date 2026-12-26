@@ -156,6 +156,7 @@ const T = (text, ...values) => (inTamil() && D.ta[text] || text).replace(/\{(\d)
 const languageSwitch = () => D.ta ? `<div class="row" role="group" aria-label="Page language / பக்க மொழி">${[["ta", "தமிழ்"], ["en", "English"]].map(([k, name]) => `<button class="chip" lang="${k}" data-lang="${k}" aria-pressed="${S.lang === k}">${name}</button>`).join("")}</div>` : "";
 const clip = () => D.clips[S.clip];
 const cases = model => Object.entries(D.clips).filter(([, c]) => c.k === "case" && c.m === model);
+const byEar = () => Object.values(D.clips).filter(c => c.k === "safe" && c.l === "right").length;
 const queue = () => Object.keys(D.clips).filter(k => D.clips[k].k === S.queue && (S.queue !== "case" || D.clips[k].r === "fail"));
 const voice = c => D.models[c.m] || { human:"Human voice", dubbing:"Dubbing API" }[c.m] || "";
 const lang = c => (c.g || "ta").replace("od-", "or-");  // Sarvam says od, web pages say or
@@ -307,7 +308,7 @@ const PAGES = {
         <section class="panel"><h2><span class="n">1</span> ${T("Hear the mistake")}</h2><p>${T("Bulbul v4 Flash was given seven 7s. Count what you hear.")}</p>
           <div class="stack">${hear(before, "Play the mistake")}${boxes(before, "Saaras wrote")}<p class="small muted">${T("Our listener heard 10 or 11.")}</p></div></section>
         <section class="panel"><h2><span class="n">2</span> ${T("Hear the fix")}</h2><p>${T("Our free helper speaks 777, then 7777, and checks each part.")}</p>
-          <div class="stack">${hear(after, "Play the fix")}${boxes(after, "Saaras wrote")}<p class="small muted"><a href="#tips">${T("Use it in your app")}</a></p></div></section>
+          <div class="stack">${hear(after, "Play the fix")}${boxes(after, "Saaras wrote")}<p class="small muted">${T("Our listener heard exactly 7.")}</p><p class="small muted"><a href="#tips">${T("Use it in your app")}</a></p></div></section>
         <section class="panel"><h2><span class="n">3</span> ${T("Try your own")}</h2><p>${T("Free, in your browser. No key and no login.")}</p>
           <div class="stack"><a class="btn" style="text-decoration:none;text-align:center" href="#try">${T("Check a sentence before you use it")}</a><a class="btn line" style="text-decoration:none;text-align:center" href="#try-back">${T("Compare what came back")}</a></div></section>
       </div>
@@ -403,7 +404,7 @@ const PAGES = {
       [T("Write fractions and times in Tamil words"), `${swap("¾ பங்கு", "முக்கால் பங்கு")}${swap("10:50 AM முதல் 1:20 PM", "காலை 10:50 முதல் மதியம் 1:20")}
         <p>${T("In words, {0} recordings came back right. With the signs, {1} did. Our helper makes this change for you.", score(spoken), score(signs))}</p>${listen(signs[0], spoken[0])}
         ${code("code-words", '# pip install git+https://github.com/AnbuMannan/sodhanai\nfrom safe_numbers import rewrite\n\nprint(rewrite("கூட்டம் 10:50 AM முதல் 1:20 PM வரை."))\n# கூட்டம் காலை 10:50 முதல் மதியம் 1:20 வரை.')}`],
-      [T("Speak repeated digits in small groups"), `<p>${T("When a digit repeats, as in 7777777 or 1000 0000 0001, speak up to four digits at a time, check each group with Saaras, then join the audio. Whole clips that came back right went from {0} to {1}. Long runs of zeros still need a check by ear. Ordinary numbers need no help: {2} came back right.", score(plain), score(grouped), score(D.ordinary.map(pair => pair[0])))}</p>
+      [T("Speak repeated digits in small groups"), `<p>${T("When a digit repeats, as in 7777777 or 1000 0000 0001, speak up to four digits at a time, check each group with Saaras, then join the audio. Whole clips that came back right went from {0} to {1}. By ear, the voice was right in all {3} helper clips, even where Saaras miscounted. Ordinary numbers need no help: {2} came back right.", score(plain), score(grouped), score(D.ordinary.map(pair => pair[0])), byEar())}</p>
         ${listen(D.fix[0].before.flash[0], D.fix[0].flash[0])}
         ${code("code-groups", '# pip install git+https://github.com/AnbuMannan/sodhanai\nfrom safe_numbers import needs_care, speak_safely\n\ntext = "கணக்கு எண் 1111 2222 3333 4444."\nif needs_care(text):  # False for ordinary numbers, so speak those as usual\n    audio, groups = speak_safely(text)\n    print(audio, "ready" if all(g["ok"] for g in groups) else "needs a listener")')}
         <p><a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">${T("Get safe_numbers.py")}</a> ${T("or")} <a href="#compare-fix">${T("see every result")}</a></p>`],
@@ -439,7 +440,7 @@ const PAGES = {
         panel([...D.fix.flatMap(r => [...r.flash, ...r.v3, ...r.before.flash, ...r.before.v3]), ...all.flatMap(x => [x.after, x.before])]);
         const score = (rows, m) => { const all = rows.flatMap(r => r[m]); return `${all.filter(k => D.clips[k].r === "pass").length} of ${all.length}`; };
         return `<div class="two"><div class="stack"><h1>The fix: speak repeated digits in small groups</h1><p class="text">Our helper speaks up to four digits at a time, checks each group with Saaras, records a wrong group again, and joins the audio. Whole clips that came back right: v4 Flash went from ${score(D.fix.map(r => r.before), "flash")} to ${score(D.fix, "flash")}, and v3 from ${score(D.fix.map(r => r.before), "v3")} to ${score(D.fix, "v3")}.</p>
-          <p class="text">Saaras heard every group correctly in all 20 helper clips, then miscounted the zeros again once they were joined. So trust the group checks, not one transcript of the whole clip.</p><p class="muted text">Nobody has checked the helper clips by ear yet.</p>
+          <p class="text">Saaras heard every group correctly in all 20 helper clips, then miscounted the zeros again once they were joined. So trust the group checks, not one transcript of the whole clip.</p><p class="text"><strong>By ear, the voice said every digit in ${byEar()} of the 20 Tamil helper clips.</strong> The red marks there are Saaras’s mistakes.</p><p class="muted text">One Tamil speaker listened, and knew these were helper clips. The plain recordings were not all checked by ear.</p>
           <div class="scroll"><table class="cards"><thead><tr><th scope="col">Sentence</th><th scope="col">Before</th><th scope="col">With the helper</th></tr></thead><tbody>${D.fix.map(r => `<tr><th scope="row" lang="ta">${esc(r.s)}</th>${[["Before", r.before], ["With the helper", r]].map(([t, x]) => `<td data-l="${t}">${[x.flash, x.v3].map(keys => `<div class="takes" style="padding:2px 0">${keys.map(k => mark(k)).join("")}</div>`).join("")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
           <p class="small muted text">In each box, the top row is v4 Flash and the bottom row is v3.</p>
           <h2 style="padding-top:16px">Nine more languages</h2><p class="text">Two numbers, once in each language, on v4 Flash. Every group was right in ${all.filter(x => x.ok).length} of ${all.length} clips. The marks show whether Saaras then wrote the whole joined clip correctly.</p>

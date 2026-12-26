@@ -169,7 +169,7 @@ def save_page(results, model, language, folder):
     counts = ", ".join(f"{sum(r['result'] == key for r in results)} {name.lower()}" for key, name in VERDICTS.items()
                        if any(r["result"] == key for r in results))
     name = {"flash": "Bulbul v4 Flash", "v3": "Bulbul v3"}[model]
-    page = PAGE.replace("__TITLE__", f"{len(results)} sentences: {counts}").replace(
+    page = PAGE.replace("__TITLE__", f"{len(results)} {'sentence' if len(results) == 1 else 'sentences'}: {counts}").replace(
         "__ABOUT__", f"{name}, {load_languages()[language]['name']}, written down by Saaras v4").replace("__CARDS__", "\n".join(cards))
     path = folder / "index.html"
     path.write_text(page, encoding="utf-8")
@@ -210,7 +210,7 @@ def main():
     except (OSError, ValueError) as error:
         sys.exit(str(error))
     cost = plan(rows, args.model, args.language, args.helper)
-    print(f"{cost['count']} sentences, {cost['new']} new, up to {2 * cost['new']} API calls, about ₹{cost['cost']:.2f} before GST")
+    print(f"{cost['count']} {'sentence' if cost['count'] == 1 else 'sentences'}, {cost['new']} new, up to {2 * cost['new']} API calls, about ₹{cost['cost']:.2f} before GST")
     if cost["helper"]:
         print(f"The helper runs only on sentences that change. It could add up to ₹{cost['helper']:.2f}")
     if not args.go:

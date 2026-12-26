@@ -86,7 +86,10 @@ The table counts whole clips that Saaras wrote correctly.
 - Checked group by group, all 20 clips were right. That is partly by design, because the helper records a wrong group again.
 - In the 7 whole clips that failed, Saaras had just heard every group correctly. So use the group checks, not one transcript
   of the whole clip.
-- Saaras does the checking, so it could miss a mistake. Nobody has checked these clips by ear yet.
+- **By ear, the voice said every digit in all 20 clips.** So in the 7 that failed above, the mistake was in Saaras' transcript.
+  One Tamil speaker listened, and knew these were helper clips. The answers are in [labels.csv](labels.csv).
+- The plain recordings in this table were not all checked by ear, so do not compare 20 of 20 with 21 of 50.
+- Saaras does the checking when you use the helper, so it could still miss a mistake.
 - It costs more: each group needs its own Bulbul and Saaras call.
 
 ### The helper in nine more languages

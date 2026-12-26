@@ -31,8 +31,8 @@ curl https://api.sarvam.ai/text-to-speech \
 | **Product** | Saaras v4 |
 | **Given** | குறிப்பு எண் 1000 0000 0001. |
 | **Got back** | எண் 1000000001. |
-| **How often** | Two zeros missing from a clip read by a person. Verbatim mode lost two as well. Across ten languages and both Bulbul models, 0 of 20 clips came back right. |
-| **How we know** | The person's clip by counting its pauses. The language clips by transcript, so some of those may be Bulbul. |
+| **How often** | Two zeros missing from a clip read by a person. Verbatim mode lost two as well. In four clips joined from short groups, a listener heard all ten zeros, and Saaras wrote between 8 and 24. Across ten languages and both Bulbul models, 0 of 20 clips came back right. |
+| **How we know** | The person's clip by counting its pauses. The four joined clips by ear. The language clips by transcript, so some of those may be Bulbul. |
 | **Why it matters** | Reference and account numbers are stored wrongly. |
 | **Until it is fixed** | Check numbers in short groups. Saaras usually hears four zeros correctly. |
 

@@ -21,7 +21,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | | |
 |---|---|
 | **Tamil test** | 150 sentences: money, dates and times, long numbers, place names, Tanglish and Thirukkural |
-| **Checked by ear** | All 67 failures from Bulbul v4 Flash and v3 |
+| **Checked by ear** | All 67 failures from Bulbul v4 Flash and v3, and all 20 Tamil helper clips |
 | **10 languages** | Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia |
 | **11 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents, Cowork ([where each is used](#eleven-sarvam-products)) |
 | **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed |
@@ -43,7 +43,7 @@ Many of the same sentences then go through the other Sarvam products.
 
 1. **Bulbul adds and drops repeated digits.** By ear, v4 Flash spoke 7777777 with 10 to 11 sevens.
 2. **Saaras loses count in long runs.** It wrote 1000 0000 0001 two zeros short even when a person read it, yet heard the
-   same zeros correctly in groups of four.
+   same zeros correctly in groups of four. In 7 of 20 helper clips, a listener heard every digit and Saaras still wrote them wrong.
 3. **It is not only Tamil.** The same number came back wrong in all ten languages. A date and ₹25,50,000 came back right in all ten.
 4. **Both Bulbul models skip the ¾ sign, and AM and PM go missing.** Written in Tamil words, they came back right
    all 12 times.
@@ -74,8 +74,8 @@ sentence again costs nothing. Each group needs its own Bulbul and Saaras call.
 
 [![The Tips page: what to write instead, the result, clips to compare and code to copy](docs/tips.png)](https://anbumannan.github.io/sodhanai/app/#tips)
 
-[safe_numbers.py](safe_numbers.py) speaks long numbers in small groups, checks each group and records wrong ones again. Whole clips
-that came back right went from 21 of 50 to 13 of 20 ([details](RESULTS.md#a-fix-for-long-numbers)).
+[safe_numbers.py](safe_numbers.py) speaks long numbers in small groups, checks each group and records wrong ones again. **By ear, the voice said every
+digit in all 20 Tamil helper clips.** Saaras wrote only 13 of them correctly as whole clips, so trust the group checks ([details](RESULTS.md#a-fix-for-long-numbers)).
 
 ## Test your own sentences
 
@@ -184,8 +184,8 @@ To run any other test, see [every test and its command](RESULTS.md#run-every-tes
 
 Speak Tamil? [Listen to the helper clips](https://anbumannan.github.io/sodhanai/app/#listen-safe), count the digits, and press **Copy my
 answers**. Then paste them in a [new issue](https://github.com/AnbuMannan/sodhanai/issues/new?title=Listening%20answers). The page hides
-what Saaras wrote until you choose, so it does not influence you. One person has labelled the failures so far, and nobody has
-checked the helper clips yet.
+what Saaras wrote until you choose, so it does not influence you. One person has done all the listening so far, so a second
+pair of ears would make the results stronger.
 
 ## Limits
 

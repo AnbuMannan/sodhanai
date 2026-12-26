@@ -59,7 +59,10 @@ print(f"{checked} saved scores checked")
 labels = load_labels()
 failures = [(model, row["id"]) for model in ("flash", "v3") for row in load_results(model) if row["result"] == "fail"]
 problems += [f"No label for {model} {case}" for model, case in failures if (model, case) not in labels]
-print(f"{len(failures)} failures checked for a label")
+helper = load_results("settings-safe")
+problems += [f"Helper clip {row['id']} is not marked right by ear, but the pages say all 20 are"
+             for row in helper if labels.get(("safe", row["id"]), {}).get("label") != "right"]
+print(f"{len(failures)} failures and {len(helper)} helper clips checked for a label")
 
 clips = 0
 for page in ("docs/index.html", "docs/app/index.html"):

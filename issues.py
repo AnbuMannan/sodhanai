@@ -84,12 +84,13 @@ def build():
         {"id": "missing-zeros", "title": "Zeros lost in a long run", "product": "Saaras v4",
          "given": zeros["spoken_text"], "got": zeros["heard"],
          "seen": f"Two zeros missing from a clip read by a person. Verbatim mode lost two as well. "
+                 f"In four clips joined from short groups, a listener heard all ten zeros, and Saaras wrote between 8 and 24. "
                  f"Across ten languages and both Bulbul models, {across('reference')} clips came back right.",
-         "checked": "The person's clip by counting its pauses. The language clips by transcript, so some of those may be Bulbul.",
+         "checked": "The person's clip by counting its pauses. The four joined clips by ear. The language clips by transcript, so some of those may be Bulbul.",
          "impact": "Reference and account numbers are stored wrongly.",
          "until": "Check numbers in short groups. Saaras usually hears four zeros correctly.",
          "request": upload("/speech-to-text", "audio/human-digits-09.mp3", model="saaras:v4", mode="transcribe", language_code="ta-IN"),
-         "clips": ["human|digits-09"]},
+         "clips": ["human|digits-09", "safe|flash-digits-09-safe-run1", "safe|flash-digits-09-safe-run2"]},
         {"id": "large-amount", "title": "A large amount is written ₹49,950 too high", "product": "Saaras v4",
          "given": amount["spoken_text"], "got": amount["heard"],
          "seen": f"The same wrong amount came back for a person and for both Bulbul models. Verbatim mode wrote the person's clip "
