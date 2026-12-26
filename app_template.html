@@ -135,6 +135,7 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
 <script id="data" type="application/json">__DATA__</script>
 <script>
 let D = JSON.parse(document.getElementById("data").textContent);
+let loading = false;
 let local = null;  // filled in when the page runs from app.py on your own PC
 const $ = q => document.querySelector(q);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
@@ -144,7 +145,7 @@ const HEARD = { ...LABELS, right:"The voice is right" };
 const CHOICES = () => S.queue === "safe" ? { right:"The voice is right", speech:"The voice is wrong", unsure:"Unsure" } : LABELS;
 const QUEUES = { case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice", safe:"Helper clips" };
 const COMPARE = { fix:"The fix", issues:"Bug reports", repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
-const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", guess:"", lang:"en", test:"", day:"" };
+const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", own:"", ownModel:"flash", ownLanguage:"ta-IN", ownCost:null, guess:"", lang:"en", test:"", day:"" };
 
 // Try it and Tips can also be read in Tamil. D.ta maps each English line to its Tamil wording.
 const inTamil = () => Boolean(D.ta) && S.lang === "ta" && ["try", "tips"].includes(S.page);
@@ -391,15 +392,25 @@ const PAGES = {
   },
 
   run() {
+    if (loading) return `<h1>Run a test</h1><p role="status">Getting your tests ready. This takes a few seconds.</p>`;
     if (!local) return `<h1>Run the tests yourself</h1><div class="panel text"><p>This public page only shows saved results, so it never asks for an API key. To run tests, start the same page on your own computer:</p>
-      <ol class="stack steps">${[["Get the code", `<a href="https://github.com/AnbuMannan/sodhanai">github.com/AnbuMannan/sodhanai</a>`], ["Put your Sarvam key in the .env file", "It stays on your computer and never enters the browser."], ["Start the app", "<code>python app.py</code>"]].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h2 class="h3">${t}</h2><p>${x}</p></div></li>`).join("")}</ol></div>`;
-    const t = local.tests.find(x => x.id === S.test) || local.tests[0], job = local.job; S.test = t.id;
-    const busy = job?.running;
-    return `<h1>Run a test</h1><div class="two"><div class="stack">${local.tests.map(x => `<button class="option" data-test="${x.id}" aria-pressed="${x.id === t.id}"><span><strong>${esc(x.name)}</strong><br><span class="small muted">${esc(x.about)}</span></span><span class="small">${x.new ? `${x.new} new` : "All saved"}</span></button>`).join("")}</div>
-      <div class="panel sticky"><h2>${esc(t.name)}</h2><div><span class="big">₹${t.cost.toFixed(2)}</span><p>${t.new ? `estimate before GST for ${t.new} new ${t.new === 1 ? "item" : "items"}` : "Everything is saved, so running it again is free"}</p></div>
+      <ol class="stack steps">${[["Get the code", `<a href="https://github.com/AnbuMannan/sodhanai">github.com/AnbuMannan/sodhanai</a>`], ["Put your Sarvam key in the .env file", "It stays on your computer and never enters the browser."], ["Start the app", "<code>python app.py</code>"], ["Test your own sentences", "Type them on the Run page, see the cost first, then hear each one and see what changed."]].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h2 class="h3">${t}</h2><p>${x}</p></div></li>`).join("")}</ol></div>`;
+    const job = local.job, busy = job?.running, mine = !S.test || S.test === "own";
+    const t = local.tests.find(x => x.id === S.test) || local.tests[0];
+    const logBox = job ? `<h3>${esc(job.name)}: ${busy ? "running" : job.code === 0 ? "finished" : "stopped with a problem"}</h3><pre id="log" tabindex="0">${esc(job.log)}</pre>` : "";
+    const keyNote = `<p class="small">${local.key ? "API key found in .env. It is never sent to this page." : "<strong>No API key found.</strong> Add SARVAM_API_KEY to .env, then start the app again."}</p>`;
+    const ownOption = `<button class="option" data-test="own" aria-pressed="${mine}"><span><strong>Your own sentences</strong><br><span class="small muted">Type them here, hear them and see what changed</span></span><span class="small"></span></button>`;
+    const ownPanel = `<div class="panel sticky"><h2>Your own sentences</h2><label for="own">One sentence per line. To say exactly what must come back, add it after a | sign.</label>
+        <textarea id="own" style="min-height:190px" placeholder="உங்கள் கணக்கு எண் 1111 2222.&#10;பேருந்து தூத்துக்குடி போகும். | தூத்துக்குடி">${esc(S.own)}</textarea>
+        <div class="row"><select id="ownModel" aria-label="Model">${Object.entries(D.models).map(([k, name]) => `<option value="${k}" ${S.ownModel === k ? "selected" : ""}>${name}</option>`).join("")}</select>
+          <select id="ownLanguage" aria-label="Language">${D.languages.map(l => `<option value="${l.code}" ${S.ownLanguage === l.code ? "selected" : ""}>${l.n}</option>`).join("")}</select></div>
+        ${S.ownCost ? `<div><span class="big">₹${S.ownCost.cost.toFixed(2)}</span><p>estimate before GST for ${S.ownCost.new} new of ${S.ownCost.count} ${S.ownCost.count === 1 ? "sentence" : "sentences"}</p></div>` : ""}
+        <div class="row"><button class="btn line" data-own="plan" ${busy ? "disabled" : ""}>Show the cost</button><button class="btn" data-own="run" ${busy || !local.key || !S.ownCost ? "disabled" : ""}>Run</button>${busy ? `<button class="btn line" data-stop>Stop</button>` : ""}</div>
+        ${local.own_done && !busy ? `<p><a href="own/" target="_blank" rel="noopener">Open your last results</a></p>` : ""}${keyNote}${logBox}</div>`;
+    return `<h1>Run a test</h1><div class="two"><div class="stack">${ownOption}${local.tests.map(x => `<button class="option" data-test="${x.id}" aria-pressed="${!mine && x.id === t.id}"><span><strong>${esc(x.name)}</strong><br><span class="small muted">${esc(x.about)}</span></span><span class="small">${x.new ? `${x.new} new` : "All saved"}</span></button>`).join("")}</div>
+      ${mine ? ownPanel : `<div class="panel sticky"><h2>${esc(t.name)}</h2><div><span class="big">₹${t.cost.toFixed(2)}</span><p>${t.new ? `estimate before GST for ${t.new} new ${t.new === 1 ? "item" : "items"}` : "Everything is saved, so running it again is free"}</p></div>
         <div class="row">${t.can_try ? `<button class="btn line" data-run="try" ${busy || !local.key ? "disabled" : ""}>Try 5 first</button>` : ""}<button class="btn" data-run="go" ${busy || !local.key ? "disabled" : ""}>Run all</button>${busy ? `<button class="btn line" data-stop>Stop</button>` : ""}</div>
-        <p class="small">${local.key ? "API key found in .env. It is never sent to this page." : "<strong>No API key found.</strong> Add SARVAM_API_KEY to .env, then start the app again."}</p>
-        ${job ? `<h3>${esc(job.name)}: ${busy ? "running" : job.code === 0 ? "finished" : "stopped with a problem"}</h3><pre id="log" tabindex="0">${esc(job.log)}</pre>` : ""}</div></div>`;
+        ${keyNote}${logBox}</div>`}</div>`;
   },
 
   share() {
@@ -418,7 +429,7 @@ const PAGES = {
       ["Try it", "Paste your own sentence and see which parts are risky, with a safer way to write it."],
       ["Tips", "Five ways to get better results from Bulbul and Saaras in Tamil, with code to copy."],
       ["Compare", "The fix, bug reports, repeats, ten languages, more products, Sarvam 105B, a human voice, and workarounds."],
-      ["Run a test", "On your own computer only. Try 5 first, check the cost, then run all. Saved answers are free."],
+      ["Run a test", "On your own computer only. Test your own sentences, or repeat ours. Try 5 first, check the cost, then run all. Saved answers are free."],
       ["Share", "On your own computer only. Copy a post, tick off points and export the report."]].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h2 class="h3">${t}</h2><p class="muted">${x}</p></div></li>`).join("")}</ol>
     <div class="panel"><h2>Words we use</h2><p><strong>Pass:</strong> the key fact came back right. It does not prove perfect audio, because Saaras may correct a small slip.</p><p><strong>Sounds alike:</strong> the spelling differs, but everyday Tamil sounds the same.</p><p><strong>Fail:</strong> a number, word or place changed.</p><p><strong>Unsure:</strong> the listener could not tell which side went wrong.</p>
     <h2>Limits</h2><p>One clip per sentence, so small gaps mean little. The two Bulbul models use different voices. Clips here are MP3, but Saaras heard the original WAV.</p><p>Sarvam 105B and Sarvam Prism were called through Sarvam’s Token Factory API.</p>
@@ -525,6 +536,8 @@ document.addEventListener("click", event => {
   if (d.day) { S.day = d.day; return draw(); }
   if ("save" in d) return attempt(async () => { const c = clip(), label = S.guess || c.l, note = $("#note").value.trim(); await api("label", { model:c.m, id:c.id, label, note }); c.l = label; c.n = note; step(1); });
   if (d.run) { const t = local.tests.find(x => x.id === S.test); if (d.run === "try") return ask("Try 5 items?", "This uses a small amount of credit if they are not saved yet.", "Try 5", () => start("try")); return t.new ? ask("Run all?", `${t.name}: ${t.new} new, about ₹${t.cost.toFixed(2)} before GST from your Sarvam credits.`, "Run all", () => start("go")) : attempt(() => start("go")); }
+  if (d.own === "plan") return attempt(async () => { S.ownCost = await api("own-plan", { text:S.own, model:S.ownModel, language:S.ownLanguage }); draw(); });
+  if (d.own === "run") return ask("Run your sentences?", `${S.ownCost.new} new, about ₹${S.ownCost.cost.toFixed(2)} before GST from your Sarvam credits.`, "Run", async () => { await api("own-run", {}); S.ownCost = null; await refresh(); draw(); attempt(watchJob); });
   if ("stop" in d) return attempt(() => api("stop", {}));
   if (d.lang) { S.lang = d.lang; try { localStorage.setItem("sodhanai-lang", d.lang); } catch {} return draw(); }
   if (d.example) { S.text = EXAMPLES[d.example][1]; return draw(); }
@@ -532,9 +545,11 @@ document.addEventListener("click", event => {
   if (d.copy) return attempt(async () => { await navigator.clipboard.writeText(Object.values(local.posts).flat().find(p => p.id === d.copy).text); el.textContent = "Copied"; });
   if ("export" in d) return attempt(async () => { const r = await api("export", {}); $("#exported").textContent = `Saved: ${r.path}`; });
 });
-document.addEventListener("input", event => { if (event.target.id === "mine") { S.text = event.target.value; $("#result").innerHTML = checkResult(); } });
+document.addEventListener("input", event => { if (event.target.id === "own") { S.own = event.target.value; S.ownCost = null; const run = $("[data-own=run]"); if (run) run.disabled = true; }
+  if (event.target.id === "mine") { S.text = event.target.value; $("#result").innerHTML = checkResult(); } });
 document.addEventListener("change", event => {
   const el = event.target, d = el.dataset;
+  if (el.id === "ownModel" || el.id === "ownLanguage") { S[el.id] = el.value; S.ownCost = null; draw(); }
   if (el.id === "cause") { S.cause = el.value; draw(); }
   if (el.id === "queue") { S.queue = el.value; S.guess = ""; audio.pause(); draw(); }
   if (d.posted) attempt(async () => { await api("tick", { kind:"post", id:d.posted, done:el.checked }); await refresh(); draw(); });
@@ -561,7 +576,10 @@ addEventListener("hashchange", () => { route(); $("#page").focus({ preventScroll
   try { S.lang = localStorage.getItem("sodhanai-lang") === "ta" ? "ta" : "en"; } catch {}
   route();
   if (!["localhost", "127.0.0.1"].includes(location.hostname)) return;
-  try { await refresh(); } catch { return; }  // opened by a plain web server: stay in public view
+  $("#mode").textContent = "Loading your tests"; loading = true; draw();
+  try { await refresh(); } catch {}  // opened by a plain web server: stay in public view
+  loading = false;
+  if (!local) { $("#mode").textContent = "Public view"; return draw(); }
   $("#mode").textContent = "On my PC"; D = await api("data"); draw();
   if (local.job?.running) attempt(watchJob);
 })();

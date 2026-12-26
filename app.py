@@ -19,6 +19,7 @@ os.environ["SODHANAI_OFFLINE"] = "1"  # makes every API call in this process sto
 
 import build_app
 import language_test
+import own_test
 import product_tests
 import runner
 import settings_test
@@ -28,6 +29,7 @@ from sarvam_api import ROOT, ApiError, is_answered, is_spoken
 
 PORT = 8130
 NOTES = ROOT / "private" / "app_state.json"
+OWN = ROOT / "private" / "own_sentences.txt"
 LABELS = ("speech", "transcript", "checker", "unsure", "right")
 POINTS = [("Building stage", 30), ("Live link", 10), ("Demo video", 10), ("Ten languages", 20), ("README", 5), ("Shipped", 50)]
 
@@ -56,6 +58,7 @@ NO_TRIAL = {"questions"}
 
 lock = threading.Lock()
 job = {}       # the test that is running, or the last one
+own = {}       # your own sentences, after you asked for the cost
 need_clips = set()  # tests that cannot run until the Tamil sentences have
 counted = {}   # test id -> number of new items, until something runs
 
@@ -119,7 +122,7 @@ def job_view():
 
 def state():
     notes = load_notes()
-    return {"key": bool(os.environ.get("SARVAM_API_KEY")), "tests": describe_tests(), "job": job_view(), "posts": load_posts(notes["posted"]),
+    return {"own_done": (build_app.PREVIEW / "own" / "index.html").exists(), "key": bool(os.environ.get("SARVAM_API_KEY")), "tests": describe_tests(), "job": job_view(), "posts": load_posts(notes["posted"]),
             "checklist": [{"name": name, "points": points, "done": i in notes["checked"]} for i, (name, points) in enumerate(POINTS)]}
 
 
@@ -179,6 +182,34 @@ def start_test(body):
         command = [*command, "--limit", "5"]
     elif command[0] in ("language_test.py", "workaround_test.py", "settings_test.py"):
         command = [*command, "--try"]  # product_tests.py tries a few items when --go is missing
+    return launch(name, command)
+
+
+def plan_own(body):
+    """Keep the sentences typed on the Run page and say what they would cost. Sends nothing."""
+    if job.get("running"):
+        raise ValueError("Another test is still running")
+    model, language = body.get("model"), body.get("language")
+    if model not in ("flash", "v3") or language not in language_test.load_languages():
+        raise ValueError("Choose a model and a language")
+    text = str(body.get("text", ""))
+    cost = own_test.plan(own_test.read_sentences(text), model)
+    OWN.parent.mkdir(parents=True, exist_ok=True)
+    OWN.write_text(text, encoding="utf-8")
+    own.clear()
+    own.update(cost, command=["own_test.py", str(OWN), "--model", model, "--language", language, "--out", str(build_app.PREVIEW / "own")])
+    return cost
+
+
+def start_own(_):
+    if job.get("running"):
+        raise ValueError("Another test is still running")
+    if not own:
+        raise ValueError("Ask for the cost first")
+    return launch("Your own sentences", [*own["command"], "--go"])
+
+
+def launch(name, command):
     environment = {k: v for k, v in os.environ.items() if k != "SODHANAI_OFFLINE"}
     process = subprocess.Popen([sys.executable, "-u", *command], cwd=ROOT, env={**environment, "PYTHONUTF8": "1"},
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
@@ -199,7 +230,7 @@ def export(_):
 
 
 GET = {"/api/state": state, "/api/job": job_view, "/api/data": lambda: build_app.page_data(build_app.PREVIEW)}
-POST = {"/api/label": save_label, "/api/tick": save_tick, "/api/run": start_test, "/api/stop": stop_test, "/api/export": export}
+POST = {"/api/label": save_label, "/api/tick": save_tick, "/api/run": start_test, "/api/own-plan": plan_own, "/api/own-run": start_own, "/api/stop": stop_test, "/api/export": export}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -242,7 +273,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         size = int(self.headers.get("Content-Length") or 0)
-        if not self.is_ours() or self.headers.get("X-Sodhanai") != "1" or self.path not in POST or size > 10_000:
+        if not self.is_ours() or self.headers.get("X-Sodhanai") != "1" or self.path not in POST or size > 200_000:
             return self.reply({"error": "Not allowed"}, 403)
         try:
             body = json.loads(self.rfile.read(size))
@@ -263,6 +294,11 @@ if __name__ == "__main__":
     print("Preparing the page...")
     build_app.build(build_app.PREVIEW)
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+
+    def count_early():  # so the Run page is ready sooner
+        with lock:
+            describe_tests()
+    threading.Thread(target=count_early, daemon=True).start()
     print(f"Sodhanai is open at http://127.0.0.1:{PORT}  (Ctrl+C stops it)")
     if "--no-browser" not in sys.argv:
         webbrowser.open(f"http://127.0.0.1:{PORT}")

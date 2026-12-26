@@ -24,6 +24,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | **Checked by ear** | All 67 failures from Bulbul v4 Flash and v3 |
 | **10 languages** | Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia |
 | **10 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents ([where each is used](#ten-sarvam-products)) |
+| **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed |
 | **For the Sarvam team** | [Eight bug reports](ISSUES.md), each with the exact request to reproduce it |
 | **For developers** | [Try it](https://anbumannan.github.io/sodhanai/app/#try): paste a sentence and see what could go wrong. Try it and the tips can also be read [in Tamil](https://anbumannan.github.io/sodhanai/app/#try-ta). [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and [safe_numbers.py](safe_numbers.py), a helper for long numbers |
 
@@ -76,10 +77,11 @@ pip install -r requirements.txt
 ```
 python test_normaliser.py
 python test_safe_numbers.py
+python test_own.py
 python test_results.py
 ```
 
-The first should end with `56 of 56 correct`. The second tests the number helper with a pretend Bulbul and Saaras. The third checks that every published score, label and clip is consistent,
+The first should end with `56 of 56 correct`. The next two use a pretend Bulbul and Saaras. The last checks that every published score, label and clip is consistent,
 and should end with `All consistent`.
 
 **3. Add your key**
@@ -118,6 +120,31 @@ This works without a key too, to look at the saved results. It opens http://127.
 
 Every API response is saved in `cache/`, so running the same thing again costs nothing.
 Files in `results/` change only after a full run with no errors.
+
+## Test your own sentences
+
+This is the quickest way to check the sentences your app will speak. Put one on each line of a text file:
+
+```
+உங்கள் கணக்கு எண் 1111 2222.
+பேருந்து தூத்துக்குடி போகும். | தூத்துக்குடி
+```
+
+```
+python own_test.py my_sentences.txt         # shows the cost
+python own_test.py my_sentences.txt --go    # runs it and saves private/own/index.html
+```
+
+[![The results page: each sentence with its sound, what came back, and the part that changed](docs/own-sentences.png)](own_test.py)
+
+The page plays each clip, shows what came back and marks what changed. You can do the same on the app's **Run** page.
+
+- **Scoring in Tamil:** if the sentence has numbers, all of them must come back the same. ₹5,00,000 and ஐந்து லட்சம் are equal, and so
+  are 6:45 and 6 மணி 45 நிமிடம். Without numbers, the whole sentence must match. Text after a `|` sign says exactly what must come back.
+- **Checked against our own results:** on 418 saved number clips, 404 scores were the same. The other 14 have letters in the number,
+  such as TN 00 XQ 0417, so they are marked "Check yourself".
+- **Nine other languages:** add `--language hi-IN`, for example. Plain numbers are compared, and anything else is marked "Check yourself".
+- "Changed" does not say who made the mistake. It can be Bulbul or Saaras, so listen first.
 
 ## Results: 150 Tamil sentences
 
@@ -386,7 +413,8 @@ Results are in `results/settings-*.jsonl`. They were scored by script, not by ea
 | `cases.jsonl` | Test sentences and accepted answers |
 | `sarvam_api.py` | API calls, retries, saved responses, usage log |
 | `normaliser.py` | Makes spoken and heard text comparable |
-| `test_normaliser.py`, `test_safe_numbers.py`, `test_results.py` | Free checks of the checker, the helper and the published results |
+| `own_test.py` | Tests your own sentences and makes a results page |
+| `test_*.py` | Free checks of the checker, the helper, your-own-sentences and the published results |
 | `runner.py` | Runs the cases and prints pass or fail |
 | `text_tasks.py`, `text_tasks.jsonl` | Runs and checks the Sarvam 105B questions |
 | `voice_check.py`, `voice_clips.md` | Transcribes the human recordings. The list has 20 sentences, and 5 were recorded |

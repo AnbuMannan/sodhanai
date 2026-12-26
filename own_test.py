@@ -1,0 +1,178 @@
+"""Test your own sentences: Bulbul speaks them, Saaras writes them down, and you get a page with the sound and the result.
+
+    python own_test.py my_sentences.txt                       shows the cost
+    python own_test.py my_sentences.txt --go                  runs it and saves private/own/index.html
+    python own_test.py my_sentences.txt --language hi-IN --model v3 --go
+
+One sentence per line. To say exactly what must come back, add it after a | sign:
+
+    உங்கள் கணக்கு எண் 1111 2222.
+    பேருந்து தூத்துக்குடி போகும். | தூத்துக்குடி
+"""
+import argparse
+import html
+import re
+import shutil
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from build_report import mark_changes
+from language_test import ascii_digits, load_languages
+from normaliser import judge, normalise
+from safe_numbers import voice_for
+from sarvam_api import (ROOT, STT_PRICE_PER_MINUTE, TTS_PRICE_PER_1000_CHARS, ApiError, is_spoken, speak, transcribe)
+
+MOST = 100              # sentences in one run
+LONGEST = 500           # characters in one sentence
+LETTERS_PER_SECOND = 9  # for the estimate only
+WORKERS = 4
+VERDICTS = {"pass": "Right", "alike": "Sounds alike", "fail": "Changed", "check": "Check yourself", "error": "Did not run"}
+MORNING = ("am", "காலை", "இரவு")          # அதிகாலை contains காலை
+EVENING = ("pm", "மதியம்", "மாலை", "இரவு", "பிற்பகல்")
+
+
+# ---------- Scoring ----------
+
+def times(text):
+    """Write clock times one way: 6 மணி 45 நிமிடம், 6.75 மணி and 18:45 all become 6:45."""
+    text = re.sub(r"(\d+) மணி (\d+) நிமிட\S*", lambda m: f"{m[1]}:{int(m[2]):02}", text)
+    text = re.sub(r"(\d+)\.(25|5|75)(?= மணி)", lambda m: f"{m[1]}:{ {'25': '15', '5': '30', '75': '45'}[m[2]]}", text)
+    return re.sub(r"\b(1[3-9]|2[0-3]):(\d\d)", lambda m: f"{int(m[1]) - 12}:{m[2]}", text)
+
+
+def facts(text):
+    """The numbers in a Tamil sentence, as one string of digits, plus codes such as 4.10.2 with their dots."""
+    text = re.sub(r"(லட்ச|கோடி|ஆயிர)(த்துக்கு|த்திற்கு|த்தில்|க்கு|யில்)", lambda m: {"லட்ச": "லட்சம்", "கோடி": "கோடி", "ஆயிர": "ஆயிரம்"}[m[1]], text)
+    text = times(normalise(text))
+    codes = [re.sub(" ", "", code) for code in re.findall(r"\d[\d ]*(?:\.\d[\d ]*){2,}", text)]
+    return re.sub(r"\D", "", text), codes
+
+
+def compare(given, heard, expected="", language="ta-IN"):
+    """pass, alike or fail. "check" means we cannot tell for this language or sentence."""
+    if language != "ta-IN":
+        wanted, got = (re.sub(r"\D", "", ascii_digits(t)) for t in (expected or given, heard))
+        return "pass" if wanted and wanted == got else "check"
+    if expected:
+        return judge(heard, [expected])
+    if not facts(given)[0]:
+        return judge(heard, [given])
+    said, words = given.lower(), heard.lower()
+    for sign, parts in (("am", MORNING), ("pm", EVENING)):
+        if re.search(rf"\d ?{sign}\b", said) and not any(part in words for part in parts):
+            return "fail"
+    if facts(given) != facts(heard):
+        return "fail"
+    letters = set(re.findall(r"\b[A-Z]{2,}\b", given)) - {"AM", "PM"}
+    return "check" if letters else "pass"  # Saaras writes TN as டிஎன், so we cannot compare those letters
+
+
+# ---------- Running ----------
+
+def read_sentences(text):
+    """Returns [(sentence, what must come back)]."""
+    rows = []
+    for line in text.lstrip("\ufeff").splitlines():
+        sentence, _, expected = (part.strip() for part in line.partition("|"))
+        if sentence:
+            rows.append((sentence, expected))
+    if not rows:
+        raise ValueError("There are no sentences yet")
+    if len(rows) > MOST:
+        raise ValueError(f"Please use {MOST} sentences or fewer in one run")
+    if any(len(sentence) > LONGEST for sentence, _ in rows):
+        raise ValueError(f"Please keep each sentence under {LONGEST} characters")
+    return rows
+
+
+def plan(rows, model):
+    """How many clips are new, and what they cost at most. Saved clips are free."""
+    new = [s for s, _ in rows if not is_spoken(s, model, True)]
+    cost = sum(len(s) * TTS_PRICE_PER_1000_CHARS[model] / 1000
+               + max(3, len(s) / LETTERS_PER_SECOND) * STT_PRICE_PER_MINUTE / 60 for s in new)
+    return {"count": len(rows), "new": len(new), "cost": round(cost, 2)}
+
+
+def run(rows, model, language):
+    def one(row):
+        given, expected = row
+        try:
+            audio = speak(given, model, preprocess=True, language=language, speaker=voice_for(model, language))
+            heard = transcribe(audio, model, language=language)
+        except ApiError as error:
+            return {"given": given, "expected": expected, "heard": str(error), "audio": None, "result": "error"}
+        return {"given": given, "expected": expected, "heard": heard, "audio": audio,
+                "result": compare(given, heard, expected, language)}
+
+    with ThreadPoolExecutor(WORKERS) as pool:
+        return list(pool.map(one, rows))
+
+
+def save_page(results, model, language, folder):
+    """One folder that works without the internet: index.html and the clips."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("clip*.wav"):
+        old.unlink()
+    cards, code = [], language.replace("od-", "or-")  # Sarvam says od, web pages say or
+    for number, r in enumerate(results, 1):
+        sound = ""
+        if r["audio"]:
+            shutil.copyfile(r["audio"], folder / f"clip{number}.wav")
+            sound = f'<audio controls preload="none" src="clip{number}.wav" aria-label="Sentence {number}"></audio>'
+        heard = " ".join(f"<mark>{html.escape(word)}</mark>" if changed and r["result"] != "pass" else html.escape(word)
+                         for word, changed in mark_changes(r["given"], r["heard"])) if r["audio"] else html.escape(r["heard"])
+        wanted = f'<dt>Must have</dt><dd lang="{code}">{html.escape(r["expected"])}</dd>' if r["expected"] else ""
+        cards.append(f'<li class="{r["result"]}"><h2>{number}. {VERDICTS[r["result"]]}</h2><dl><dt>Given</dt>'
+                     f'<dd lang="{code}">{html.escape(r["given"])}</dd>{wanted}<dt>Heard</dt><dd lang="{code}">{heard}</dd></dl>{sound}</li>')
+    counts = ", ".join(f"{sum(r['result'] == key for r in results)} {name.lower()}" for key, name in VERDICTS.items()
+                       if any(r["result"] == key for r in results))
+    name = {"flash": "Bulbul v4 Flash", "v3": "Bulbul v3"}[model]
+    page = PAGE.replace("__TITLE__", f"{len(results)} sentences: {counts}").replace(
+        "__ABOUT__", f"{name}, {load_languages()[language]['name']}, written down by Saaras v4").replace("__CARDS__", "\n".join(cards))
+    path = folder / "index.html"
+    path.write_text(page, encoding="utf-8")
+    return path
+
+
+PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your sentences - Sodhanai</title><style>
+body{font:17px/1.5 "Anek Tamil","Nirmala UI","Noto Sans",system-ui,sans-serif;color:#17191f;max-width:820px;margin:auto;padding:24px 16px}
+h1{font-size:30px;line-height:1.2;margin:0}h2{font-size:18px;margin:0}ol{list-style:none;padding:0}p{color:#5b606b}
+li{border:1px solid #d6d9df;border-left:8px solid #1d5b3f;border-radius:10px;padding:14px 16px;margin:12px 0}
+.fail,.error{border-left-color:#b3201a}.alike,.check{border-left-color:#b97f00}
+dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 10px;margin:8px 0}dt{color:#5b606b}dd{margin:0;font-size:19px;overflow-wrap:anywhere}
+mark{background:#fdeae8;color:#b3201a;text-decoration:underline}audio{width:100%;height:40px}
+</style></head><body><main><h1>__TITLE__</h1><p>__ABOUT__</p>
+<p><b>Right</b> means every number came back the same, or the whole sentence if it has no numbers. Other words may still differ, and
+Saaras can also be the one that is wrong, so listen before you decide.</p>
+<ol>
+__CARDS__
+</ol></main></body></html>"""
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="Test your own sentences")
+    parser.add_argument("file", type=Path)
+    parser.add_argument("--model", choices=["flash", "v3"], default="flash")
+    parser.add_argument("--language", choices=list(load_languages()), default="ta-IN")
+    parser.add_argument("--go", action="store_true", help="run it, after you have seen the cost")
+    parser.add_argument("--out", type=Path, default=ROOT / "private" / "own")
+    args = parser.parse_args()
+    try:
+        rows = read_sentences(args.file.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        sys.exit(str(error))
+    cost = plan(rows, args.model)
+    print(f"{cost['count']} sentences, {cost['new']} new, up to {2 * cost['new']} API calls, about ₹{cost['cost']:.2f} before GST")
+    if not args.go:
+        return print("Add --go to run it.")
+    results = run(rows, args.model, args.language)
+    for r in results:
+        print(f"{VERDICTS[r['result']].upper()}: {r['given']} | {r['heard']}")
+    print(f"Saved: {save_page(results, args.model, args.language, args.out)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -131,7 +131,7 @@ def page_data(out):
     repeats = {}
     for r in load_results("repeat"):
         repeats.setdefault(r["case_id"], {"s": r["input"], "flash": [], "v3": []})[r["model"]].append(f"repeat|{r['id']}")
-    languages = [{"n": entry["name"], **{m: [f"language|{m}-{code}-{kind}" for kind in VALUES] for m in MODELS}}
+    languages = [{"n": entry["name"], "code": code, **{m: [f"language|{m}-{code}-{kind}" for kind in VALUES] for m in MODELS}}
                  for code, entry in json.loads((ROOT / "languages.json").read_text(encoding="utf-8")).items()]
     workaround = {}
     if (ROOT / "results" / "workaround.jsonl").exists():

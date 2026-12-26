@@ -21,5 +21,7 @@ jobs:
         run: python test_normaliser.py
       - name: Number helper
         run: python test_safe_numbers.py
+      - name: Your own sentences
+        run: python test_own.py
       - name: Saved scores, labels and clips
         run: python test_results.py
