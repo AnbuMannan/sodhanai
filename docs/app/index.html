@@ -49,6 +49,9 @@ main { max-width:1440px; margin:auto; padding:26px max(16px,3vw) 64px; display:g
 .btn.line { background:none; color:var(--pen); box-shadow:inset 0 0 0 1.5px var(--pen); }
 .btn:disabled { background:var(--line); color:var(--muted); cursor:default; box-shadow:none; }
 .chip, select, input[type=text] { border:1px solid var(--line); border-radius:99px; padding:6px 15px; min-height:44px; background:#fff; }
+a.chip { color:inherit; text-decoration:none; display:grid; place-items:center; } a.chip[aria-current] { background:var(--ink); border-color:var(--ink); color:#fff; }
+.groups { display:flex; flex-wrap:wrap; gap:14px 26px; } .groups .chip { padding:5px 11px; font-size:15px; } .groups p { margin:0 0 6px; } .groups .row { gap:6px; }
+.groups-menu { display:none; } .groups-menu select { width:100%; margin-top:4px; }
 .chip[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
 input[type=text] { border-radius:8px; width:100%; }
 
@@ -111,6 +114,7 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
 
 @media (max-width:1000px) { .three { grid-template-columns:minmax(0,1fr); } .facts { grid-template-columns:1fr 1fr; } .two { grid-template-columns:minmax(0,1fr); gap:26px; } .sticky { position:static; } }
 @media (max-width:700px) {
+  .groups { display:none; } .groups-menu { display:block; }
   .flow { grid-template-columns:minmax(0,1fr); gap:6px; } .flow li { padding:8px 12px; } .flow strong { display:inline; }
   header strong { width:100%; } #mode { margin-left:0; } header a { padding:8px 9px; }
   .wall { gap:18px; } .wall > div { grid-template-columns:minmax(0,1fr) auto; gap:8px; } .strip { display:flex; grid-column:1/-1; }
@@ -249,7 +253,11 @@ const LABELS = { speech:"Bulbul spoke it wrong", transcript:"Saaras wrote it wro
 const HEARD = { ...LABELS, right:"The voice is right" };
 const CHOICES = () => S.queue === "safe" ? { right:"The voice is right", speech:"The voice is wrong", unsure:"Unsure" } : LABELS;
 const QUEUES = { blind:"Blind test", case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice", safe:"Helper clips" };
-const COMPARE = { fix:"The fix", issues:"Bug reports", ordinary:"Ordinary numbers", repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
+const COMPARE_GROUPS = {
+  "Fix it": { fix:"The fix", workaround:"Workaround", ordinary:"Ordinary numbers" },
+  "For Sarvam": { issues:"Bug reports", products:"Products", questions:"Sarvam 105B", agent:"Voice Agent" },
+  "More tests": { repeats:"Repeats", languages:"Languages", human:"Human voice" } };
+const COMPARE = Object.assign({}, ...Object.values(COMPARE_GROUPS));
 const S = { page:"start", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", sent:"", back:"", own:"", ownModel:"flash", ownLanguage:"ta-IN", ownHelper:true, ownCost:null, guess:"", lang:"en", test:"", day:"" };
 
 // Start, Try it and Tips can also be read in Tamil. D.ta maps each English line to its Tamil wording.
@@ -560,7 +568,9 @@ const PAGES = {
   },
 
   compare() {
-    const tabs = `<div class="row">${Object.entries(COMPARE).map(([k, t]) => `<a class="chip" style="color:inherit;text-decoration:none;display:grid;place-items:center;${S.compare === k ? "background:var(--ink);color:#fff" : ""}" href="#compare-${k}" ${S.compare === k ? 'aria-current="true"' : ""}>${t}</a>`).join("")}</div>`;
+    const groups = Object.entries(COMPARE_GROUPS), here = k => S.compare === k;
+    const tabs = `<nav class="groups" aria-label="Compare">${groups.map(([name, pages]) => `<div><p class="small muted" id="g-${name.replace(/ /g, "-")}">${name}</p><div class="row" role="group" aria-labelledby="g-${name.replace(/ /g, "-")}">${Object.entries(pages).map(([k, t]) => `<a class="chip" href="#compare-${k}" ${here(k) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</div></div>`).join("")}</nav>
+      <label class="groups-menu"><span class="small muted">Choose a page</span><select id="compare">${groups.map(([name, pages]) => `<optgroup label="${name}">${Object.entries(pages).map(([k, t]) => `<option value="${k}" ${here(k) ? "selected" : ""}>${t}</option>`).join("")}</optgroup>`).join("")}</select></label>`
     const panel = first => { if (!first.includes(S.clip)) S.clip = first.find(k => D.clips[k]?.r === "fail") || first[0]; };
     const ear = `<p class="muted text">Scored from transcripts, not by ear, so a miss can come from Bulbul or from Saaras.</p>`;
     const C = {
@@ -850,6 +860,7 @@ document.addEventListener("change", event => {
   const el = event.target, d = el.dataset;
   if (el.id === "ownHelper") { S.ownHelper = el.checked; S.ownCost = null; draw(); }
   if (el.id === "ownModel" || el.id === "ownLanguage") { S[el.id] = el.value; S.ownCost = null; draw(); }
+  if (el.id === "compare") location.hash = `compare-${el.value}`;
   if (el.id === "cause") { S.cause = el.value; draw(); }
   if (el.id === "queue") { S.queue = el.value; S.guess = ""; if (S.queue === "blind") S.clip = ""; audio.pause(); draw(); }
   if (d.posted) attempt(async () => { await api("tick", { kind:"post", id:d.posted, done:el.checked }); await refresh(); draw(); });
