@@ -110,6 +110,10 @@ if passed != [24, 24, 23]:
 ordinary = [[json.loads(line)["result"] for line in (ROOT / f"results/{name}.jsonl").read_text(encoding="utf-8").splitlines()] for name in ("ordinary", "ordinary-v3")]
 if ordinary != [["pass"] * 20] * 2 or build_app.long_number_pattern() != {"ordinary": [60, 62], "three": [18, 20], "repeated": [41, 110]}:
     problems.append("RESULTS.md and safe_numbers.py say 20 of 20 on both models, then 60 of 62, 18 of 20 and 41 of 110")
+marked = {row["clip"]: row["voice"] for row in ear_set.rows()}
+for number in ("08", "23"):  # the before and after buttons on The fix page
+    if (marked.get(f"repeat-flash-digits-{number}-take2"), marked.get(f"safe-flash-digits-{number}-safe-run1")) != ("wrong", "right"):
+        problems.append(f"The fix page plays digits-{number} as wrong before and right after, but the labels differ")
 table = ear_set.rows()
 for model in ("v4-flash", "v3"):  # both pages say this about 1000 0000 0001
     heard = [row["voice"] for row in table if row["bulbul"] == model and row["source"] == "Bulbul" and "digits-09" in row["clip"]]
