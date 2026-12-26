@@ -170,9 +170,19 @@ const ICON = { play:'<svg viewBox="0 0 20 20"><path d="M4 1l15 9-15 9z"/></svg>'
 const player = c => `<div class="row" style="flex-wrap:nowrap"><button class="play" id="play" aria-label="Play clip">${ICON.play}</button>
   <div class="wave" id="wave" aria-hidden="true">${[...c.w].map(h => `<i style="height:${8 + h * 10}%"></i>`).join("")}</div></div>`;
 
-function compareText(c) {
+// Answers from visitors stay in their own browser until they copy and send them.
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem("sodhanai-answers")) || {}; } catch {}
+function keepAnswer(change) {
+  answers[S.clip] = { ...answers[S.clip], ...change };
+  try { localStorage.setItem("sodhanai-answers", JSON.stringify(answers)); } catch {}
+}
+const answerLines = () => Object.entries(answers).filter(([key, a]) => D.clips[key] && a.choice).map(([key, a]) => `${key.replace("|", " ")}: ${a.choice}${a.note ? `, ${a.note}` : ""}`);
+
+function compareText(c, hideHeard = false) {
   const wrong = c.r === "fail", speaker = c.m === "human" ? "A person read" : c.m === "dubbing" ? "The Tamil clip said" : T("{0} was given", voice(c) || "Bulbul");
   const hearing = c.m === "dubbing" ? "Saaras heard in the English dub" : T("Saaras listened and wrote");
+  if (hideHeard) return `<p class="who">${speaker}</p><p class="said" lang="${lang(c)}">${esc(c.e)}</p><p class="small muted">Listen first. What Saaras wrote appears after you choose.</p>`;
   if (!c.d) return `<p class="who">${speaker}</p><p class="said" lang="${lang(c)}">${esc(c.e)}</p>
     <p class="who">${hearing}</p><p class="said ${wrong ? "x" : ""}" lang="${c.m === "dubbing" ? "en" : lang(c)}">${esc(c.h)}</p>`;
   const a = c.e.replace(/\D/g, ""), b = c.h.replace(/\D/g, "");
@@ -341,17 +351,19 @@ const PAGES = {
   listen() {
     const keys = queue();
     if (!keys.includes(S.clip)) S.clip = keys[0];
-    const c = clip(), at = keys.indexOf(S.clip), done = keys.filter(k => D.clips[k].l).length, chosen = S.guess || (local ? c.l : "");
-    const answer = !local && S.guess && (c.l ? `<p class="panel"><span>${S.guess === c.l ? "You agree with our listener." : "Our listener chose differently."} They marked it: <strong>${HEARD[c.l]}</strong>${c.n ? `<br>${esc(c.n)}` : ""}</span></p>` : `<p class="panel">Nobody has checked this clip by ear yet.</p>`);
+    const c = clip(), at = keys.indexOf(S.clip), done = keys.filter(k => D.clips[k].l).length, mine = answers[S.clip] || {}, chosen = S.guess || (local ? c.l : mine.choice || "");
+    const answer = !local && chosen && (c.l ? `<p class="panel"><span>${chosen === c.l ? "You agree with our listener." : "Our listener chose differently."} They marked it: <strong>${HEARD[c.l]}</strong>${c.n ? `<br>${esc(c.n)}` : ""}</span></p>` : `<p class="panel">Nobody has checked this clip by ear yet.</p>`);
     return `<div class="two"><div class="stack" style="gap:18px"><h1>Listen, then decide</h1>
-      <div class="row"><select id="queue" aria-label="Choose clips">${Object.entries(QUEUES).map(([k, t]) => `<option value="${k}" ${S.queue === k ? "selected" : ""}>${t}</option>`).join("")}</select><span class="muted">${at + 1} of ${keys.length}. ${esc(c.c)}, ${esc(voice(c)) || RESULT[c.r]}</span></div>
-      ${player(c)}${compareText(c)}
+      <div class="row"><select id="queue" aria-label="Choose clips">${Object.entries(QUEUES).map(([k, t]) => `<option value="${k}" ${S.queue === k ? "selected" : ""}>${t}</option>`).join("")}</select><span class="muted">${at + 1} of ${keys.length}. ${[esc(c.c), esc(voice(c)), chosen || S.queue === "human" ? RESULT[c.r] : ""].filter(Boolean).join(", ")}</span></div>
+      ${player(c)}${compareText(c, S.queue !== "human" && !chosen)}
       ${S.queue === "human" ? `<p>${esc(c.n)}</p>` : `<h2 class="h3">${S.queue === "safe" ? "Did the voice say every digit?" : "Who made the mistake?"}</h2><div class="choices">${Object.entries(CHOICES()).map(([k, t], i) => `<button data-guess="${k}" aria-pressed="${chosen === k}">${t}<kbd>${i + 1}</kbd></button>`).join("")}</div>`}
-      ${local && S.queue !== "human" ? `<input type="text" id="note" aria-label="Note" placeholder="Note, such as: ten sevens" value="${esc(c.m === "dubbing" && !c.l ? "" : c.n)}">` : answer || ""}
+      ${local && S.queue !== "human" ? `<input type="text" id="note" aria-label="Note" placeholder="Note, such as: ten sevens" value="${esc(c.m === "dubbing" && !c.l ? "" : c.n)}">` : `${S.queue !== "human" && chosen ? `<input type="text" id="heard" maxlength="120" aria-label="What did you hear?" placeholder="What did you hear? For example: nine zeros" value="${esc(mine.note || "")}">` : ""}${answer || ""}`}
       <div class="row spread"><button class="btn line" data-step="-1">Previous</button>${local && S.queue !== "human" ? `<button class="btn" data-save ${chosen ? "" : "disabled"}>Save and next</button>` : `<button class="btn" data-step="1">Next</button>`}</div></div>
       <div class="panel"><div><span class="big">${done} of ${keys.length}</span><p>checked by ear</p></div><div class="bar"><i style="width:${100 * done / keys.length}%"></i></div>
       <h3>How to judge</h3><p>Count the digits before you look at the text. If the voice is right and the text is wrong, Saaras made the mistake.</p>
-      <p class="small muted">Space plays, 1 to 4 choose, left and right arrows move.</p>${local ? "" : `<p class="small muted">Your choices here are not saved or sent.</p>`}</div></div>`;
+      <p class="small muted">Space plays, 1 to 4 choose, left and right arrows move.</p>${local ? "" : `<h3>Send your answers</h3><p>${answerLines().length ? `You have answered ${answerLines().length}. They stay in this browser until you send them.` : "Speak Tamil? Your ears can help. Answers stay in this browser until you send them."}</p>
+        <div class="row"><button class="btn" data-answers="copy" ${answerLines().length ? "" : "disabled"}>Copy my answers</button>${answerLines().length ? `<button class="btn line" data-answers="clear">Start again</button>` : ""}</div>
+        <p class="small muted">Then paste them in a <a href="https://github.com/AnbuMannan/sodhanai/issues/new?title=Listening%20answers">new GitHub issue</a>.</p>`}</div></div>`;
   },
 
   try() {
@@ -512,7 +524,7 @@ const PAGES = {
   help: () => `<h1>Help</h1><div class="two"><ol class="stack loose steps">${[
       ["Start here", "Hear one mistake and its fix, then try your own sentence."],
       ["Look at the answer sheet", "Every square is one sentence. A tick passed, ≈ sounds alike, and a cross failed. Press one to hear it."],
-      ["Listen and decide", "Count the digits yourself, choose who made the mistake, then see what our listener chose."],
+      ["Listen and decide", "Count the digits yourself and choose who made the mistake. Then see what Saaras wrote and what our listener chose. You can copy your answers and send them to us."],
       ["Try it", "Paste your own sentence and see which parts are risky. Or paste what came back from any voice tool, and see which numbers changed."],
       ["Tips", "Five ways to get better results from Bulbul and Saaras in Tamil, with code to copy."],
       ["Compare", "The fix, bug reports, repeats, ten languages, more products, Sarvam 105B, a human voice, and workarounds."],
@@ -598,8 +610,8 @@ async function attempt(work) { try { await work(); } catch (error) { ask("That d
 async function refresh() { local = await api("state"); }
 function ask(title, text, action, run) {
   $("#confirm").innerHTML = `<div class="stack"><h2>${esc(title)}</h2><p>${esc(text)}</p><form method="dialog" class="row"><button class="btn line" value="">${action ? "Cancel" : "Close"}</button>${action ? `<button class="btn" value="yes">${esc(action)}</button>` : ""}</form></div>`;
-  $("#confirm").onclose = () => { if ($("#confirm").returnValue === "yes" && run) attempt(run); };
-  $("#confirm").returnValue = ""; $("#confirm").showModal();
+  $("#confirm form").onsubmit = event => { if (event.submitter?.value === "yes" && run) attempt(run); };
+  $("#confirm").showModal();
 }
 async function watchJob() {
   while (local.job?.running) {
@@ -620,6 +632,9 @@ document.addEventListener("click", event => {
   if (d.clip) return choose(d.clip, true);
   if (d.model) { S.model = d.model; audio.pause(); return draw(); }
   if ("all" in d) { S.all = !S.all; return draw(); }
+  if (d.answers === "copy") return attempt(async () => { await navigator.clipboard.writeText(answerLines().join("\n")); el.textContent = "Copied"; });
+  if (d.answers === "clear") return ask("Start again?", "This removes your answers from this browser.", "Remove them", async () => { answers = {}; try { localStorage.removeItem("sodhanai-answers"); } catch {} S.guess = ""; draw(); });
+  if (d.guess && !local) keepAnswer({ choice:d.guess });
   if (d.guess) { S.note = $("#note")?.value; S.guess = d.guess; draw(); if (S.note !== undefined && $("#note")) $("#note").value = S.note; return; }
   if (d.step) return step(+d.step);
   if ("csv" in d) return downloadCsv();
@@ -638,7 +653,8 @@ document.addEventListener("click", event => {
   if (d.copy) return attempt(async () => { await navigator.clipboard.writeText(Object.values(local.posts).flat().find(p => p.id === d.copy).text); el.textContent = "Copied"; });
   if ("export" in d) return attempt(async () => { const r = await api("export", {}); $("#exported").textContent = `Saved: ${r.path}`; });
 });
-document.addEventListener("input", event => { const box = { sent:"sent", came:"back" }[event.target.id]; if (box) { S[box] = event.target.value; $("#compared").innerHTML = backResult(); }
+document.addEventListener("input", event => { if (event.target.id === "heard") keepAnswer({ note:event.target.value.trim() });
+  const box = { sent:"sent", came:"back" }[event.target.id]; if (box) { S[box] = event.target.value; $("#compared").innerHTML = backResult(); }
   if (event.target.id === "own") { S.own = event.target.value; S.ownCost = null; const run = $("[data-own=run]"); if (run) run.disabled = true; }
   if (event.target.id === "mine") { S.text = event.target.value; $("#result").innerHTML = checkResult(); } });
 document.addEventListener("change", event => {

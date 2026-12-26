@@ -121,6 +121,13 @@ This works without a key too, to look at the saved results. It opens http://127.
 Every API response is saved in `cache/`, so running the same thing again costs nothing.
 Files in `results/` change only after a full run with no errors.
 
+## Help us listen
+
+Speak Tamil? [Listen to the helper clips](https://anbumannan.github.io/sodhanai/app/#listen-safe), count the digits, and press **Copy my
+answers**. Then paste them in a [new issue](https://github.com/AnbuMannan/sodhanai/issues/new?title=Listening%20answers). The page hides
+what Saaras wrote until you choose, so it does not influence you. One person has labelled the failures so far, and nobody has
+checked the helper clips yet.
+
 ## Test your own sentences
 
 This is the quickest way to check the sentences your app will speak. Put one on each line of a text file:
