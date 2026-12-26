@@ -88,3 +88,5 @@ safe,v3-digits-23-safe-run1,பதிவு எண் 7777777.,பதிவு �
 safe,v3-digits-23-safe-run2,பதிவு எண் 7777777.,பதிவு எண் 7777777.,right,,"Anbalagan, by ear"
 ordinary,three-2,உங்கள் ஆர்டர் எண் 32226468.,உங்கள் ஆர்டர் எண் 322226468.,speech,Four 2s spoken instead of three,"Anbalagan, by ear, after seeing the transcript"
 ordinary,three-9,உங்கள் கணக்கு எண் 4721 5399 9310.,உங்கள் கணக்கு எண் 472153999110.,speech,Ends in 110 instead of 310,"Anbalagan, by ear, after seeing the transcript"
+ordinary,three-2-helper,உங்கள் ஆர்டர் எண் 32226468.,உங்கள் ஆர்டர் எண் 32226468.,right,,"Anbalagan, by ear"
+ordinary,three-9-helper,உங்கள் கணக்கு எண் 4721 5399 9310.,உங்கள் கணக்கு எண் 472153999310.,right,,"Anbalagan, by ear"

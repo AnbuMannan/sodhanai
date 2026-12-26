@@ -31,7 +31,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 # file: which field holds the score of the whole clip
 SCORED = {"flash": "result", "v3": "result", "human": "result", "repeat": "result", "workaround": "result",
-          "settings-listen": "result", "settings-speak": "result", "settings-safe": "whole_result", "ordinary": "result", "ordinary-v3": "result", "ordinary-three": "result", "ordinary-three-v3": "result"}
+          "settings-listen": "result", "settings-speak": "result", "settings-safe": "whole_result", "ordinary": "result", "ordinary-v3": "result", "ordinary-three": "result", "ordinary-three-v3": "result", "ordinary-three-helper": "result"}
 
 problems = []
 answers = {case["id"]: case["accepted_answers"] for case in load_cases()}
@@ -119,8 +119,8 @@ folder = ROOT / "ear_set"
 if (folder / "clips.csv").read_text(encoding="utf-8-sig") != ear_set.as_csv(table) or (folder / "README.md").read_text(encoding="utf-8") != ear_set.guide(table):
     problems.append("ear_set is out of date. Run python ear_set.py")
 problems += [f"ear_set: {row['clip']} has no sound" for row in table if not (ROOT / "docs/app" / row["audio"].removeprefix(ear_set.SITE)).exists()]
-if [ear_set.count(table), ear_set.count(table, voice="right"), ear_set.count(table, voice="right", saaras="wrong")] != [114, 53, 28]:
-    problems.append("ear_set: the README and the app say 114 clips, 53 with a right voice, 28 of them wrong in Saaras")
+if [ear_set.count(table), ear_set.count(table, voice="right"), ear_set.count(table, voice="right", saaras="wrong")] != [116, 55, 28]:
+    problems.append("ear_set: the README and the app say 116 clips, 55 with a right voice, 28 of them wrong in Saaras")
 
 if (ROOT / "ISSUES.md").read_text(encoding="utf-8") != issues.markdown():
     problems.append("ISSUES.md is out of date. Run python issues.py")

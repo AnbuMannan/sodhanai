@@ -6,6 +6,7 @@
     python ordinary_test.py --helper --go    all 20, both ways
     python ordinary_test.py --three --go     10 numbers with one digit exactly three times in a row
     python ordinary_test.py --v3 --go        all 20 on Bulbul v3, spoken normally (add --try for five, or --three)
+    python ordinary_test.py --missed --go    our helper on the three-in-a-row numbers v4 Flash got wrong
 
 The numbers are made up by a fixed random seed. The phone numbers start with 1 to 5 after +91, so nobody can own them.
 """
@@ -76,8 +77,27 @@ def run(item, helper, model):
     return row
 
 
+def run_missed():
+    """Does the helper fix the numbers that went wrong when spoken normally?"""
+    path = ROOT / "results" / "ordinary-three.jsonl"
+    missed = [r for r in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if r["result"] == "fail"]
+    print(f"{len(missed)} numbers with the helper: at most ₹{sum(helper_cost(r['text'], 'flash') for r in missed):.2f}. Saved clips are free")
+    if "--go" not in sys.argv:
+        return
+    rows = []
+    for item in missed:
+        audio, groups = speak_safely(item["text"], "flash")
+        heard = transcribe(audio, "flash")
+        rows.append({**{k: item[k] for k in ("id", "kind", "number", "text")}, "heard": heard,
+                     "audio": audio.relative_to(ROOT).as_posix(), "result": score(heard, item), "groups": groups})
+        print(f"{rows[-1]['result'].upper()} {item['id']}: {item['text']} | {heard}")
+    path.with_name("ordinary-three-helper.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    if "--missed" in sys.argv:
+        return run_missed()
     three = "--three" in sys.argv
     items, trial, helper = make_threes() if three else make_items(), "--try" in sys.argv, "--helper" in sys.argv or ("--try" in sys.argv and "--v3" not in sys.argv)
     model = "v3" if "--v3" in sys.argv else "flash"

@@ -29,7 +29,7 @@ def rows():
         found = re.search(r"(money|datetime|digits|places|tanglish|kural)-\d+(-(roman|mixed))?", name)
         case = cases[found[0]] if found else {"category": "digits", "spoken_text": clip["e"], "accepted_answers": [build_app.digits(clip["e"])]}
         table.append({
-            "clip": f"{group}-{name}", "audio": SITE + clip["a"], "source": SOURCES[clip["k"]],
+            "clip": f"{group}-{name}", "audio": SITE + clip["a"], "source": SOURCES["safe" if key.endswith("-helper") else clip["k"]],
             "bulbul": "" if clip["k"] == "human" else "v3" if "v3" in key else "v4-flash", "category": case["category"],
             "sentence": case["spoken_text"], "accepted": " | ".join(case["accepted_answers"]),
             "voice": VOICE.get(clip["l"], "right"), "saaras_wrote": clip["h"], "saaras": RESULTS[clip["r"]], "note": clip["n"]})

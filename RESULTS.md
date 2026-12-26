@@ -55,11 +55,14 @@ This counts every long number we have spoken without the helper, on both Bulbul 
 - Except for the two misses below, these rows count transcripts, not listening. A few numbers were spoken many times, so read this as a pattern and not a rate.
 - With three in a row, v4 Flash got 8 of 10 right and v3 got all 10. On v4 Flash, one number gained an extra 2 and one had a digit changed.
   A listener who had seen the transcripts heard the same two mistakes, so they are Bulbul's and not Saaras's.
+- With the helper, both of those numbers came out right on v4 Flash. The listener wrote down every digit without being told what Saaras wrote.
+  Two clips are few, and the listener knew the numbers.
   Each was spoken once, so this is too little to rank the models.
 
 Run it with `python ordinary_test.py`, and add `--v3` for that model. Results are in [results/ordinary.jsonl](results/ordinary.jsonl),
 [results/ordinary-v3.jsonl](results/ordinary-v3.jsonl),
-[results/ordinary-three.jsonl](results/ordinary-three.jsonl) and [results/ordinary-three-v3.jsonl](results/ordinary-three-v3.jsonl).
+[results/ordinary-three.jsonl](results/ordinary-three.jsonl), [results/ordinary-three-v3.jsonl](results/ordinary-three-v3.jsonl) and
+[results/ordinary-three-helper.jsonl](results/ordinary-three-helper.jsonl).
 
 ## A fix for long numbers
 
