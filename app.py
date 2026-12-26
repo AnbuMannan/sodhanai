@@ -40,6 +40,7 @@ TESTS = {
     "verbatim": ("Saaras verbatim mode", "95 clips Saaras has heard", ["settings_test.py", "listen"], 0.06),
     "settings": ("Bulbul settings", "5 hard numbers, steadier and slower", ["settings_test.py", "speak"], 0.13),
     "safe": ("Safe numbers helper", "5 hard numbers in small groups", ["settings_test.py", "safe"], 0.25),
+    "safe-languages": ("Helper in nine more languages", "2 numbers in each, in small groups", ["settings_test.py", "safe-languages"], 0.25),
     "languages": ("Ten languages", "6 values in each language", ["language_test.py"], 0.12),
     "questions": ("Sarvam 105B", "30 questions with one exact answer", ["text_tasks.py"], 0.01),
     "prism": ("Sarvam Prism", "200 transcripts to judge", ["product_tests.py", "prism"], 0.001),
@@ -70,7 +71,7 @@ def count_new(test):
     if test == "questions":
         lines = (ROOT / "text_tasks.jsonl").read_text(encoding="utf-8").splitlines()
         return sum(not is_answered(text_tasks.make_prompt(json.loads(line))) for line in lines if line)
-    in_settings = {"verbatim": "listen", "settings": "speak", "safe": "safe"}
+    in_settings = {"verbatim": "listen", "settings": "speak", "safe": "safe", "safe-languages": "safe-languages"}
     load_items, run = settings_test.TESTS[in_settings[test]] if test in in_settings else product_tests.TESTS[test]
     need_clips.discard(test)
     missing = 0

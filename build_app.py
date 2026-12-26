@@ -63,6 +63,9 @@ def all_clips():
             add("workaround", "workaround", r["id"], f"{MODELS[r['model']]}, {WAYS[r['way']].lower()}", r["text"], r["heard"], r["result"], r["audio"], f"workaround-{r['id']}")
     for r in load_results("settings-safe"):
         add("safe", "safe", r["id"], f"{MODELS[r['model']]} with the helper, run {r['run']}", r["text"], r["heard"], r["whole_result"], r["audio"], f"safe-{r['id']}")
+    for r in load_results("settings-safe-languages"):
+        add("safe-language", "safe-language", r["id"], f"{names[r['language']]}, with the helper", r["text"], r["heard"], r["whole_result"], r["audio"], f"safe-{r['id']}")
+        clips[f"safe-language|{r['id']}"]["g"] = r["language"]
     return clips
 
 
@@ -121,13 +124,19 @@ def page_data(out):
     for r in load_results("settings-safe"):
         fix.setdefault(r["case_id"], {"s": r["text"], "flash": [], "v3": []})[r["model"]].append(f"safe|{r['id']}")
     fix = [{**row, "before": repeats[case]} for case, row in fix.items()]
+    language_names = {code: x["name"] for code, x in json.loads((ROOT / "languages.json").read_text(encoding="utf-8")).items()}
+    fix_languages = {}
+    for r in load_results("settings-safe-languages"):
+        wrong = [g["group"] for g in r["groups"] if not g["ok"]]
+        fix_languages.setdefault(language_names[r["language"]], []).append(
+            {"before": f"language|flash-{r['language']}-{r['kind']}", "after": f"safe-language|{r['id']}", "ok": not wrong, "wrong": wrong})
     versions = [r for r in load_results("settings-listen") if r["case_id"] == "digits-19"]  # 4.10.2
     verbatim = {"before": sum(r["default_result"] == "pass" for r in versions),
                 "after": sum(r["result"] == "pass" for r in versions), "total": len(versions)}
     products = [summarise_product(p, out) for p in PRODUCTS]
     tasks = load_results("text_tasks")
     return {"models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
-            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "fix": fix, "verbatim": verbatim, "agent": summarise_voice_agent(),
+            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks),
                           "misses": [{k: t[k] for k in ("message", "question", "answer", "reply")} for t in tasks if t["result"] != "pass"]}}

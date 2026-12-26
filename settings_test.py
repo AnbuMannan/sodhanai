@@ -119,7 +119,7 @@ def main():
     if test == "listen" and not all((ROOT / i["audio"]).exists() for i in items):
         sys.exit("This test reuses saved clips. Run product_tests.py repeat --go and voice_check.py first.")
     if "--try" in sys.argv:
-        items = items[:: len(items) // 5][1:] + items[-1:]
+        items = (items[:: len(items) // 5] + items[-1:])[-5:]
     print(f"{len(items)} clips, about ₹{cost_of(test, items):.2f} before GST at most. Saved answers are free.")
     if "--go" not in sys.argv and "--try" not in sys.argv:
         return
@@ -133,7 +133,11 @@ def main():
     with ThreadPoolExecutor(WORKERS) as pool:
         results = list(pool.map(safely, items))
     for r in results:
-        print(f"{r['result'].upper()} {r['id']}: {r['text']} | {r['heard']}" + (f" | default: {r['default']}" if "default" in r else ""))
+        print(f"{r['result'].upper()} {r['id']}: {r['text']} | {r['heard']}")
+        if "default" in r:
+            print(f"    default mode: {r['default']}")
+        if "groups" in r:
+            print("    " + ", ".join(f"{g['group']} {'ok' if g['ok'] else 'WRONG'} after {g['tries']}" for g in r["groups"]))
     if any(r["result"] == "error" for r in results):
         sys.exit("Some calls failed, so nothing was saved. Run it again: finished calls are free.")
     if "--go" in sys.argv:

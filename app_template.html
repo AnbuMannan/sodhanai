@@ -224,7 +224,7 @@ function checkResult() {
   return `<h2>${r.found.length} ${r.found.length === 1 ? "thing" : "things"} to watch</h2>
     ${r.better !== text ? `<p class="who">Send this to Bulbul instead</p><p class="said" id="better" lang="ta">${esc(r.better)}</p><button class="btn" data-code="better">Copy text</button>` : ""}
     ${r.found.map(([name, why, link]) => `<div class="found"><h3>${esc(name)}</h3><p>${esc(why)}</p><a href="${link}">Hear or see our test</a></div>`).join("")}
-    ${r.numbers.length ? `<p class="who">Let our helper do it</p><div class="code"><pre id="code-mine" tabindex="0">${esc(code)}</pre><button class="btn" data-code="code-mine">Copy code</button></div>${r.language && r.language !== "ta-IN" ? `<p class="small muted">The helper is tested with real clips in Tamil only so far.</p>` : ""}` : ""}`;
+    ${r.numbers.length ? `<p class="who">Let our helper do it</p><div class="code"><pre id="code-mine" tabindex="0">${esc(code)}</pre><button class="btn" data-code="code-mine">Copy code</button></div>${r.language && r.language !== "ta-IN" ? `<p class="small muted">In nine languages besides Tamil, every group was right in ${Object.values(D.fixLanguages).flat().filter(x => x.ok).length} of ${Object.values(D.fixLanguages).flat().length} helper clips, by transcript.</p>` : ""}` : ""}`;
 }
 
 // ---------- Pages ----------
@@ -325,12 +325,15 @@ const PAGES = {
     const ear = `<p class="muted text">Scored from transcripts, not by ear, so a miss can come from Bulbul or from Saaras.</p>`;
     const C = {
       fix() {
-        panel(D.fix.flatMap(r => [...r.flash, ...r.v3, ...r.before.flash, ...r.before.v3]));
+        const all = Object.values(D.fixLanguages).flat();
+        panel([...D.fix.flatMap(r => [...r.flash, ...r.v3, ...r.before.flash, ...r.before.v3]), ...all.flatMap(x => [x.after, x.before])]);
         const score = (rows, m) => { const all = rows.flatMap(r => r[m]); return `${all.filter(k => D.clips[k].r === "pass").length} of ${all.length}`; };
         return `<div class="two"><div class="stack"><h1>The fix: speak long numbers in small groups</h1><p class="text">Our helper speaks up to four digits at a time, checks each group with Saaras, records a wrong group again, and joins the audio. Whole clips that came back right: v4 Flash went from ${score(D.fix.map(r => r.before), "flash")} to ${score(D.fix, "flash")}, and v3 from ${score(D.fix.map(r => r.before), "v3")} to ${score(D.fix, "v3")}.</p>
           <p class="text">Saaras heard every group correctly in all 20 helper clips, then miscounted the zeros again once they were joined. So trust the group checks, not one transcript of the whole clip.</p><p class="muted text">Nobody has checked the helper clips by ear yet.</p>
           <div class="scroll"><table class="cards"><thead><tr><th scope="col">Sentence</th><th scope="col">Before</th><th scope="col">With the helper</th></tr></thead><tbody>${D.fix.map(r => `<tr><th scope="row" lang="ta">${esc(r.s)}</th>${[["Before", r.before], ["With the helper", r]].map(([t, x]) => `<td data-l="${t}">${[x.flash, x.v3].map(keys => `<div class="takes" style="padding:2px 0">${keys.map(k => mark(k)).join("")}</div>`).join("")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
           <p class="small muted text">In each box, the top row is v4 Flash and the bottom row is v3.</p>
+          <h2 style="padding-top:16px">Nine more languages</h2><p class="text">Two numbers, once in each language, on v4 Flash. Every group was right in ${all.filter(x => x.ok).length} of ${all.length} clips. The marks show whether Saaras then wrote the whole joined clip correctly.</p>
+          <div class="scroll"><table class="cards"><thead><tr><th scope="col">Language</th><th scope="col">1111 2222 3333 4444</th><th scope="col">1000 0000 0001</th><th scope="col">Every group right</th></tr></thead><tbody>${Object.entries(D.fixLanguages).map(([name, list]) => `<tr><th scope="row">${name}</th>${list.map((x, i) => `<td data-l="${["1111…", "1000…"][i]}"><div class="takes">${mark(x.before)}<span aria-hidden="true" style="align-self:center">→</span>${mark(x.after)}</div></td>`).join("")}<td data-l="Groups">${list.every(x => x.ok) ? "Yes" : `No: ${list.flatMap(x => x.wrong).join(", ")}`}</td></tr>`).join("")}</tbody></table></div>
           <p class="text"><a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">Get the helper, safe_numbers.py</a></p></div>${clipPanel()}</div>`; },
       repeats() {
         panel(D.repeats.flatMap(r => [...r.flash, ...r.v3]));
@@ -342,7 +345,7 @@ const PAGES = {
         return `<div class="two"><div class="stack"><h1>One number fails in all ten languages</h1><p class="text">The date and ₹25,50,000 were right every time. 1000 0000 0001 was wrong every time, on both models.</p>${ear}
           <div class="row">${Object.entries(D.models).map(([k, name]) => `<button class="chip" data-model="${k}" aria-pressed="${S.model === k}">${name}</button>`).join("")}</div>
           <div class="scroll"><table class="matrix"><thead><tr><th scope="col"></th>${D.values.map(v => `<th scope="col">${v}</th>`).join("")}</tr></thead><tbody>${D.languages.map(l => `<tr><th scope="row">${l.n}</th>${l[S.model].map(k => `<td>${mark(k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-          <p class="small muted text">We tested Odia on v3 only so far. AI wrote the sentences in the nine other languages, and native speakers have not checked them.</p></div>${clipPanel()}</div>`; },
+          <p class="small muted text">AI wrote the sentences in the nine other languages, and native speakers have not checked them.</p></div>${clipPanel()}</div>`; },
       products() {
         const dubs = Object.keys(D.clips).filter(k => D.clips[k].k === "dubbing"); panel(dubs);
         return `<div class="two"><div class="stack"><h1>More Sarvam products, same sentences</h1><p class="muted text">A script did the scoring. No Tamil speaker has checked these results yet. Open a row for examples.</p>

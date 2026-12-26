@@ -103,7 +103,7 @@ Each sentence prints what was spoken, what was heard, and PASS, ALIKE or FAIL.
 | `python product_tests.py mayura --go` | One added product. Run it without a name to list them |
 | `python language_test.py --go` | Numbers, amounts and a date in ten languages |
 | `python workaround_test.py --go` | The same numbers as digits, spaced out and in words |
-| `python settings_test.py safe --go` | Our fix for long numbers. `listen` and `speak` test Sarvam's own settings |
+| `python settings_test.py safe --go` | Our fix for long numbers. `safe-languages` runs it in nine more languages. `listen` and `speak` test Sarvam's own settings |
 | `python voice_agent_test.py --go` | 10 simulated calls to a Tamil Voice Agent, about ₹20. Make the agent first, from `voice_agent.json` |
 | `python build_report.py` | Rebuilds `docs/index.html` from the saved results. Free |
 
@@ -185,14 +185,14 @@ Each question was asked once. Results are in [results/text_tasks.jsonl](results/
 
 The same six values, in simple sentences in ten Indian languages. Bulbul speaks, Saaras writes. Shown as right / total.
 
-| Value | Bulbul v4 Flash (9 languages) | Bulbul v3 (10 languages) |
+| Value | Bulbul v4 Flash | Bulbul v3 |
 |---|---|---|
-| 1111 2222 3333 4444 | 6 / 9 | 7 / 10 |
-| 1000 0000 0001 | **0 / 9** | **0 / 10** |
-| 7777777 | 5 / 9 | 5 / 10 |
-| ₹10,05,00,050 | **0 / 9** | 1 / 10 |
-| ₹25,50,000 | 9 / 9 | 10 / 10 |
-| 15/03/2026 | 9 / 9 | 10 / 10 |
+| 1111 2222 3333 4444 | 7 / 10 | 7 / 10 |
+| 1000 0000 0001 | **0 / 10** | **0 / 10** |
+| 7777777 | 5 / 10 | 5 / 10 |
+| ₹10,05,00,050 | **0 / 10** | 1 / 10 |
+| ₹25,50,000 | 10 / 10 | 10 / 10 |
+| 15/03/2026 | 10 / 10 | 10 / 10 |
 
 | Language, out of 6 | Bulbul v4 Flash | Bulbul v3 |
 |---|---|---|
@@ -204,10 +204,9 @@ The same six values, in simple sentences in ten Indian languages. Bulbul speaks,
 | Marathi | 4 | 3 |
 | Gujarati | 3 | 4 |
 | Punjabi | 3 | 3 |
-| Odia | not tested | 3 |
+| Odia | 3 | 3 |
 | Tamil | 2 | 4 |
 
-Odia ran on v3 only. Sarvam's docs now list Odia voices for v4 Flash too, which we have not tested yet.
 Each clip was recorded once and compared by script, not by ear, so a miss can come from Bulbul or from Saaras.
 AI wrote the sentences in the nine other languages, and native speakers have not checked them.
 Sentences are in [languages.json](languages.json), results in [results/languages.jsonl](results/languages.jsonl).
@@ -351,8 +350,22 @@ The table counts whole clips that Saaras wrote correctly.
   of the whole clip.
 - Saaras does the checking, so it could miss a mistake. Nobody has checked these clips by ear yet.
 - It costs more: each group needs its own Bulbul and Saaras call.
-- It also accepts the nine other languages, such as `python safe_numbers.py "खाता नंबर 7777777।" hi-IN`. That part is checked
-  only with a pretend Bulbul and Saaras so far.
+
+### The helper in nine more languages
+
+It also takes a language, such as `python safe_numbers.py "खाता नंबर 7777777।" hi-IN`. We ran two numbers once in each of the
+nine other languages on v4 Flash, 18 clips in all.
+
+| | Before | With helper |
+|---|---|---|
+| Every group right | not checked | **16 of 18** |
+| 1111 2222 3333 4444, whole clip | 7 of 9 | **9 of 9** |
+| 1000 0000 0001, whole clip | 0 of 9 | 0 of 9 |
+
+- Two groups never passed in four tries: 2222 in Gujarati and 0000 in Marathi. The helper reported both.
+- As in Tamil, Saaras miscounts the zeros once the clips are joined, so use the group checks.
+- These were scored by script. Nobody has checked them by ear. Results are in
+  [results/settings-safe-languages.jsonl](results/settings-safe-languages.jsonl).
 
 ## Sarvam's own settings
 

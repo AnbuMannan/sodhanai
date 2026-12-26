@@ -11,6 +11,7 @@ import re
 import sys
 
 from build_report import load_labels, load_results
+from language_test import is_right, load_languages
 from normaliser import judge
 from runner import load_cases
 from sarvam_api import ROOT
@@ -29,6 +30,13 @@ for name, field in SCORED.items():
     for row in load_results(name):
         accepted = row.get("accepted_answers") or answers[row["case_id"]]
         now = judge(row.get("heard") or row["output"], accepted)
+        checked += 1
+        if now != row[field]:
+            problems.append(f"{name} {row['id']}: saved as {row[field]}, the checker now says {now}")
+languages = load_languages()
+for name, field in (("languages", "result"), ("settings-safe-languages", "whole_result")):
+    for row in load_results(name):
+        now = "pass" if is_right(row["heard"], row["kind"], languages[row["language"]]["words"]) else "fail"
         checked += 1
         if now != row[field]:
             problems.append(f"{name} {row['id']}: saved as {row[field]}, the checker now says {now}")
