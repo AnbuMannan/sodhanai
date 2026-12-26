@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<title>Name that language</title>
+<meta name="description" content="One voice AI, ten Indian languages. Hear five clips and name each language.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://anbumannan.github.io/sodhanai/guess/">
+<meta property="og:title" content="Can you name ten Indian languages by ear?">
+<meta property="og:description" content="One voice AI, ten Indian languages. Five clips, about a minute.">
+<meta property="og:image" content="https://anbumannan.github.io/sodhanai/guess/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three phone screens: hear a clip, name the language, then hear all ten">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+body { margin:0; min-height:100vh; display:grid; place-content:center; justify-items:start; gap:18px; padding:24px; font:18px/1.5 "Anek Tamil","Nirmala UI",system-ui,sans-serif; color:#17191f; }
+h1 { margin:0; font-size:32px; line-height:1.15; max-width:18ch; } p { margin:0; }
+a { background:#1f3fd6; color:#fff; padding:12px 22px; border-radius:8px; font-weight:600; text-decoration:none; }
+</style>
+<!-- A link that shows its own picture when it is shared, then opens the language game. /guess/?ta opens it in Tamil. -->
+<script>location.replace("../app/#guess" + (new URLSearchParams(location.search).has("ta") ? "-ta" : ""));</script>
+</head>
+<body>
+<h1>Can you name ten Indian languages by ear?</h1>
+<p>Five clips, about a minute.</p>
+<a href="../app/#guess">Start</a>
+</body>
+</html>

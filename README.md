@@ -35,6 +35,14 @@ to all 67 failures. The voice slipped in 37, Saaras in 14, and in 16 the listene
 counts 11 of our main numbers again. For the 40 ordinary numbers it also scores the saved texts again. GitHub runs [the same code](recount.js) on every
 push. This shows that our pages match our files. It does not show that our listener heard right, so press any result and listen yourself.
 
+## Name that language
+
+[![Three phone screens: hear a clip, name the language, then hear all ten](docs/guess.png)](https://anbumannan.github.io/sodhanai/guess/)
+
+[One voice AI, ten Indian languages](https://anbumannan.github.io/sodhanai/guess/). Hear five Bulbul clips, name each language, then press any of the ten to
+hear it. The clips say a date or an amount, and all 40 of those came back right, in ten languages on two Bulbul models. The very hard 1000 0000 0001 came
+back wrong in all ten. This is scored from Saaras transcripts, not by ear. AI wrote the nine other languages' sentences, and native speakers have not checked them.
+
 ## Answer the call
 
 [![Three phone screens: Kumar calls about a bill, you type the number you hear, and the payment goes through](docs/call.png)](https://anbumannan.github.io/sodhanai/call/)

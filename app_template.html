@@ -163,6 +163,10 @@ a.btn { text-decoration:none; } .btn { display:inline-flex; gap:10px; align-item
 /* Games: the caller on one side, the keypad on the other */
 .checks .yes { color:var(--pass-ink); } .checks .no { color:var(--fail); } .checks td strong { white-space:nowrap; } @media (min-width:900px) { .checks td { white-space:nowrap; } }
 @media (max-width:360px) { table:not(.cards) th, table:not(.cards) td { font-size:13px; padding-inline:3px; } }
+.four { grid-template-columns:repeat(4,minmax(0,1fr)); } @media (max-width:900px) { .four { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.tongues { display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:9px; } .tongues > * { min-height:62px; padding:9px 14px; border-radius:14px; background:var(--pen-soft); color:var(--ink); text-align:left; display:grid; align-content:center; line-height:1.3; }
+.tongues b { font-size:20px; } .tongues span { font-size:14px; } .tongues button { background:#fff; box-shadow:inset 0 0 0 1.5px var(--pen); } .tongues button[aria-pressed=true] { background:var(--pen); color:#fff; } .tongues.pick { grid-template-columns:1fr 1fr; } .tongues.pick > * { min-height:78px; } .script { font-size:19px; line-height:1.5; }
+.receipt .bit { z-index:0; } .receipt .lines, .receipt .character { position:relative; z-index:1; }
 .verdicts { grid-template-columns:1fr; } .verdicts button { min-height:58px; font-weight:600; font-size:17px; align-items:center; } .facts.wide > * { grid-template-columns:44px minmax(0,1fr) !important; }
 .fast { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 16px; padding:14px 20px; border-radius:16px; background:var(--pen-soft); color:var(--ink); text-decoration:none; } .fast strong { color:var(--pen); font-size:18px; } .fast span { grid-row:2; } .fast i { grid-row:1/3; grid-column:2; align-self:center; font:600 28px/1 sans-serif; color:var(--pen); }
 .game { max-width:920px; } .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; } .split .act .btn { width:100%; } .split .act small { width:100%; text-align:center; color:var(--muted); font-size:15px; }
@@ -655,6 +659,27 @@ function judgeGo(d) {
 }
 const slips = label => Object.values(D.clips).filter(c => c.k === "case" && c.r === "fail" && (!label || c.l === label)).length;
 
+// ---------- Name that language: the same two sentences in ten languages ----------
+const TONGUES = { "ta-IN":"தமிழ்", "hi-IN":"हिन्दी", "bn-IN":"বাংলা", "te-IN":"తెలుగు", "kn-IN":"ಕನ್ನಡ", "ml-IN":"മലയാളം", "mr-IN":"मराठी", "gu-IN":"ગુજરાતી", "pa-IN":"ਪੰਜਾਬੀ", "od-IN":"ଓଡ଼ିଆ" };
+const MEANING = { date:"The next meeting is on 15/03/2026.", loan:"A loan of ₹25,50,000 came from the bank." };
+const tongue = { rounds:[], picks:[] };
+const tongueName = code => D.languages.find(l => l.code === code).n;
+const tongueCode = code => code === "od-IN" ? "or" : code.slice(0, 2);  // Sarvam says od for Odia, browsers say or
+const tongueLabel = code => `<b lang="${tongueCode(code)}">${TONGUES[code]}</b> <span>${T(tongueName(code))}</span>`;
+function newTongues() {  // five languages, each with one of the two sentences and three wrong choices
+  const codes = shuffled(Object.keys(TONGUES)).slice(0, ROUNDS);
+  Object.assign(tongue, { picks:[], rounds:codes.map(code => {
+    const kind = shuffled(Object.keys(MEANING))[0];
+    return { code, kind, clip:`language|flash-${code}-${kind}`, choices:shuffled([code, ...shuffled(Object.keys(TONGUES).filter(c => c !== code)).slice(0, 3)]) };
+  }) });
+}
+function tongueGo(d) {
+  const { rounds, picks } = tongue;
+  if (d === "new") { newTongues(); tongue.at = 0; } else if (d === "next") tongue.at++; else picks[tongue.at] = d;
+  if (d === "new" || d === "next") { audio.pause(); if (tongue.rounds[tongue.at]) S.clip = tongue.rounds[tongue.at].clip; }
+  draw(); toRound(); ($("#paid") || $("#play")).focus({ preventScroll:true });
+}
+
 // ---------- Check our numbers: the visitor's browser counts the raw files again (recount.js) ----------
 const counted = { rows:[], busy:false, at:"" };
 const CLAIMS = __CLAIMS__;
@@ -672,6 +697,27 @@ async function countAgain() {
 }
 
 const PAGES = {
+  guess() {
+    const { rounds, picks, at } = tongue, name = T("Name that language");
+    if (!rounds.length) return `<div class="stack">${banner("selvi", name, T("One voice AI, ten Indian languages. Which one do you hear?"), `<button class="btn" data-tongue="new">${ICON.play}${T("Begin")}</button>`, T("Five clips, about a minute"))}
+      <div class="tongues">${Object.keys(TONGUES).map(code => `<div>${tongueLabel(code)}</div>`).join("")}</div>
+      <p class="text">${T("Sarvam’s Bulbul speaks a date or an amount in each language. You only have to name the language.")}</p></div>`;
+    if (at === ROUNDS) {
+      const right = picks.filter((pick, i) => pick === rounds[i].code).length, link = `https://anbumannan.github.io/sodhanai/guess/${inTamil() ? "?ta" : ""}`;
+      const facts = D.languages.flatMap(l => [...l.flash, ...l.v3]).filter(k => /-(date|loan)$/.test(k)), kept = facts.filter(k => D.clips[k].r === "pass").length;
+      return `<div class="game stack">${gameTop(name)}<div class="split"><div class="stack">${receipt("selvi", right > 2, T("{0} of {1} right", right, ROUNDS), `<p>${T("Now hear all ten. Press any language.")}</p>`)}
+        <div class="tongues">${Object.keys(TONGUES).map(code => `<button data-clip="language|flash-${code}-date" aria-pressed="${S.clip === `language|flash-${code}-date`}">${tongueLabel(code)}</button>`).join("")}</div>
+        <p class="small muted">${T("Each one says: {0}", T(MEANING.date))}</p>${act(`<button class="btn" data-tongue="new">${T("Play again")}</button>`)}</div>
+      <div class="stack"><h2>${T("Did the numbers survive?")}</h2><div class="facts"><a href="#compare-languages"><b>${T("{0} of {1}", kept, facts.length)}</b><span>${T("dates and amounts came back right, in ten languages on two Bulbul models")}</span></a></div>
+        <p>${T("The very hard 1000 0000 0001 came back wrong in all ten.")} <a href="#compare-languages">${T("See all ten languages")}</a></p>
+        <h2>${T("Share this")}</h2>${shares(`${T("I named {0} of {1} Indian languages from an AI voice. Can you beat me?", right, ROUNDS)} ${link}`, link)}
+        <p class="small muted">${T("Scored from Saaras transcripts, not by ear. AI wrote the sentences in the nine other languages, and native speakers have not checked them.")}</p></div></div></div>`;
+    }
+    const { code, kind, choices } = rounds[at], pick = picks[at], c = clip();
+    return `<div class="game stack">${gameTop(T("Clip {0} of {1}", at + 1, ROUNDS))}<div class="split"><div class="stack">${talking("selvi", T("Listen"), T("Which language is this?"), player(c))}</div>
+      <div class="stack">${pick ? `${receipt("selvi", pick === code, T(pick === code ? "Yes, it is {0}" : "It was {0}", T(tongueName(code))), `<p class="script" lang="${tongueCode(code)}">${esc(c.e)}</p><p>${T(MEANING[kind])}</p>`)}<p>${T(c.r === "pass" ? "Saaras wrote the number down correctly." : "Saaras wrote a different number.")}</p>${act(`<button class="btn" data-tongue="next">${T(at === ROUNDS - 1 ? "See your score" : "Next clip")}</button>`)}`
+        : `<h2>${T("Which language is this?")}</h2><div class="tongues pick">${choices.map(x => `<button data-tongue="${x}">${tongueLabel(x)}</button>`).join("")}</div>`}</div></div></div>`;
+  },
   check() {
     const rows = counted.rows, same = rows.filter(row => row.same).length, of = ([a, b]) => T("{0} of {1}", a, b);
     return `<div class="stack">${banner("saaras", rows.length ? T(same === rows.length ? "All {0} numbers match" : "{1} of {0} numbers match", rows.length, same) : T("Check our numbers"), T("Your browser downloads our raw results from GitHub and counts them again."), `<button class="btn" data-recount ${counted.busy ? "disabled" : ""}>${T(counted.busy ? "Counting..." : rows.length ? "Count again" : "Count now")}</button>`, T("About 0.4 MB. No login, no key."))}
@@ -766,10 +812,10 @@ const PAGES = {
   },
   start() {
     const passed = cases("flash").filter(([, c]) => c.r === "pass").length;
-    return `<div class="scene banner hero"><div class="stack"><h1>${T("Can you hear every digit?")}</h1><p>${T("Three quick Tamil listening games.")}</p>
+    return `<div class="scene banner hero"><div class="stack"><h1>${T("Can you hear every digit?")}</h1><p>${T("Four quick listening games.")}</p>
         ${act(`<a class="btn" href="#call">${ICON.play}${T("Play now")}</a>`, T("About 3 minutes. No login."))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi", "chittu"].map(name => character(name)).join("")}</div></div>
       <a class="fast" href="#judge"><strong>${T("Only have a minute? You be the judge")}</strong><span>${T("Hear three clips and decide who slipped, the voice or the listener.")}</span><i aria-hidden="true">›</i></a>
-      <div class="two"><div class="stack"><h2>${T("Pick a game")}</h2><div class="tiles">${[["call", "meena", "Answer the call"], ["secret", "chittu", "Secret number"], ["play", "saaras", "You vs Saaras"]].map(([page, who, name]) => `<a class="scene tile ${who}" href="#${page}"><strong>${T(name)}</strong>${character(who)}</a>`).join("")}</div></div>
+      <div class="two"><div class="stack"><h2>${T("Pick a game")}</h2><div class="tiles four">${[["call", "meena", "Answer the call"], ["secret", "chittu", "Secret number"], ["play", "saaras", "You vs Saaras"], ["guess", "selvi", "Name that language"]].map(([page, who, name]) => `<a class="scene tile ${who}" href="#${page}"><strong>${T(name)}</strong>${character(who)}</a>`).join("")}</div></div>
         <section class="panel dark"><h2>${T("Building a voice app?")}</h2><p>${T("Paste your messages and see which ones need care. Free, no key.")}</p><p><a class="btn" href="#messages">${T("Check my messages")}</a></p><p><a href="#try">${T("Or just one sentence")}</a></p></section></div>
       <div class="two"><div class="stack"><h2>${T("Hear the difference")}</h2><p>${T("Bulbul was given seven 7s. Count what you hear.")}</p>${difference()}</div>
         <div class="stack"><h2>${T("What we found")}</h2><div class="facts">
@@ -1254,6 +1300,7 @@ document.addEventListener("click", event => {
   });
   if (d.call) return callGo(d.call);
   if (d.judge) return judgeGo(d.judge);
+  if (d.tongue) return tongueGo(d.tongue);
   if ("recount" in d) return countAgain();
   if (d.game === "new") { if (game.answers.length) game.friend = null; newGame(); draw(); toRound(); return $("#play").focus({ preventScroll:true }); }
   if (d.game === "next") {
@@ -1343,7 +1390,7 @@ document.addEventListener("keydown", event => {
 
 function route() {
   const [page, ...rest] = location.hash.slice(1).split("-"), tab = rest[0], language = rest.at(-1);
-  S.page = NAV[page] || ["call", "messages", "secret", "judge", "check"].includes(page) ? page : "start"; if (page === "call" && call.phase === "end") call.phase = "intro"; if (["ta", "en"].includes(language)) { S.lang = language; try { localStorage.setItem("sodhanai-lang", language); } catch {} } if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
+  S.page = NAV[page] || ["call", "messages", "secret", "judge", "check", "guess"].includes(page) ? page : "start"; if (page === "call" && call.phase === "end") call.phase = "intro"; if (["ta", "en"].includes(language)) { S.lang = language; try { localStorage.setItem("sodhanai-lang", language); } catch {} } if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
   if (page === "listen" && (tab === "quick" || tab === "blind")) { S.queue = "blind"; S.quick = tab === "quick"; }
   if (S.page === "listen" && S.queue === "blind") S.clip = "";  // start at the first clip without an answer
   if (S.page === "play" && tab?.[0] === "c" && game.friend?.code !== tab.slice(1)) { game.friend = readChallenge(tab.slice(1)); if (game.friend) Object.assign(game, { clips:[], answers:[], typed:"", checked:false }); }
@@ -1353,6 +1400,7 @@ function route() {
     if (number && (number !== secret.number || !secret.from)) { Object.assign(secret, { from:true, phase:"ring", guess:"", show:false, tries:0 }); setSecret(number); }
     else if (!number && !secret.number) setSecret(randomNumber());
   }
+  if (S.page === "guess" && tongue.rounds.length) { if (tongue.at === ROUNDS) tongue.rounds = []; else S.clip = tongue.rounds[tongue.at].clip; }
   if (S.page === "judge") { if (judge.step === JUDGE.length) judge.step = -1; else if (judge.step >= 0) S.clip = JUDGE[judge.step][0]; }
   S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
   if (tab === "back" && $("#back")) { $("#back").open = true; $("#back").scrollIntoView(); }
