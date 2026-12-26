@@ -23,7 +23,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 
 [Five clips, about two minutes](https://anbumannan.github.io/sodhanai/play/). Type the digits you hear, and see whether you or Saaras got more right.
 Every key shows how its digit sounds, so you do not need to know Tamil. The numbers are hard on purpose, and our listener confirmed that the
-voice says every digit. Saaras's answers were saved earlier.
+voice says every digit. Saaras's answers were saved earlier. At the end, challenge a friend: they get the same five clips and your score to beat.
 
 ## At a glance
 

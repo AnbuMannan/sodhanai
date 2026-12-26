@@ -244,10 +244,16 @@ function clipPanel(other = "") {
 const KEYS = [["1", "ஒன்று", "ondru"], ["2", "இரண்டு", "irandu"], ["3", "மூன்று", "moondru"], ["4", "நான்கு", "naangu"], ["5", "ஐந்து", "aindhu"],
   ["6", "ஆறு", "aaru"], ["7", "ஏழு", "ezhu"], ["8", "எட்டு", "ettu"], ["9", "ஒன்பது", "onbadhu"], ["0", "பூஜ்ஜியம்", "poojjiyam"]];
 const ROUNDS = 5;
-const game = { clips:[], answers:[], typed:"", checked:false };
+const game = { clips:[], answers:[], typed:"", checked:false, friend:null };  // friend: a challenge from a link, { code, clips, score }
 const shuffled = list => { list = [...list]; for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
-function newGame() {  // five different numbers, and one clip of each
-  Object.assign(game, { clips:shuffled(D.game).slice(0, ROUNDS).map(clips => shuffled(clips)[0]), answers:[], typed:"", checked:false });
+// A challenge link names its five clips by short codes, so it still finds them if other clips are added, and ends with the score to beat.
+const clipCode = key => { let h = 2166136261; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36).padStart(7, "0").slice(-4); };
+function readChallenge(code) {
+  const clips = (code.slice(0, -1).match(/.{4}/g) || []).map(part => D.game.flat().find(k => clipCode(k) === part));
+  return new Set(clips).size === ROUNDS && !clips.includes(undefined) && /^[0-5]$/.test(code.at(-1)) ? { code, clips, score:+code.at(-1) } : null;
+}
+function newGame() {  // the friend's five clips, or five different numbers and one clip of each
+  Object.assign(game, { clips:game.friend ? game.friend.clips : shuffled(D.game).slice(0, ROUNDS).map(clips => shuffled(clips)[0]), answers:[], typed:"", checked:false });
   S.clip = game.clips[0];
 }
 const digitsOf = text => text.replace(/\D/g, "");
@@ -266,7 +272,35 @@ function gameKey(key) {
   draw();
 }
 const toRound = () => scrollTo(0, innerWidth <= 700 && $(".game") ? $(".game").getBoundingClientRect().top + scrollY - 12 : 0);  // on phones, skip the menu
-const shareText = () => T("I got {0} of {1} in a Tamil listening game. Can you beat me?", gameScore(), ROUNDS) + " https://anbumannan.github.io/sodhanai/play/" + (inTamil() ? "?ta" : "");
+function slip(right, wrote) {  // what went wrong, without giving the number away
+  const gap = wrote.length - right.length;
+  return right === wrote ? "" : gap ? T(gap > 0 ? "{0} too many" : "{0} too few", Math.abs(gap)) : T("Mixed up");
+}
+const scores = () => game.clips.map((k, i) => { const right = digitsOf(D.clips[k].e); return [slip(right, game.answers[i]), slip(right, digitsOf(D.clips[k].h))]; });
+const headline = () => { const gap = gameScore() - saarasScore(); return T(gap > 0 ? "You beat Saaras" : gap < 0 ? "Saaras wins this time" : "It is a draw"); };
+const challengeLink = () => `https://anbumannan.github.io/sodhanai/play/?c=${game.clips.map(clipCode).join("")}${gameScore()}${inTamil() ? "&ta" : ""}`;
+const shareText = () => { const row = side => scores().map(s => s[side] ? "❌" : "✅").join("");
+  return `${T("I got {0} of {1} in a Tamil listening game. Can you beat me?", gameScore(), ROUNDS)}\n\n${T("Me")} ${row(0)}\nSaaras ${row(1)}\n\n${T("The same five clips:")} ${challengeLink()}`; };
+async function scoreCard() {  // a picture to share, drawn in the browser. It shows no numbers, so it spoils nothing
+  await Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 40px "Anek Tamil"`, "அ1A"))).catch(() => {});
+  const canvas = Object.assign(document.createElement("canvas"), { width:1200, height:630 }), g = canvas.getContext("2d");
+  const write = (text, x, y, size, weight = 600, color = "#fff", align = "left", most) => { g.font = `${weight} ${size}px "Anek Tamil","Nirmala UI",sans-serif`; g.fillStyle = color; g.textAlign = align; g.fillText(text, x, y, most); };
+  g.fillStyle = "#1f3fd6"; g.fillRect(0, 0, 1200, 630);
+  write(gameScore() > saarasScore() ? T("I beat Saaras") : headline(), 60, 112, 68, 700, "#fff", "left", 1080);
+  [[T("Me"), gameScore()], ["Saaras", saarasScore()]].forEach(([name, score], side) => {
+    const y = 160 + side * 180;
+    write(name, 60, y + 62, 40, 600, "#fff", "left", 200); write(`${score}/${ROUNDS}`, 270, y + 68, 64, 700);
+    scores().forEach((s, i) => {
+      const x = 440 + i * 142;
+      g.fillStyle = s[side] ? "#f0b429" : "#fff"; g.beginPath(); g.roundRect(x, y, 122, 92, 14); g.fill();
+      write(s[side] ? "✕" : "✓", x + 61, y + 65, 54, 700, s[side] ? "#3d2c00" : "#1d5b3f", "center");
+      if (s[side]) write(s[side], x + 61, y + 126, 25, 600, "#fff", "center", 136);
+    });
+  });
+  write(T("Can you hear Tamil numbers better than an AI?"), 60, 540, 38, 600, "#fff", "left", 1080);
+  write("anbumannan.github.io/sodhanai/play", 60, 588, 28, 400);
+  return new Promise(done => canvas.toBlob(done, "image/png"));
+}
 
 // ---------- Try it: the same rules as safe_numbers.py, in the browser ----------
 const SCRIPTS = [[/[\u0B80-\u0BFF]/, "ta-IN"], [/[\u0900-\u097F]/, "hi-IN"], [/[\u0980-\u09FF]/, "bn-IN"], [/[\u0C00-\u0C7F]/, "te-IN"], [/[\u0C80-\u0CFF]/, "kn-IN"], [/[\u0D00-\u0D7F]/, "ml-IN"], [/[\u0A80-\u0AFF]/, "gu-IN"], [/[\u0A00-\u0A7F]/, "pa-IN"], [/[\u0B00-\u0B7F]/, "od-IN"]];
@@ -393,17 +427,17 @@ const PAGES = {
   play() {
     const round = game.answers.length - (game.checked ? 1 : 0), heading = `<h1>${T("You vs Saaras")}</h1>`;
     const verdict = (name, ok) => `<span class="row" style="gap:8px"><i class="mark key ${ok ? "pass" : "fail"}" aria-hidden="true"></i><strong>${name}</strong><span class="muted">${T(ok ? "Right" : "Not right")}</span></span>`;
-    if (!game.clips.length) return `<div class="stack">${languageSwitch()}${heading}<p class="text">${T("Play five short clips of a voice reading Tamil numbers, and type the digits you hear. Sarvam’s Saaras heard the same clips. Who gets more right?")}</p>
+    if (!game.clips.length) return `<div class="stack">${languageSwitch()}${game.friend ? `<h1>${T("Can you beat {0} of {1}?", game.friend.score, ROUNDS)}</h1><p class="text">${T("A friend sent you this challenge. You both hear the same five clips.")}</p>` : heading}<p class="text">${T("Play five short clips of a voice reading Tamil numbers, and type the digits you hear. Sarvam’s Saaras heard the same clips. Who gets more right?")}</p>
       <p class="text">${T("New to Tamil? Every key shows how its digit sounds.")}</p><p><button class="btn" data-game="new">${T("Start the game")}</button></p>
       <p class="small muted text">${T("These are hard numbers, picked because digits repeat or look alike. The voice is Sarvam’s Bulbul, and our listener confirmed it says every digit in these clips.")}</p></div>`;
     if (round === ROUNDS) {
-      const [you, saaras] = [gameScore(), saarasScore()];
-      return `<div class="stack loose"><div class="stack">${languageSwitch()}<h1 tabindex="-1" id="final">${T(you > saaras ? "You beat Saaras" : you < saaras ? "Saaras wins this time" : "It is a draw")}</h1>
-        <p class="versus"><span><b>${you}</b>${T("You")}</span><span><b>${saaras}</b>Saaras</span></p>
-        <div class="row"><button class="btn" data-game="share">${T("Share your score")}</button><button class="btn line" data-game="new">${T("Play again")}</button></div></div>
-        <div class="scroll" style="max-width:560px"><table><thead><tr><th scope="col">${T("Number")}</th><th scope="col">${T("You")}</th><th scope="col">Saaras</th></tr></thead><tbody>${game.clips.map((k, i) => {
-          const ok = [game.answers[i] === digitsOf(D.clips[k].e), D.clips[k].r === "pass"];
-          return `<tr><th scope="row">${esc(D.clips[k].e.match(/[+\d][\d ]*\d/)[0])}</th>${ok.map(x => `<td><i class="mark key ${x ? "pass" : "fail"}" role="img" aria-label="${T(x ? "Right" : "Not right")}"></i></td>`).join("")}</tr>`; }).join("")}</tbody></table></div>
+      const [you, saaras] = [gameScore(), saarasScore()], friend = game.friend?.score, all = scores();
+      return `<div class="stack loose"><div class="stack">${languageSwitch()}<h1 tabindex="-1" id="final">${headline()}</h1>
+        <p class="versus"><span><b>${you}</b>${T("You")}</span><span><b>${saaras}</b>Saaras</span>${game.friend ? `<span><b>${friend}</b>${T("Your friend")}</span>` : ""}</p>
+        ${game.friend ? `<p><strong>${T(you > friend ? "You beat your friend too. Send it back!" : you < friend ? "Your friend heard more. Play again?" : "You and your friend are level.")}</strong></p>` : ""}
+        <div class="row"><button class="btn" data-game="share">${T("Challenge a friend")}</button><button class="btn line" data-game="card">${T("Save score card")}</button><button class="btn line" data-game="new">${T("Play again")}</button></div></div>
+        <div class="scroll" style="max-width:560px"><table><thead><tr><th scope="col">${T("Number")}</th><th scope="col">${T("You")}</th><th scope="col">Saaras</th></tr></thead><tbody>${game.clips.map((k, i) => `<tr><th scope="row">${esc(D.clips[k].e.match(/[+\d][\d ]*\d/)[0])}</th>${all[i].map(x => `<td><span class="row" style="gap:8px"><i class="mark key ${x ? "fail" : "pass"}" role="img" aria-label="${T(x ? "Not right" : "Right")}"></i>${x ? `<span class="small">${x}</span>` : ""}</span></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+        <p class="small muted text">${T("Your friend gets these same five clips. The link and the score card never show the numbers.")}</p>
         <section class="panel" style="max-width:560px"><h2>${T("Lend us your ears")}</h2><p>${T("Check 10 more clips. Some use our helper and some do not, and you see how each did at the end. It takes about 4 minutes.")}</p>
         <p class="row"><a class="btn" style="text-decoration:none" href="#listen-quick">${T("Check 10 clips")}</a></p></section>
         <div class="stack"><h2>${T("Why this matters")}</h2><p class="text">${T("Voice apps read out account numbers and listen to them too. One lost zero sends money or a parcel to the wrong place. Most ordinary numbers are fine, and our free helper takes care of the hard ones.")}</p>
@@ -811,7 +845,7 @@ document.addEventListener("click", event => {
   if (el.id === "play") return audio.getAttribute("src") === clip().a && !audio.paused ? audio.pause() : play();
   if (el.id === "wave") { const box = el.getBoundingClientRect(), at = (event.clientX - box.left) / box.width; play(); const seek = () => { audio.currentTime = at * audio.duration; }; return audio.readyState ? seek() : audio.addEventListener("loadedmetadata", seek, { once:true }); }
   if (d.key) return gameKey(d.key);
-  if (d.game === "new") { newGame(); draw(); toRound(); return $("#play").focus({ preventScroll:true }); }
+  if (d.game === "new") { if (game.answers.length) game.friend = null; newGame(); draw(); toRound(); return $("#play").focus({ preventScroll:true }); }
   if (d.game === "next") {
     game.typed = ""; game.checked = false; audio.pause();
     if (game.answers.length < ROUNDS) S.clip = game.clips[game.answers.length];
@@ -820,6 +854,12 @@ document.addEventListener("click", event => {
   if (d.game === "share") return attempt(async () => {
     if (navigator.share && matchMedia("(pointer:coarse)").matches) return navigator.share({ text:shareText() }).catch(() => {});
     await navigator.clipboard.writeText(shareText()); el.textContent = T("Copied");
+  });
+  if (d.game === "card") return attempt(async () => {
+    const file = new File([await scoreCard()], "sodhanai-score.png", { type:"image/png" });
+    if (navigator.canShare?.({ files:[file] }) && matchMedia("(pointer:coarse)").matches) return navigator.share({ files:[file] }).catch(() => {});
+    const link = Object.assign(document.createElement("a"), { href:URL.createObjectURL(file), download:file.name });
+    link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000); el.textContent = T("Saved");
   });
   if (d.start && audio.getAttribute("src") === D.clips[d.start].a && !audio.paused) return audio.pause();
   if (d.clip) return choose(d.clip, true);
@@ -882,6 +922,7 @@ function route() {
   S.page = NAV[page] ? page : "start"; if (["ta", "en"].includes(language)) S.lang = language; if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
   if (page === "listen" && (tab === "quick" || tab === "blind")) { S.queue = "blind"; S.quick = tab === "quick"; }
   if (S.page === "listen" && S.queue === "blind") S.clip = "";  // start at the first clip without an answer
+  if (S.page === "play" && tab?.[0] === "c" && game.friend?.code !== tab.slice(1)) { game.friend = readChallenge(tab.slice(1)); if (game.friend) Object.assign(game, { clips:[], answers:[], typed:"", checked:false }); }
   if (S.page === "play" && game.clips.length) { if (game.answers.length === ROUNDS && !game.checked) game.clips = []; else S.clip = game.clips[game.answers.length - (game.checked ? 1 : 0)]; }
   S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
   if (tab === "back") $("#back")?.scrollIntoView();
