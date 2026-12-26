@@ -90,7 +90,7 @@ The table counts whole clips that Saaras wrote correctly.
   One Tamil speaker listened, and knew these were helper clips. The answers are in [labels.csv](labels.csv).
 - For a fair comparison by ear, see the blind test below.
 - Saaras does the checking when you use the helper, so it could still miss a mistake.
-- It costs more: each group needs its own Bulbul and Saaras call.
+- It costs more: each group needs its own Bulbul and Saaras call. See [what the helper costs](#what-the-helper-costs).
 
 ### Blind listening test
 
@@ -114,6 +114,22 @@ rule and not by their results.
 - Answers are in `results/blind.jsonl`. `python blind_test.py` counts them, and can add more listeners.
 
 [Take the test yourself](https://anbumannan.github.io/sodhanai/app/#listen-blind)
+
+### What the helper costs
+
+`helper_cost.py` replays our 20 Tamil helper clips from saved answers and counts every call, with repeated groups included.
+
+| Average per hard number | Bulbul v4 Flash | Bulbul v3 |
+|---|---|---|
+| Spoken once, not checked | ₹0.05 | ₹0.08 |
+| Spoken once, then checked with Saaras | ₹0.13 | ₹0.14 |
+| **With the helper** | **₹0.15** | **₹0.19** |
+| Calls with the helper | 9.4 | 9.0 |
+
+- The dearest single number cost ₹0.26 on v4 Flash and ₹0.33 on v3. In both, 2222 or 3333 had to be recorded again.
+- Ordinary numbers do not need the helper, and `needs_care()` tells you which ones to skip.
+- These are list prices before GST, worked out from characters and seconds. A bill may round differently.
+- We did not measure the waiting time. More calls take longer, so make these clips ahead of time if you can.
 
 ### The helper in nine more languages
 
@@ -365,6 +381,7 @@ Without `--go` (or `--plan` for the first one), these show the cost or try a few
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `issues.py`, `ISSUES.md` | Bug reports for Sarvam, made from the saved results |
 | `recheck.py`, `recheck_audio/` | Sends the nine bug report requests again and says which look fixed |
+| `helper_cost.py` | Counts what the helper costs, from saved answers |
 | `blind_test.py` | Adds and counts answers from the blind listening test |
 | `pyproject.toml` | Lets other projects install the helper |
 | `cowork_test.py`, `cowork/` | The file and questions we gave Cowork, and the scoring |

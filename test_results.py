@@ -15,6 +15,7 @@ import sys
 import blind_test
 import build_app
 import cowork_test
+import helper_cost
 import issues
 import recheck
 from build_report import load_labels, load_results
@@ -63,6 +64,12 @@ labels = load_labels()
 order = build_app.blind_order()
 if len(set(order)) != 40 or sum(name.startswith("safe|") for name in order) != 20:
     problems.append("The blind test should have 20 plain clips and 20 helper clips")
+cost = helper_cost.summary()
+written = {"flash": ("0.05", "0.13", "0.15", "9.4"), "v3": ("0.08", "0.14", "0.19", "9.0")}  # in README.md and RESULTS.md
+for model, numbers in written.items():
+    now = tuple(f"{cost[model][k]:.2f}" for k in ("plain_rupees", "plain_checked_rupees", "rupees")) + (f"{cost[model]['calls']:.1f}",)
+    if now != numbers:
+        problems.append(f"Helper cost on {model}: the pages say {numbers}, the counts say {now}")
 blind = load_results("blind")
 for listener in {row["listener"] for row in blind}:
     if [row["clip"] for row in blind if row["listener"] == listener] != order:

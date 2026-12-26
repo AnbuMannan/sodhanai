@@ -70,7 +70,8 @@ if needs_care(text):  # False for ordinary numbers, so speak those as usual
 ```
 
 Set `SARVAM_API_KEY` in your environment or in a `.env` file. Clips are saved in a `sodhanai_files` folder, so asking for the same
-sentence again costs nothing. Each group needs its own Bulbul and Saaras call.
+sentence again costs nothing. The helper costs about **15 paise a hard number**
+on v4 Flash, against 5 paise spoken once and not checked ([how we counted](RESULTS.md#what-the-helper-costs)).
 
 [![The Tips page: what to write instead, the result, clips to compare and code to copy](docs/tips.png)](https://anbumannan.github.io/sodhanai/app/#tips)
 
