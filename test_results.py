@@ -115,6 +115,9 @@ for number in ("08", "23"):  # the before and after buttons on The fix page
     if (marked.get(f"repeat-flash-digits-{number}-take2"), marked.get(f"safe-flash-digits-{number}-safe-run1")) != ("wrong", "right"):
         problems.append(f"The fix page plays digits-{number} as wrong before and right after, but the labels differ")
 table = ear_set.rows()
+game = build_app.game_clips(build_app.all_clips())  # the Play page needs five different numbers, some that Saaras got right and some it did not
+if len(game) < 5 or len({build_app.all_clips()[key]["r"] for keys in game for key in keys}) != 2:
+    problems.append("The Play page needs at least five numbers, with both right and wrong Saaras answers")
 for model in ("v4-flash", "v3"):  # both pages say this about 1000 0000 0001
     heard = [row["voice"] for row in table if row["bulbul"] == model and row["source"] == "Bulbul" and "digits-09" in row["clip"]]
     if sorted(heard) != ["right", "right", "wrong"]:

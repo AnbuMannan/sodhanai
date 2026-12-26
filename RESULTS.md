@@ -412,7 +412,7 @@ Without `--go` (or `--plan` for the first one), these show the cost or try a few
 | `settings_test.py` | Tests the helper, and Sarvam's own settings |
 | `voice_agent_test.py`, `voice_agent.json` | Tests a Tamil Voice Agent with simulated callers |
 | `app.py`, `app_template.html`, `build_app.py` | The answer sheet: public page, and the local app that runs tests |
-| `tamil.json` | Tamil wording for the Start, Try it and Tips pages |
+| `tamil.json` | Tamil wording for the Start, Play, Try it, Tips and blind test pages |
 | `make_pages.py`, `doc_pages/` | Draws the printed pages for Document AI |
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `issues.py`, `ISSUES.md` | Bug reports for Sarvam, made from the saved results |

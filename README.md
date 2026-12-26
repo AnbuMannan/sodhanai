@@ -6,6 +6,7 @@
 compares the two. A Tamil speaker listened to all 67 failures of the main test to find which side went wrong.
 
 **[Open the app](https://anbumannan.github.io/sodhanai/app/)** |
+**[Play: You vs Saaras](https://anbumannan.github.io/sodhanai/app/#play)** |
 **[Try your own sentence](https://anbumannan.github.io/sodhanai/app/#try)** |
 **[Tips for developers](https://anbumannan.github.io/sodhanai/app/#tips)** |
 **[Read the report](https://anbumannan.github.io/sodhanai/)** |
@@ -15,6 +16,14 @@ compares the two. A Tamil speaker listened to all 67 failures of the main test t
 
 A wrong digit in a spoken account number or loan amount is a real problem for a bank, clinic or helpline.
 Sodhanai is for the Sarvam team, and for developers who need spoken numbers to be right. It is a stress test, **not a benchmark**.
+
+## Play: You vs Saaras
+
+[![The game: type the Tamil digits you hear, compare with what Saaras wrote, then see both scores](docs/play.png)](https://anbumannan.github.io/sodhanai/app/#play)
+
+[Five clips, about two minutes](https://anbumannan.github.io/sodhanai/app/#play). Type the digits you hear, and see whether you or Saaras got more right.
+Every key shows how its digit sounds, so you do not need to know Tamil. The numbers are hard on purpose, and our listener confirmed that the
+voice says every digit. Saaras's answers were saved earlier.
 
 ## At a glance
 
@@ -27,7 +36,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed. [A GitHub Action](#check-every-push) can do it on every push |
 | **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it. After a model update, `python recheck.py` tries all nine again and says which look fixed. None did on Dec 26. Also [116 Tamil clips judged by a person](ear_set/README.md), to test speech to text |
 | **For developers** | [Check a sentence](https://anbumannan.github.io/sodhanai/app/#try) or [compare what came back](https://anbumannan.github.io/sodhanai/app/#try-back), free in the browser. [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and an [installable helper](#what-you-can-use-today) |
-| **In Tamil too** | [Start, Try it, Tips](https://anbumannan.github.io/sodhanai/app/#start-ta) and the [blind test](https://anbumannan.github.io/sodhanai/app/#listen-blind-ta) can be read in Tamil |
+| **In Tamil too** | [Start, Play, Try it, Tips](https://anbumannan.github.io/sodhanai/app/#start-ta) and the [blind test](https://anbumannan.github.io/sodhanai/app/#listen-blind-ta) can be read in Tamil |
 | **Every result** | [Results in detail](RESULTS.md) |
 
 ## How it works
