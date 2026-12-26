@@ -321,6 +321,9 @@ const PAGES = {
         <section class="panel"><h2><span class="n">3</span> ${T("Try your own")}</h2><p>${T("Free, in your browser. No key and no login.")}</p>
           <div class="stack"><a class="btn" style="text-decoration:none;text-align:center" href="#try">${T("Check a sentence before you use it")}</a><a class="btn line" style="text-decoration:none;text-align:center" href="#try-back">${T("Compare what came back")}</a></div></section>
       </div>
+      <section class="stack" style="gap:6px"><h2>${T("Does the fix work? We tested it blind")}</h2>
+        <p class="text">${T("We mixed 40 clips of hard numbers and listened without knowing which used the helper. Every digit was right in {0} of {1} clips with it, and {2} of {3} without.", ...D.blindResult.helper, ...D.blindResult.plain)}</p>
+        <p class="small muted">${T("One listener so far, who had heard the helper clips once before.")} <a href="#compare-fix">${T("See the result for each number")}</a> · <a href="#listen-blind">${T("Take the test yourself")}</a></p></section>
       <div class="facts">
         <a href="#sheet"><span class="big">${passed}</span><span>${T("of 150 Tamil sentences came back right on v4 Flash")}</span></a>
         <a href="#compare-languages"><span class="big">10</span><span>${T("Indian languages tested")}</span></a>

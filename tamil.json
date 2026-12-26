@@ -168,5 +168,10 @@
  "Cancel": "வேண்டாம்",
  "Close": "மூடு",
  "Play clip": "ஒலியை இயக்கு",
- "Pause clip": "ஒலியை நிறுத்து"
+ "Pause clip": "ஒலியை நிறுத்து",
+ "Does the fix work? We tested it blind": "தீர்வு வேலை செய்கிறதா? எது எது என்று தெரியாமல் சோதித்தோம்",
+ "We mixed 40 clips of hard numbers and listened without knowing which used the helper. Every digit was right in {0} of {1} clips with it, and {2} of {3} without.": "கடினமான எண்கள் கொண்ட 40 பதிவுகளைக் கலந்து, எதில் helper பயன்படுத்தினோம் என்று தெரியாமல் கேட்டோம். Helper பயன்படுத்திய {1} பதிவுகளில் {0}-இலும், பயன்படுத்தாத {3} பதிவுகளில் {2}-இலும் எல்லா இலக்கங்களும் சரியாக இருந்தன.",
+ "One listener so far, who had heard the helper clips once before.": "இதுவரை ஒருவர் மட்டுமே கேட்டுள்ளார். அவர் helper பதிவுகளை முன்பே ஒருமுறை கேட்டவர்.",
+ "See the result for each number": "ஒவ்வொரு எண்ணுக்குமான முடிவைப் பாருங்கள்",
+ "Take the test yourself": "நீங்களும் சோதித்துப் பாருங்கள்"
 }
