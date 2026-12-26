@@ -5,7 +5,7 @@
     python ordinary_test.py --go       all 20, spoken normally
     python ordinary_test.py --helper --go    all 20, both ways
     python ordinary_test.py --three --go     10 numbers with one digit exactly three times in a row
-    python ordinary_test.py --v3 --go        all 20 on Bulbul v3, spoken normally (add --try for five)
+    python ordinary_test.py --v3 --go        all 20 on Bulbul v3, spoken normally (add --try for five, or --three)
 
 The numbers are made up by a fixed random seed. The phone numbers start with 1 to 5 after +91, so nobody can own them.
 """
@@ -81,8 +81,8 @@ def main():
     three = "--three" in sys.argv
     items, trial, helper = make_threes() if three else make_items(), "--try" in sys.argv, "--helper" in sys.argv or ("--try" in sys.argv and "--v3" not in sys.argv)
     model = "v3" if "--v3" in sys.argv else "flash"
-    if model == "v3" and (three or helper):
-        sys.exit("--v3 runs only the 20 ordinary numbers, spoken normally")
+    if model == "v3" and helper:
+        sys.exit("--v3 runs the numbers spoken normally only")
     if trial:
         items = items[:5]
     normal = sum(clip_cost(i["text"], model) for i in items if not is_spoken(i["text"], model, True))
@@ -102,7 +102,7 @@ def main():
         sys.exit("Some calls failed, so nothing was saved. Run it again: finished calls are free.")
     if not trial:
         text = "\n".join(json.dumps(r, ensure_ascii=False) for r in results)
-        (ROOT / "results" / ("ordinary-three.jsonl" if three else "ordinary-v3.jsonl" if model == "v3" else "ordinary.jsonl")).write_text(text + "\n", encoding="utf-8")
+        (ROOT / "results" / ("ordinary" + ("-three" if three else "") + ("-v3" if model == "v3" else "") + ".jsonl")).write_text(text + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 # file: which field holds the score of the whole clip
 SCORED = {"flash": "result", "v3": "result", "human": "result", "repeat": "result", "workaround": "result",
-          "settings-listen": "result", "settings-speak": "result", "settings-safe": "whole_result", "ordinary": "result", "ordinary-v3": "result", "ordinary-three": "result"}
+          "settings-listen": "result", "settings-speak": "result", "settings-safe": "whole_result", "ordinary": "result", "ordinary-v3": "result", "ordinary-three": "result", "ordinary-three-v3": "result"}
 
 problems = []
 answers = {case["id"]: case["accepted_answers"] for case in load_cases()}
@@ -108,8 +108,8 @@ passed = [sum(row["category"] == name and row["result"] == "pass" for row in fla
 if passed != [24, 24, 23]:
     problems.append(f"The report's summary says 24, 24 and 23 of 25 passed on v4 Flash, but the results say {passed}")
 ordinary = [[json.loads(line)["result"] for line in (ROOT / f"results/{name}.jsonl").read_text(encoding="utf-8").splitlines()] for name in ("ordinary", "ordinary-v3")]
-if ordinary != [["pass"] * 20] * 2 or build_app.long_number_pattern()["ordinary"] != [60, 62]:
-    problems.append("The pages say all 20 ordinary numbers came back right on both models, and 60 of 62 in all")
+if ordinary != [["pass"] * 20] * 2 or build_app.long_number_pattern() != {"ordinary": [60, 62], "three": [18, 20], "repeated": [41, 110]}:
+    problems.append("RESULTS.md and safe_numbers.py say 20 of 20 on both models, then 60 of 62, 18 of 20 and 41 of 110")
 table = ear_set.rows()
 for model in ("v4-flash", "v3"):  # both pages say this about 1000 0000 0001
     heard = [row["voice"] for row in table if row["bulbul"] == model and row["source"] == "Bulbul" and "digits-09" in row["clip"]]

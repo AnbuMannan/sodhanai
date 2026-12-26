@@ -86,6 +86,8 @@ def all_clips():
         add("ordinary", "ordinary", f"{r['id']}-v3", "Ordinary number, v3", r["text"], r["heard"], r["result"], r["audio"], f"ordinary-{r['id']}-v3")
     for r in load_results("ordinary-three"):
         add("ordinary", "ordinary", r["id"], "Three in a row, v4 Flash", r["text"], r["heard"], r["result"], r["audio"], f"ordinary-{r['id']}")
+    for r in load_results("ordinary-three-v3"):
+        add("ordinary", "ordinary", f"{r['id']}-v3", "Three in a row, v3", r["text"], r["heard"], r["result"], r["audio"], f"ordinary-{r['id']}-v3")
     return clips
 
 
@@ -193,7 +195,7 @@ def page_data(out):
     tasks = load_results("text_tasks")
     main_tasks = {t["id"]: t for t in load_results("text_tasks_main")}
     return {"ta": tamil_wording(out), "blind": blind_order(), "blindResult": blind_result(), "cost": helper_cost.summary(), "speed": helper_speed.summary(), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
-            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "cowork": [sum(row[3] for row in cowork_test.score()), len(cowork_test.score())], "pattern": long_number_pattern(), "ordinary": [[f"ordinary|{r['id']}", f"ordinary|{r['id']}-helper", f"ordinary|{r['id']}-v3"] for r in load_results("ordinary")], "three": [f"ordinary|{r['id']}" for r in load_results("ordinary-three")], "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
+            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "cowork": [sum(row[3] for row in cowork_test.score()), len(cowork_test.score())], "pattern": long_number_pattern(), "ordinary": [[f"ordinary|{r['id']}", f"ordinary|{r['id']}-helper", f"ordinary|{r['id']}-v3"] for r in load_results("ordinary")], "three": [[f"ordinary|{r['id']}{end}" for r in load_results("ordinary-three")] for end in ("", "-v3")], "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks), "mainPassed": sum(t["result"] == "pass" for t in main_tasks.values()),
                           "differ": [{**{k: t[k] for k in ("message", "question", "answer")}, "quick": [t["reply"], t["result"]],
@@ -219,7 +221,7 @@ def long_number_pattern():
             group = groups["repeated" if safe_numbers.needs_care(text) else "ordinary"]
             group[0] += result == "pass"
             group[1] += 1
-    three = load_results("ordinary-three")
+    three = load_results("ordinary-three") + load_results("ordinary-three-v3")
     return {**groups, "three": [sum(r["result"] == "pass" for r in three), len(three)]}
 
 
