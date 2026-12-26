@@ -400,4 +400,5 @@ Without `--go` (or `--plan` for the first one), these show the cost or try a few
 | `blind_test.py` | Adds and counts answers from the blind listening test |
 | `pyproject.toml` | Lets other projects install the helper |
 | `cowork_test.py`, `cowork/` | The file and questions we gave Cowork, and the scoring |
+| `ear_set.py`, `ear_set/` | Every clip a person judged, in one table with sound links |
 | `labels.csv` | Failures labelled by listening: speech error or transcript error |

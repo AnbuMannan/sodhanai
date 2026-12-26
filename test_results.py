@@ -15,6 +15,7 @@ import sys
 import blind_test
 import build_app
 import cowork_test
+import ear_set
 import helper_cost
 import helper_speed
 import issues
@@ -101,6 +102,14 @@ for page in ("docs/index.html", "docs/app/index.html"):
         if not (folder / clip).exists():
             problems.append(f"{page}: {clip} is missing")
 print(f"{clips} clips on the public pages checked")
+
+table = ear_set.rows()
+folder = ROOT / "ear_set"
+if (folder / "clips.csv").read_text(encoding="utf-8-sig") != ear_set.as_csv(table) or (folder / "README.md").read_text(encoding="utf-8") != ear_set.guide(table):
+    problems.append("ear_set is out of date. Run python ear_set.py")
+problems += [f"ear_set: {row['clip']} has no sound" for row in table if not (ROOT / "docs/app" / row["audio"].removeprefix(ear_set.SITE)).exists()]
+if [ear_set.count(table), ear_set.count(table, voice="right"), ear_set.count(table, voice="right", saaras="wrong")] != [112, 53, 28]:
+    problems.append("ear_set: the README and the app say 112 clips, 53 with a right voice, 28 of them wrong in Saaras")
 
 if (ROOT / "ISSUES.md").read_text(encoding="utf-8") != issues.markdown():
     problems.append("ISSUES.md is out of date. Run python issues.py")

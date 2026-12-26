@@ -471,7 +471,9 @@ const PAGES = {
           <div class="code"><pre id="code-recheck" tabindex="0">python recheck.py --go
 
 # Only the Bulbul reports, on another Bulbul model
-python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" data-code="code-recheck">Copy commands</button></div></div>
+python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" data-code="code-recheck">Copy commands</button></div>
+          <h2>Clips to test speech to text with</h2><p class="text">In 53 of these clips a person confirmed that the voice was right, and Saaras still wrote 28 of them wrong. Each row has the sentence, the sound, what came back and what the listener decided: 112 clips in all. They were mostly picked because something went wrong, so they do not show a rate.</p>
+          <p class="row"><a href="https://raw.githubusercontent.com/AnbuMannan/sodhanai/main/ear_set/clips.csv" download>Get the table (CSV)</a> <a href="https://github.com/AnbuMannan/sodhanai/blob/main/ear_set/README.md">How to use it</a></p></div>
           ${D.issues.map((x, i) => `<section class="tip text"><h2>${i + 1}. ${esc(x.title)}</h2><p class="who">${esc(x.product)}</p>
             <dl class="miss" style="padding-top:0"><dt>Given</dt><dd lang="ta">${esc(x.given)}</dd><dt>Got back</dt><dd lang="ta"><strong>${esc(x.got)}</strong></dd><dt>How often</dt><dd>${esc(x.seen)}</dd><dt>How we know</dt><dd>${esc(x.checked)}</dd><dt>Checked again</dt><dd>${esc(x.again)}</dd><dt>Effect</dt><dd>${esc(x.impact)}</dd><dt>For now</dt><dd>${esc(x.until)}</dd></dl>
             ${x.clips.length ? `<div class="row"><span>Hear it</span><div class="takes">${x.clips.map(k => mark(k)).join("")}</div></div>` : ""}
