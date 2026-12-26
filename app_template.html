@@ -95,6 +95,7 @@ code { background:var(--ink); color:#fff; border-radius:6px; padding:3px 9px; fo
 label.tick { display:grid; grid-template-columns:24px minmax(0,1fr) auto; gap:10px; min-height:44px; align-items:center; border-bottom:1px solid var(--line); } .tick input { width:20px; height:20px; accent-color:var(--pen); }
 dialog { border:0; border-radius:14px; padding:24px; max-width:440px; } dialog::backdrop { background:#0008; }
 .show-passes { display:none; }
+.cover { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; } .cover a { align-self:end; min-height:44px; display:flex; align-items:center; }
 .tip { border-top:1px solid var(--line); padding-top:20px; display:grid; gap:12px; }
 .swap { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; align-items:baseline; } .swap dt { color:var(--muted); } .swap dd { font-size:20px; overflow-wrap:anywhere; } .swap dd.use { font-weight:600; color:var(--pen); }
 .code { position:relative; } .code pre { padding:14px 14px 58px; } .code .btn { position:absolute; right:10px; bottom:10px; }
@@ -199,6 +200,10 @@ const PAGES = {
           <div class="cells" role="group" aria-label="${name}">${group.map(([k, c]) => mark(k, S.cause && c.l !== S.cause ? "dim" : "")).join("")}</div><span class="small">${n("pass")} of 25</span></div>`; }).join("")}</div>
       <p class="row small"><i class="mark key"></i>Pass <i class="mark key alike"></i>Sounds alike <i class="mark key fail"></i>Fail</p></div>
       ${clipPanel(`<button class="btn line" data-clip="${otherModel}|${esc(clip().id)}">Hear it on ${D.models[otherModel]}</button>`)}</div>
+    <section class="stack"><h2>What we tested</h2><div class="cover">
+      <div class="panel"><h3>10 languages</h3><p>${D.languages.map(l => l.n).join(", ")}</p><a href="#compare-languages">See the languages</a></div>
+      <div class="panel"><h3>10 Sarvam products</h3><p>Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation, Dictate, Document AI, Content Studio, Voice Agents</p><a href="#compare-products">See the products</a></div>
+      <div class="panel"><h3>5 tips for developers</h3><p>Better results in Tamil today, with code to copy and clips to compare</p><a href="#tips">Read the tips</a></div></div></section>
     <section class="stack loose"><h2>What Sarvam could fix first</h2><ol class="stack steps text">${[
       ["Repeated digits in Bulbul", "v4 Flash read 7777777 with 10 to 11 sevens. In five more takes of 1111 2222 3333 4444, Flash got none right and v3 got one, judged by transcript."],
       ["Long numbers in Saaras", "It dropped two zeros from 1000 0000 0001 even when a person read it, though it counts them correctly in groups of four. The loss carries into dubbing."],
@@ -285,10 +290,10 @@ const PAGES = {
           <p class="small muted text">v4 Flash has no Odia voice. AI wrote the sentences in the nine other languages, and native speakers have not checked them.</p></div>${clipPanel()}</div>`; },
       products() {
         const dubs = Object.keys(D.clips).filter(k => D.clips[k].k === "dubbing"); panel(dubs);
-        return `<div class="two"><div class="stack"><h1>Eight more Sarvam products, same sentences</h1><p class="muted text">A script did the scoring. No Tamil speaker has checked these results yet. Open a row for examples.</p>
+        return `<div class="two"><div class="stack"><h1>More Sarvam products, same sentences</h1><p class="muted text">A script did the scoring. No Tamil speaker has checked these results yet. Open a row for examples.</p>
           <div>${D.products.map(p => `<details><summary><h3>${esc(p.name)}</h3><div class="bar" aria-hidden="true"><i style="width:${100 * p.passed / p.total}%"></i></div><span>${p.passed} of ${p.total}</span></summary>
             <div class="stack text" style="padding-top:8px"><p class="muted">${esc(p.test)}</p><p>${esc(p.good)}</p>${p.misses.map(m => `<dl class="miss"><dt>Given</dt><dd lang="ta">${esc(m.input)}</dd>${m.subtitle ? `<dt>Subtitle</dt><dd>${esc(m.subtitle)}</dd>` : ""}<dt>${m.subtitle ? "Heard" : "Got"}</dt><dd>${esc(m.output)}</dd></dl>`).join("")}</div></details>`).join("")}</div>
-          <h2 style="padding-top:16px">One number, ten products</h2><p class="text">We gave 1000 0000 0001, with ten zeros in a row, to every product that could take it.</p>
+          <h2 style="padding-top:16px">One number, tried everywhere</h2><p class="text">We gave 1000 0000 0001, with ten zeros in a row, to every product that could take it.</p>
           <table class="text"><tbody>${[["Document AI", 1, "Right, on the clean and the blurred page"], ["Sarvam Translate", 1, "Right"], ["Voice Agents", 1, "Right in both conversations, as text"], ["Bulbul v3", 1, "Right: a listener heard all ten zeros"], ["Bulbul v4 Flash", 0, "A listener heard nine zeros"], ["Mayura", 0, "One zero short"], ["Saaras", 0, "Two zeros short, even with a human voice"], ["Dictate", 0, "Two zeros short, the same as Saaras"], ["Sarvam 105B", 0, "Could not count the zeros"], ["Dubbing API", 0, "Two zeros short in the English subtitles"], ["Sarvam Prism", 0, "97% sure a transcript two zeros short was the same"]].map(([n, ok, t]) => `<tr><th scope="row">${n}</th><td><i class="mark key ${ok ? "" : "fail"}" role="img" aria-label="${ok ? "Right" : "Wrong"}"></i></td><td>${t}</td></tr>`).join("")}</tbody></table></div>
           <div class="stack"><div class="row"><span>Dubbed clips</span><div class="takes">${dubs.map(k => mark(k)).join("")}</div></div>${clipPanel()}</div></div>`; },
       questions() {

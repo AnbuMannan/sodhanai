@@ -1,8 +1,11 @@
 # Sodhanai (சோதனை)
 
-A stress test for Sarvam AI in real Tamil. It is a stress test, **not a benchmark**.
+[![Checks](https://github.com/AnbuMannan/sodhanai/actions/workflows/check.yml/badge.svg)](https://github.com/AnbuMannan/sodhanai/actions/workflows/check.yml)
 
-**[Open the answer sheet](https://anbumannan.github.io/sodhanai/app/)** |
+**Does a Tamil voice app say the right number?** Sodhanai (Tamil for "test") makes Sarvam's Bulbul speak, lets Saaras listen, and
+compares the two. Then a Tamil speaker listens to every failure to find which side went wrong.
+
+**[Open the app](https://anbumannan.github.io/sodhanai/app/)** |
 **[Tips for developers](https://anbumannan.github.io/sodhanai/app/#tips)** |
 **[Read the report](https://anbumannan.github.io/sodhanai/)** |
 **[Watch the two-minute video](https://youtu.be/bi4eLYsPmzs)**
@@ -10,24 +13,37 @@ A stress test for Sarvam AI in real Tamil. It is a stress test, **not a benchmar
 [![The answer sheet: one square per Tamil sentence, with a red cross where the wrong thing came back](docs/answer-sheet.png)](https://anbumannan.github.io/sodhanai/app/)
 
 A wrong digit in a spoken account number or loan amount is a real problem for a bank, clinic or helpline.
-Sodhanai finds those mistakes, plays them back, and says which Sarvam product made them.
+Sodhanai is for the Sarvam team, and for developers who need spoken numbers to be right. It is a stress test, **not a benchmark**.
+
+## At a glance
+
+| | |
+|---|---|
+| **Tamil test** | 150 sentences: money, dates and times, long numbers, place names, Tanglish and Thirukkural |
+| **Checked by ear** | All 67 failures from Bulbul v4 Flash and v3 |
+| **10 languages** | Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia |
+| **10 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents ([where each is used](#ten-sarvam-products)) |
+| **For developers** | [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and [safe_numbers.py](safe_numbers.py), a helper for long numbers |
 
 ## What we found
 
 1. **Bulbul adds and drops repeated digits.** By ear, v4 Flash spoke 7777777 with 10 to 11 sevens.
 2. **Saaras loses count in long runs.** It wrote 1000 0000 0001 two zeros short even when a person read it, yet heard the
    same zeros correctly in groups of four.
-3. **It is not only Tamil.** The same number came back wrong in all ten Indian languages tested: Hindi, Bengali, Telugu,
-   Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia and Tamil.
+3. **It is not only Tamil.** The same number came back wrong in all ten languages. A date and ₹25,50,000 came back right in all ten.
 4. **Both Bulbul models skip the ¾ sign, and AM and PM go missing.** Written in Tamil words, they came back right
    all 12 times.
 5. **Much of it works well.** Amounts, dates and place names mostly passed, and Document AI read every long number,
    even on blurred pages.
 
-**A fix you can use:** [safe_numbers.py](safe_numbers.py) speaks long numbers in small groups, checks each group and records
-wrong ones again. Whole clips that came back right went from 21 of 50 to 13 of 20 ([details](#a-fix-for-long-numbers)).
+## What you can use today
 
-Built for the Sarvam Year-End Hackathon (Dec 25-30, 2026), using **twelve Sarvam products** ([list](#twelve-sarvam-products)).
+[![The Tips page: what to write instead, the result, clips to compare and code to copy](docs/tips.png)](https://anbumannan.github.io/sodhanai/app/#tips)
+
+[safe_numbers.py](safe_numbers.py) speaks long numbers in small groups, checks each group and records wrong ones again. Whole clips
+that came back right went from 21 of 50 to 13 of 20 ([details](#a-fix-for-long-numbers)).
+
+Built for the Sarvam Year-End Hackathon, Dec 25-30, 2026.
 
 ## The idea
 
@@ -36,7 +52,7 @@ Built for the Sarvam Year-End Hackathon (Dec 25-30, 2026), using **twelve Sarvam
 3. A normaliser compares the two, so ₹5,00,000 and ஐந்து லட்சம் count as the same.
 4. Failures go into a report with playable audio.
 
-The same sentences then go through nine more Sarvam products and Sarvam 105B.
+Many of the same sentences then go through the other Sarvam products.
 
 The test sentences cover money, dates and times, long digit strings, Tamil Nadu place names, Tanglish and Thirukkural.
 
@@ -193,26 +209,28 @@ Each clip was recorded once and compared by script, not by ear, so a miss can co
 AI wrote the sentences in the nine other languages, and native speakers have not checked them.
 Sentences are in [languages.json](languages.json), results in [results/languages.jsonl](results/languages.jsonl).
 
-## Twelve Sarvam products
+## Ten Sarvam products
+
+Mayura, Sarvam Translate, Transliteration and Language Identification count as one product here, Translation, although each has
+its own test.
 
 | Product | Model or endpoint | Where it is used |
 |---|---|---|
 | Bulbul | `bulbul:v4-flash`, `bulbul:v3` | `runner.py` |
 | Saaras | `saaras:v4` | `runner.py`, `language_test.py`, `voice_check.py` |
 | Sarvam 105B | `sarvam-105b-conversations` | `text_tasks.py` |
-| Mayura | `mayura:v1` | `product_tests.py` |
-| Sarvam Translate | `sarvam-translate:v1` | `product_tests.py` |
-| Transliteration | `/transliterate` | `product_tests.py` |
-| Language Identification | `/text-lid` | `product_tests.py` |
+| Translation: Mayura | `mayura:v1` | `product_tests.py` |
+| Translation: Sarvam Translate | `sarvam-translate:v1` | `product_tests.py` |
+| Translation: Transliteration | `/transliterate` | `product_tests.py` |
+| Translation: Language Identification | `/text-lid` | `product_tests.py` |
 | Dictate | `/v2/dictate` | `product_tests.py` |
 | Document AI | `/doc-ai/v1/job/parse` (Sarvam Vision) | `product_tests.py` |
 | Sarvam Prism | `sarvam-prism` | `product_tests.py` |
 | Content Studio | Dubbing API, `/dubbing/jobs` | `product_tests.py` |
 | Voice Agents | Test Suites API, simulated callers | `voice_agent_test.py` |
+| Token Factory | [`/v2` model API](https://docs.sarvam.ai/api/token-factory), used to call Sarvam 105B and Sarvam Prism | `sarvam_api.py` |
 
-Sarvam 105B and Sarvam Prism are called through [Token Factory](https://docs.sarvam.ai/api/token-factory), Sarvam's `/v2` model API.
-
-### Results for eight of the added products
+### Results for the other products
 
 Each item ran once and was scored by a script. No Tamil speaker has checked these results yet.
 
