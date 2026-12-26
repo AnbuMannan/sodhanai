@@ -415,7 +415,7 @@ const PAGES = {
         <a href="#compare-issues"><span class="big">${D.issues.length}</span><span>${T("bug reports Sarvam can reproduce")}</span></a>
       </div>
       <p class="text">${T("The good news: ordinary numbers do well. {0} of {1} came back right.", D.ordinary.filter(pair => D.clips[pair[0]].r === "pass").length, D.ordinary.length)} <a href="#compare-ordinary">${T("See which numbers need care")}</a></p>
-      <p class="muted">${T("This is a stress test, not a benchmark.")} <a href="https://youtu.be/cFdHRQfeLZE">${T("Watch the two-minute video")}</a></p>`;
+      <p class="muted">${T("This is a stress test, not a benchmark.")} <a href="https://youtu.be/Nxz1trXlICs">${T("Watch the two-minute video")}</a></p>`;
   },
 
   sheet() {
@@ -425,7 +425,7 @@ const PAGES = {
     return `<div class="two"><div class="stack" style="gap:20px">
       <h1>${count("fail")} of 150 Tamil sentences came back wrong with ${D.models[S.model]}</h1>
       <ol class="flow"><li><strong>Bulbul speaks</strong> a Tamil sentence</li><li><strong>Saaras listens</strong> and writes what it heard</li><li><strong>We compare</strong> the two, then listen to every failure</li></ol>
-      <p class="text muted">Press a square to hear it. This is a stress test, not a benchmark. <a href="https://youtu.be/cFdHRQfeLZE">Two-minute video</a></p>
+      <p class="text muted">Press a square to hear it. This is a stress test, not a benchmark. <a href="https://youtu.be/Nxz1trXlICs">Two-minute video</a></p>
       <p><a class="btn" style="text-decoration:none;display:inline-block" href="#try">Try your own sentence</a></p>
       <div class="row">${Object.entries(D.models).map(([k, name]) => `<button class="chip" data-model="${k}" aria-pressed="${S.model === k}">${name}</button>`).join("")}
         <select id="cause" aria-label="Show one cause"><option value="">Any cause</option>${Object.keys(LABELS).filter(k => k !== "checker").map(k => `<option value="${k}" ${S.cause === k ? "selected" : ""}>${LABELS[k]}</option>`).join("")}</select>
