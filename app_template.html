@@ -134,6 +134,7 @@ textarea { font:inherit; font-size:20px; color:inherit; width:100%; min-height:1
 
 <script id="data" type="application/json">__DATA__</script>
 <script>
+__NUMBERS__
 let D = JSON.parse(document.getElementById("data").textContent);
 let loading = false;
 let local = null;  // filled in when the page runs from app.py on your own PC
@@ -145,7 +146,7 @@ const HEARD = { ...LABELS, right:"The voice is right" };
 const CHOICES = () => S.queue === "safe" ? { right:"The voice is right", speech:"The voice is wrong", unsure:"Unsure" } : LABELS;
 const QUEUES = { case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice", safe:"Helper clips" };
 const COMPARE = { fix:"The fix", issues:"Bug reports", repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
-const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", own:"", ownModel:"flash", ownLanguage:"ta-IN", ownHelper:true, ownCost:null, guess:"", lang:"en", test:"", day:"" };
+const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", sent:"", back:"", own:"", ownModel:"flash", ownLanguage:"ta-IN", ownHelper:true, ownCost:null, guess:"", lang:"en", test:"", day:"" };
 
 // Try it and Tips can also be read in Tamil. D.ta maps each English line to its Tamil wording.
 const inTamil = () => Boolean(D.ta) && S.lang === "ta" && ["try", "tips"].includes(S.page);
@@ -232,6 +233,29 @@ function checkResult() {
     ${r.numbers.length ? `<p class="who">${T("Let our helper do it")}</p><div class="code"><pre id="code-mine" tabindex="0">${esc(code)}</pre><button class="btn" data-code="code-mine">${T("Copy code")}</button></div>${r.language && r.language !== "ta-IN" ? `<p class="small muted">${T("In nine languages besides Tamil, every group was right in {0} of {1} helper clips, by transcript.", Object.values(D.fixLanguages).flat().filter(x => x.ok).length, Object.values(D.fixLanguages).flat().length)}</p>` : ""}` : ""}`;
 }
 
+// ---------- What came back? Compare two texts from any voice tool ----------
+const BACK_EXAMPLES = [["Extra digits", "பதிவு எண் 7777777.", "பதிவு எண் 7777777777."], ["Amount in words", "கட்டணம் ₹5,00,000.", "கட்டணம் ஐந்து லட்சம் ரூபாய்."], ["AM missing", "கூட்டம் 9:30 AM.", "கூட்டம் 9 மணி 30 நிமிடம்."]];
+let checker = null;
+function changedPart(a, b) {  // b as boxes, with the part that differs from a marked
+  let start = 0, end = 0;
+  while (start < a.length && a[start] === b[start]) start++;
+  while (end < Math.min(a.length, b.length) - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
+  return `<span class="digits" role="img" aria-label="${esc(b)}">${[...b].map((d, i) => `<i class="${a !== b && i >= start && i < b.length - end ? "x" : ""}">${esc(d)}</i>`).join("")}</span>`;
+}
+function backResult() {
+  const sent = S.sent.trim(), back = S.back.trim();
+  if (!sent || !back) return `<h3>${T("Your result")}</h3><p>${T("Fill in both boxes, or press an example.")}</p>`;
+  checker = checker || numberChecker(D.words);
+  const { result, numbers, missing } = checker.compare(sent, back), changed = numbers.some(([a, b]) => a !== b);
+  const title = result === "check" ? T("Please check this one yourself") : missing ? T("{0} is missing", missing)
+    : result === "fail" ? T(changed ? "A number changed" : "The words changed")
+    : result === "alike" ? T("It sounds the same, but the spelling changed") : T(numbers.length ? "Every number came back the same" : "The words came back the same");
+  return `<p class="row"><i class="mark key ${{ fail:"fail", alike:"alike", check:"alike" }[result] || ""}" aria-hidden="true"></i><strong style="font-size:20px">${title}</strong></p>
+    ${numbers.map(([a, b]) => `<dl class="miss" style="border-top:1px solid var(--line);align-items:center;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px"><dt>${T("Sent")}</dt><dd>${a ? changedPart(a, a) : "–"}</dd><dt>${T("Came back")}</dt><dd>${b ? changedPart(a, b) : "–"}</dd></dl>`).join("")}
+    ${result === "check" ? `<p>${T("In other Indian languages we compare plain digits only. We also cannot compare letters inside a number, such as TN 00.")}</p>` : ""}
+    ${result === "fail" ? `<p>${T("A transcript can be wrong too, so listen before you blame the voice.")} <a href="#tips">${T("See the tips")}</a></p>` : ""}`;
+}
+
 // ---------- Pages ----------
 const PAGES = {
   sheet() {
@@ -289,7 +313,14 @@ const PAGES = {
       <label class="who" for="mine">${T("Your sentence")}</label><textarea id="mine" maxlength="500" placeholder="உங்கள் கணக்கு எண் 1111 2222 3333 4444.">${esc(S.text)}</textarea>
       <div class="row">${EXAMPLES.map(([name], i) => `<button class="chip" data-example="${i}">${T(name)}</button>`).join("")}</div>
       <p class="small muted text">${T("This runs in your browser. Your text is not sent or saved, and no Sarvam credits are used. It checks the writing, not the sound.")}</p></div>
-      <div class="panel sticky" id="result" aria-live="polite">${checkResult()}</div></div>`;
+      <div class="panel sticky" id="result" aria-live="polite">${checkResult()}</div></div>
+      <section class="two" id="back" style="border-top:1px solid var(--line);padding-top:26px"><div class="stack"><h2>${T("What came back?")}</h2>
+        <p class="text">${T("Do you have a recording from any voice tool? Paste what you sent, and what came back when it was written down. We compare every number, and ₹5,00,000 counts the same as ஐந்து லட்சம்.")}</p>
+        <label class="who" for="sent">${T("What you sent")}</label><textarea id="sent" maxlength="500" style="min-height:76px">${esc(S.sent)}</textarea>
+        <label class="who" for="came">${T("What came back")}</label><textarea id="came" maxlength="500" style="min-height:76px">${esc(S.back)}</textarea>
+        <div class="row">${BACK_EXAMPLES.map(([name], i) => `<button class="chip" data-back="${i}">${T(name)}</button>`).join("")}</div>
+        <p class="small muted text">${T("This also runs only in your browser.")}</p></div>
+        <div class="panel" id="compared" aria-live="polite">${backResult()}</div></section>`;
   },
 
   tips() {
@@ -427,7 +458,7 @@ const PAGES = {
   help: () => `<h1>Help</h1><div class="two"><ol class="stack loose steps">${[
       ["Look at the answer sheet", "Every square is one sentence. A tick passed, ≈ sounds alike, and a cross failed. Press one to hear it."],
       ["Listen and decide", "Count the digits yourself, choose who made the mistake, then see what our listener chose."],
-      ["Try it", "Paste your own sentence and see which parts are risky, with a safer way to write it."],
+      ["Try it", "Paste your own sentence and see which parts are risky. Or paste what came back from any voice tool, and see which numbers changed."],
       ["Tips", "Five ways to get better results from Bulbul and Saaras in Tamil, with code to copy."],
       ["Compare", "The fix, bug reports, repeats, ten languages, more products, Sarvam 105B, a human voice, and workarounds."],
       ["Run a test", "On your own computer only. Test your own sentences, or repeat ours. Try 5 first, check the cost, then run all. Saved answers are free."],
@@ -541,12 +572,14 @@ document.addEventListener("click", event => {
   if (d.own === "run") return ask("Run your sentences?", `${S.ownCost.new} new, about ₹${S.ownCost.cost.toFixed(2)} before GST from your Sarvam credits.${S.ownCost.helper ? ` The helper could add up to ₹${S.ownCost.helper.toFixed(2)}.` : ""}`, "Run", async () => { await api("own-run", {}); S.ownCost = null; await refresh(); draw(); attempt(watchJob); });
   if ("stop" in d) return attempt(() => api("stop", {}));
   if (d.lang) { S.lang = d.lang; try { localStorage.setItem("sodhanai-lang", d.lang); } catch {} return draw(); }
+  if (d.back) { [, S.sent, S.back] = BACK_EXAMPLES[d.back]; return draw(); }
   if (d.example) { S.text = EXAMPLES[d.example][1]; return draw(); }
   if (d.code) return attempt(async () => { await navigator.clipboard.writeText($(`#${d.code}`).textContent); el.textContent = "Copied"; });
   if (d.copy) return attempt(async () => { await navigator.clipboard.writeText(Object.values(local.posts).flat().find(p => p.id === d.copy).text); el.textContent = "Copied"; });
   if ("export" in d) return attempt(async () => { const r = await api("export", {}); $("#exported").textContent = `Saved: ${r.path}`; });
 });
-document.addEventListener("input", event => { if (event.target.id === "own") { S.own = event.target.value; S.ownCost = null; const run = $("[data-own=run]"); if (run) run.disabled = true; }
+document.addEventListener("input", event => { const box = { sent:"sent", came:"back" }[event.target.id]; if (box) { S[box] = event.target.value; $("#compared").innerHTML = backResult(); }
+  if (event.target.id === "own") { S.own = event.target.value; S.ownCost = null; const run = $("[data-own=run]"); if (run) run.disabled = true; }
   if (event.target.id === "mine") { S.text = event.target.value; $("#result").innerHTML = checkResult(); } });
 document.addEventListener("change", event => {
   const el = event.target, d = el.dataset;
@@ -571,6 +604,7 @@ function route() {
   const [page, tab] = location.hash.slice(1).split("-");
   S.page = NAV[page] ? page : "sheet"; if (["ta", "en"].includes(tab)) S.lang = tab; if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
   S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
+  if (tab === "back") $("#back")?.scrollIntoView();
 }
 addEventListener("hashchange", () => { route(); $("#page").focus({ preventScroll:true }); });
 

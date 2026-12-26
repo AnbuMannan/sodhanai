@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from build_report import CATEGORIES, HUMAN_NOTES, MODELS, PRODUCTS, load_labels, load_results, summarise_product, summarise_voice_agent
 import issues
+import normaliser
 from language_test import VALUES
 from sarvam_api import ROOT
 
@@ -152,11 +153,17 @@ def page_data(out):
                 "after": sum(r["result"] == "pass" for r in versions), "total": len(versions)}
     products = [summarise_product(p, out) for p in PRODUCTS]
     tasks = load_results("text_tasks")
-    return {"ta": tamil_wording(out), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
+    return {"ta": tamil_wording(out), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
             "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks),
                           "misses": [{k: t[k] for k in ("message", "question", "answer", "reply")} for t in tasks if t["result"] != "pass"]}}
+
+
+def number_words():
+    """The word lists that numbers.js needs, taken from normaliser.py so there is only one copy."""
+    return {"numbers": {word: float(value) for word, value in normaliser.NUMBER_WORDS.items()}, "sizes": normaliser.MULTIPLIERS,
+            "variants": normaliser.VARIANTS, "loans": normaliser.LOANWORDS, "months": [names[0] for names in normaliser.MONTHS]}
 
 
 def tamil_wording(out):
@@ -168,7 +175,7 @@ def tamil_wording(out):
 
 def build(out):
     data = json.dumps(page_data(out), ensure_ascii=False).replace("</", "<\\/")
-    page = (ROOT / "app_template.html").read_text(encoding="utf-8").replace("__DATA__", data)
+    page = (ROOT / "app_template.html").read_text(encoding="utf-8").replace("__NUMBERS__", (ROOT / "numbers.js").read_text(encoding="utf-8")).replace("__DATA__", data)
     (out / "index.html").write_text(page, encoding="utf-8")
     return out / "index.html"
 

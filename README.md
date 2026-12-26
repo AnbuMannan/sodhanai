@@ -26,7 +26,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | **10 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents ([where each is used](#ten-sarvam-products)) |
 | **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed |
 | **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it |
-| **For developers** | [Try it](https://anbumannan.github.io/sodhanai/app/#try): paste a sentence and see what could go wrong. Try it and the tips can also be read [in Tamil](https://anbumannan.github.io/sodhanai/app/#try-ta). [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and [safe_numbers.py](safe_numbers.py), a helper for long numbers |
+| **For developers** | [Try it](https://anbumannan.github.io/sodhanai/app/#try): paste a sentence and see what could go wrong, or [paste what came back](https://anbumannan.github.io/sodhanai/app/#try-back) from any voice tool and see which numbers changed. Try it and the tips can also be read [in Tamil](https://anbumannan.github.io/sodhanai/app/#try-ta). [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and [safe_numbers.py](safe_numbers.py), a helper for long numbers |
 
 ## What we found
 
@@ -417,6 +417,7 @@ Results are in `results/settings-*.jsonl`. They were scored by script, not by ea
 | `sarvam_api.py` | API calls, retries, saved responses, usage log |
 | `normaliser.py` | Makes spoken and heard text comparable |
 | `own_test.py` | Tests your own sentences and makes a results page |
+| `numbers.js` | The same number checker for the Try it page |
 | `test_*.py` | Free checks of the checker, the helper, your-own-sentences and the published results |
 | `runner.py` | Runs the cases and prints pass or fail |
 | `text_tasks.py`, `text_tasks.jsonl` | Runs and checks the Sarvam 105B questions |
