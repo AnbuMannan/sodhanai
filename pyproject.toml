@@ -1,0 +1,24 @@
+# Installs the number helper into another project:  pip install git+https://github.com/AnbuMannan/sodhanai
+# The tests, results and app stay in the repository and are not installed.
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sodhanai"
+version = "0.1.0"
+description = "Speak long numbers correctly with Sarvam's Bulbul, and check them with Saaras"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["requests"]
+
+[project.urls]
+Homepage = "https://anbumannan.github.io/sodhanai/app/"
+Repository = "https://github.com/AnbuMannan/sodhanai"
+
+[project.scripts]
+safe-numbers = "safe_numbers:main"
+
+[tool.setuptools]
+py-modules = ["safe_numbers", "normaliser", "sarvam_api"]

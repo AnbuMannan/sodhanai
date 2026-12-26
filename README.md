@@ -41,6 +41,23 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 
 ## What you can use today
 
+**In your own Python project:**
+
+```
+pip install git+https://github.com/AnbuMannan/sodhanai
+```
+
+```python
+from safe_numbers import speak_safely
+
+audio, groups = speak_safely("கணக்கு எண் 1111 2222 3333 4444.")   # add language="hi-IN" for Hindi, and so on
+if all(g["ok"] for g in groups):
+    print("Ready to use:", audio)
+```
+
+Set `SARVAM_API_KEY` in your environment or in a `.env` file. Clips are saved in a `sodhanai_files` folder, so asking for the same
+sentence again costs nothing. Each group needs its own Bulbul and Saaras call.
+
 [![The Tips page: what to write instead, the result, clips to compare and code to copy](docs/tips.png)](https://anbumannan.github.io/sodhanai/app/#tips)
 
 [safe_numbers.py](safe_numbers.py) speaks long numbers in small groups, checks each group and records wrong ones again. Whole clips
@@ -454,6 +471,7 @@ Results are in `results/settings-*.jsonl`. They were scored by script, not by ea
 | `make_pages.py`, `doc_pages/` | Draws the printed pages for Document AI |
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `issues.py`, `ISSUES.md` | Bug reports for Sarvam, made from the saved results |
+| `pyproject.toml` | Lets other projects install the helper |
 | `labels.csv` | Failures labelled by listening: speech error or transcript error |
 
 ## Limits

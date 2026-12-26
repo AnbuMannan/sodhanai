@@ -232,6 +232,11 @@ def _numbers_to_digits(words):
     return out
 
 
+def ascii_digits(text):
+    """Turn १२३ or ௧௨௩ into 123."""
+    return "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in text)
+
+
 def normalise(text):
     """Readable normalised text, with single spaces."""
     text = " ".join(_numbers_to_digits(_clean(text)))

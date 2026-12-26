@@ -15,6 +15,10 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).parent
+# Inside this repository, files are saved next to the code. When the helper is installed in another project,
+# they go into a sodhanai_files folder there, and the key comes from that project's .env or environment.
+INSTALLED = not (ROOT / "cases.jsonl").exists()
+FILES = Path.cwd() / "sodhanai_files" if INSTALLED else ROOT
 BASE_URL = "https://api.sarvam.ai"
 RETRY_STATUSES = {408, 429, 500, 502, 503, 504}
 
@@ -29,7 +33,7 @@ DUBBING_VOICE = "shubh"
 
 
 def _load_env():
-    env_file = ROOT / ".env"
+    env_file = (Path.cwd() if INSTALLED else ROOT) / ".env"
     if env_file.exists():
         for line in env_file.read_text(encoding="utf-8-sig").splitlines():
             name, separator, value = line.partition("=")
@@ -44,6 +48,20 @@ TTS_MODELS = {
     "flash": {"model": "bulbul:v4-flash", "speaker": "gokul_ta_narration"},
     "v3": {"model": "bulbul:v3", "speaker": "gokul"},
     "beta": {"model": os.environ.get("BETA_TTS_MODEL", ""), "speaker": "gokul_ta_narration"},
+}
+
+# v3 speaks every language with one voice. Each v4 Flash voice belongs to one language.
+FLASH_VOICES = {
+    "hi-IN": "roopa_hi_narration",
+    "bn-IN": "arnab_bn_conversation",
+    "te-IN": "tarun_te_narration",
+    "kn-IN": "chaitra_kn_narration",
+    "ml-IN": "sreejith_ml_customer",
+    "mr-IN": "soham_mr_narration",
+    "gu-IN": "bhavik_gu_conversation",
+    "pa-IN": "harpreet_pa_narration",
+    "od-IN": "debasish_or_narration",
+    "ta-IN": "gokul_ta_narration",
 }
 
 
@@ -99,7 +117,7 @@ def _call(method, path, **kwargs):
 
 
 def _cache_path(label, kind, request):
-    folder = ROOT / ("private/cache" if label == "beta" else "cache") / kind
+    folder = FILES / ("private/cache" if label == "beta" else "cache") / kind
     folder.mkdir(parents=True, exist_ok=True)
     text = json.dumps(request, sort_keys=True, ensure_ascii=False)
     return folder / hashlib.sha256(text.encode("utf-8")).hexdigest()[:20]
@@ -110,8 +128,8 @@ def _save_json(path, data):
 
 
 def _log_usage(label, kind, amount, unit, rupees):
-    folder = ROOT / ("private" if label == "beta" else "results")
-    folder.mkdir(exist_ok=True)
+    folder = FILES / ("private" if label == "beta" else "results")
+    folder.mkdir(parents=True, exist_ok=True)
     entry = {"time": datetime.now().isoformat(timespec="seconds"), "model": label,
              "kind": kind, "amount": amount, "unit": unit, "estimated_rupees": rupees}
     with _log_lock, open(folder / "usage.jsonl", "a", encoding="utf-8") as log:

@@ -54,7 +54,7 @@ def pretend_transcribe(audio, model, mode="transcribe", language="ta-IN"):
     return digits
 
 
-safe_numbers.speak, safe_numbers.transcribe, safe_numbers.ROOT = pretend_speak, pretend_transcribe, folder
+safe_numbers.speak, safe_numbers.transcribe, safe_numbers.FILES = pretend_speak, pretend_transcribe, folder
 for language in ("ta-IN", "hi-IN"):
     misses.clear()
     audio, groups = safe_numbers.speak_safely("1111 2222 3333 4444", language=language)

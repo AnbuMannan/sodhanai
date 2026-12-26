@@ -7,10 +7,10 @@
 import json
 import re
 import sys
-import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 
-from sarvam_api import ROOT, STT_PRICE_PER_MINUTE, TTS_PRICE_PER_1000_CHARS, ApiError, speak, transcribe
+from normaliser import ascii_digits
+from sarvam_api import FLASH_VOICES, ROOT, STT_PRICE_PER_MINUTE, TTS_PRICE_PER_1000_CHARS, ApiError, speak, transcribe
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -19,7 +19,6 @@ VALUES = {"account": "1111 2222 3333 4444", "reference": "1000 0000 0001", "regi
 KINDS = {"account": "digits", "reference": "digits", "registration": "digits",
          "profit": "amount", "loan": "amount", "date": "date"}
 
-# v3 uses the same voice everywhere. v4 Flash voices belong to one language.
 V3_VOICE = "gokul"
 WORKERS = 4
 SECONDS_PER_CLIP = 7  # for the estimate only
@@ -27,11 +26,6 @@ SECONDS_PER_CLIP = 7  # for the estimate only
 
 def load_languages():
     return json.loads((ROOT / "languages.json").read_text(encoding="utf-8"))
-
-
-def ascii_digits(text):
-    """Turn १२३ or ௧௨௩ into 123."""
-    return "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in text)
 
 
 def find_numbers(text, words):
@@ -70,7 +64,7 @@ def all_items():
     items = []
     for code, language in load_languages().items():
         for model in ("flash", "v3"):
-            voice = language["flash_voice"] if model == "flash" else V3_VOICE
+            voice = FLASH_VOICES[code] if model == "flash" else V3_VOICE
             if voice:
                 items += [{"id": f"{model}-{code}-{name}", "language": code, "model": model, "voice": voice, "kind": name,
                            "text": sentence.replace("{}", VALUES[name])}

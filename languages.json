@@ -1,7 +1,6 @@
 {
  "hi-IN": {
   "name": "Hindi",
-  "flash_voice": "roopa_hi_narration",
   "sentences": {
    "account": "खाता संख्या {} है।",
    "reference": "संदर्भ संख्या {} है।",
@@ -32,7 +31,6 @@
  },
  "bn-IN": {
   "name": "Bengali",
-  "flash_voice": "arnab_bn_conversation",
   "sentences": {
    "account": "অ্যাকাউন্ট নম্বর {}।",
    "reference": "রেফারেন্স নম্বর {}।",
@@ -64,7 +62,6 @@
  },
  "te-IN": {
   "name": "Telugu",
-  "flash_voice": "tarun_te_narration",
   "sentences": {
    "account": "ఖాతా నంబర్ {}.",
    "reference": "రిఫరెన్స్ నంబర్ {}.",
@@ -95,7 +92,6 @@
  },
  "kn-IN": {
   "name": "Kannada",
-  "flash_voice": "chaitra_kn_narration",
   "sentences": {
    "account": "ಖಾತೆ ಸಂಖ್ಯೆ {}.",
    "reference": "ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ {}.",
@@ -124,7 +120,6 @@
  },
  "ml-IN": {
   "name": "Malayalam",
-  "flash_voice": "sreejith_ml_customer",
   "sentences": {
    "account": "അക്കൗണ്ട് നമ്പർ {}.",
    "reference": "റഫറൻസ് നമ്പർ {}.",
@@ -153,7 +148,6 @@
  },
  "mr-IN": {
   "name": "Marathi",
-  "flash_voice": "soham_mr_narration",
   "sentences": {
    "account": "खाते क्रमांक {}.",
    "reference": "संदर्भ क्रमांक {}.",
@@ -183,7 +177,6 @@
  },
  "gu-IN": {
   "name": "Gujarati",
-  "flash_voice": "bhavik_gu_conversation",
   "sentences": {
    "account": "ખાતા નંબર {}.",
    "reference": "સંદર્ભ નંબર {}.",
@@ -212,7 +205,6 @@
  },
  "pa-IN": {
   "name": "Punjabi",
-  "flash_voice": "harpreet_pa_narration",
   "sentences": {
    "account": "ਖਾਤਾ ਨੰਬਰ {}।",
    "reference": "ਹਵਾਲਾ ਨੰਬਰ {}।",
@@ -242,7 +234,6 @@
  },
  "od-IN": {
   "name": "Odia",
-  "flash_voice": "debasish_or_narration",
   "sentences": {
    "account": "ଖାତା ନମ୍ବର {}।",
    "reference": "ରେଫରେନ୍ସ ନମ୍ବର {}।",
@@ -272,7 +263,6 @@
  },
  "ta-IN": {
   "name": "Tamil",
-  "flash_voice": "gokul_ta_narration",
   "sentences": {
    "account": "கணக்கு எண் {}.",
    "reference": "குறிப்பு எண் {}.",

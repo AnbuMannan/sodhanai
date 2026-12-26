@@ -14,3 +14,10 @@ __pycache__/
 *.pyc
 .venv/
 .claude/
+
+# Made by pip
+build/
+*.egg-info/
+
+# Made by the installed helper
+sodhanai_files/

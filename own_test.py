@@ -19,8 +19,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from build_report import mark_changes
-from language_test import ascii_digits, load_languages
-from normaliser import judge, normalise
+from language_test import load_languages
+from normaliser import ascii_digits, judge, normalise
 from safe_numbers import LONG_NUMBER, TRIES, digit_groups, rewrite, speak_safely, voice_for
 from sarvam_api import (ROOT, STT_PRICE_PER_MINUTE, TTS_PRICE_PER_1000_CHARS, ApiError, is_spoken, speak, transcribe)
 

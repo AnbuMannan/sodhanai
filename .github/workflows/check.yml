@@ -21,6 +21,10 @@ jobs:
         run: python test_normaliser.py
       - name: Number helper
         run: python test_safe_numbers.py
+      - name: Helper installs in another project
+        run: |
+          python -m venv /tmp/other && /tmp/other/bin/pip install -q .
+          cd /tmp && /tmp/other/bin/python -c "from safe_numbers import rewrite, speak_safely; assert rewrite('¾ பங்கு') == 'முக்கால் பங்கு'"
       - name: Your own sentences
         run: python test_own.py
       - name: Browser checker matches Python

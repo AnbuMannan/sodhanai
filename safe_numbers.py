@@ -3,6 +3,10 @@
     python safe_numbers.py "கணக்கு எண் 1111 2222 3333 4444."
     python safe_numbers.py "खाता नंबर 1111 2222 3333 4444।" hi-IN
 
+To use it in your own project:
+
+    pip install git+https://github.com/AnbuMannan/sodhanai
+
 1. Write ¾, AM, PM and + in Tamil words, because Bulbul skips some signs. Tamil only.
 2. Speak a long number in groups of up to four digits, each as its own clip.
 3. Check every group with Saaras, and record it again if it is wrong.
@@ -13,11 +17,8 @@ import re
 import sys
 import wave
 
-from language_test import ascii_digits, load_languages
-from normaliser import normalise
-from sarvam_api import ROOT, speak, transcribe
-
-sys.stdout.reconfigure(encoding="utf-8")
+from normaliser import ascii_digits, normalise
+from sarvam_api import FILES, FLASH_VOICES, speak, transcribe
 
 SIGNS = {"¼": "கால்", "½": "அரை", "¾": "முக்கால்"}
 LONG_NUMBER = re.compile(r"(?<![\d.,:/-])\d(?: ?\d){6,}(?![\d,:/-]|\.\d)")  # 7 digits or more, not an amount or date
@@ -75,10 +76,9 @@ def voice_for(model, language):
     """The voice our language test uses. None means the default Tamil voice."""
     if language == "ta-IN" or model != "flash":
         return None
-    voice = load_languages()[language]["flash_voice"]
-    if not voice:
-        raise ValueError(f"No v4 Flash voice is set for {language} in languages.json")
-    return voice
+    if language not in FLASH_VOICES:
+        raise ValueError(f"Choose one of these languages: {', '.join(FLASH_VOICES)}")
+    return FLASH_VOICES[language]
 
 
 def speak_group(group, model, first_take, language="ta-IN"):
@@ -116,12 +116,13 @@ def speak_safely(text, model="flash", first_take=31, language="ta-IN"):
                                speaker=voice_for(model, language)))
     key = f"{model}|{text}|{first_take}" + ("" if language == "ta-IN" else f"|{language}")
     name = hashlib.sha256(key.encode()).hexdigest()[:20]
-    path = ROOT / "cache" / "safe" / f"{name}.wav"
+    path = FILES / "cache" / "safe" / f"{name}.wav"
     join(clips, path)
     return path, groups
 
 
-if __name__ == "__main__":
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     audio_path, checked = speak_safely(sys.argv[1], language=sys.argv[2] if len(sys.argv) > 2 else "ta-IN")
@@ -130,3 +131,7 @@ if __name__ == "__main__":
     print(f"Saved: {audio_path}")
     if not all(g["ok"] for g in checked):
         sys.exit("Do not use this clip: at least one group is still wrong.")
+
+
+if __name__ == "__main__":
+    main()
