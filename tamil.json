@@ -272,5 +272,7 @@
  "Next call": "அடுத்த அழைப்பு",
  "Listen and try again": "கேட்டு மீண்டும் முயலுங்கள்",
  "A voice app calls about your bill. Can you pay it from what you hear?": "உங்கள் பில் பற்றி ஒரு voice app அழைக்கிறது. கேட்டதை வைத்துப் பணம் செலுத்த முடியுமா?",
- "Went through": "சென்றது"
+ "Went through": "சென்றது",
+ "Without our helper, the voice said": "helper code இல்லாமல் குரல் சொன்னது",
+ "With our helper, the voice said": "helper code உடன் குரல் சொன்னது"
 }
