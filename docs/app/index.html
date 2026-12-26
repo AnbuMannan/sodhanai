@@ -493,7 +493,7 @@ const PAGES = {
       return `<div class="stack loose"><div class="stack">${languageSwitch()}<h1 tabindex="-1" id="final">${T(you > saaras ? "You beat Saaras" : you < saaras ? "Saaras wins this time" : "It is a draw")}</h1>
         <p class="versus"><span><b>${you}</b>${T("You")}</span><span><b>${saaras}</b>Saaras</span></p>
         <div class="row"><button class="btn" data-game="share">${T("Share your score")}</button><button class="btn line" data-game="new">${T("Play again")}</button></div></div>
-        <div class="scroll"><table><thead><tr><th scope="col">${T("Number")}</th><th scope="col">${T("You")}</th><th scope="col">Saaras</th></tr></thead><tbody>${game.clips.map((k, i) => {
+        <div class="scroll" style="max-width:560px"><table><thead><tr><th scope="col">${T("Number")}</th><th scope="col">${T("You")}</th><th scope="col">Saaras</th></tr></thead><tbody>${game.clips.map((k, i) => {
           const ok = [game.answers[i] === digitsOf(D.clips[k].e), D.clips[k].r === "pass"];
           return `<tr><th scope="row">${esc(D.clips[k].e.match(/[+\d][\d ]*\d/)[0])}</th>${ok.map(x => `<td><i class="mark key ${x ? "pass" : "fail"}" role="img" aria-label="${T(x ? "Right" : "Not right")}"></i></td>`).join("")}</tr>`; }).join("")}</tbody></table></div>
         <div class="stack"><h2>${T("Why this matters")}</h2><p class="text">${T("Voice apps read out account numbers and listen to them too. One lost zero sends money or a parcel to the wrong place. Most ordinary numbers are fine, and our free helper takes care of the hard ones.")}</p>
