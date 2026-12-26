@@ -132,6 +132,8 @@ for number in ("08", "23"):  # the before and after buttons on The fix page
 share = (ROOT / "docs/play/index.html").read_text(encoding="utf-8")  # the link people share: its picture, and the page it opens
 if "../app/#play" not in share or (ROOT / "docs/play/preview.png").read_bytes()[16:24] != bytes.fromhex("000004b000000276"):
     problems.append("docs/play/ must open the game and have a 1200 by 630 picture")
+if "../app/#call" not in (ROOT / "docs/call/index.html").read_text(encoding="utf-8") or (ROOT / "docs/call/preview.png").read_bytes()[16:24] != bytes.fromhex("000004b000000276"):
+    problems.append("docs/call/ must open the call and have a 1200 by 630 picture")
 table = ear_set.rows()
 game = build_app.game_clips(build_app.all_clips())  # the Play page needs five different numbers, some that Saaras got right and some it did not
 if len(game) < 5 or len({build_app.all_clips()[key]["r"] for keys in game for key in keys}) != 2:

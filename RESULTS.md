@@ -137,7 +137,7 @@ v4 Flash, and the first recording was kept.
 - One Tamil speaker wrote down each number. The clips were mixed and not named, but the listener had seen the loan number before.
 - Three reminders are an example, not a rate. They are not counted in [Which numbers need care?](#which-numbers-need-care)
 
-Run it with `python reminder_example.py`. Results are in [results/reminder.jsonl](results/reminder.jsonl).
+Three of these clips are the calls in [Answer the call](https://anbumannan.github.io/sodhanai/call/). Run the test with `python reminder_example.py`. Results are in [results/reminder.jsonl](results/reminder.jsonl).
 
 ### What the helper costs
 

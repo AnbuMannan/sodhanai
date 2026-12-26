@@ -6,6 +6,7 @@
 compares the two. A Tamil speaker listened to all 67 failures of the main test to find which side went wrong.
 
 **[Open the app](https://anbumannan.github.io/sodhanai/app/)** |
+**[Answer the call](https://anbumannan.github.io/sodhanai/call/)** |
 **[Play: You vs Saaras](https://anbumannan.github.io/sodhanai/play/)** |
 **[Try your own sentence](https://anbumannan.github.io/sodhanai/app/#try)** |
 **[Tips for developers](https://anbumannan.github.io/sodhanai/app/#tips)** |
@@ -16,6 +17,15 @@ compares the two. A Tamil speaker listened to all 67 failures of the main test t
 
 A wrong digit in a spoken account number or loan amount is a real problem for a bank, clinic or helpline.
 Sodhanai is for the Sarvam team, and for developers who need spoken numbers to be right. It is a stress test, **not a benchmark**.
+
+## Answer the call
+
+[![Answer the call: a loan company rings, you type the number you hear, and the payment fails because the voice left out one 4](docs/call.png)](https://anbumannan.github.io/sodhanai/call/)
+
+[A voice app calls about your bill](https://anbumannan.github.io/sodhanai/call/). Type the long number you hear, and see whether the payment
+goes through. On one call the voice leaves out a 4, so a customer who types exactly what they hear still cannot pay. Then the same bill comes
+again with our helper. The recordings are real and checked by ear. The companies, bills and payments are made up, and nothing is called.
+Plain Bulbul said the long number right in two of our three reminders ([results](RESULTS.md#in-a-real-message)).
 
 ## Play: You vs Saaras
 
