@@ -127,7 +127,7 @@ its own test.
 | Content Studio | Dubbing API, `/dubbing/jobs` | [product_tests.py](product_tests.py) | [dubbing](results/dubbing.jsonl) |
 | Voice Agents | Test Suites API, simulated callers | [voice_agent_test.py](voice_agent_test.py) | [voice-agent](results/voice-agent.jsonl) |
 | Token Factory | [`/v2` model API](https://docs.sarvam.ai/api/token-factory), used to call Sarvam 105B and Sarvam Prism | [token_factory.py](token_factory.py) | [main](results/text_tasks_main.jsonl), [conversational](results/text_tasks.jsonl), [prism](results/prism.jsonl) |
-| Cowork | The Cowork app, run by hand with [this file](cowork/sodhanai_v4_flash.csv) and [these questions](cowork/questions.txt) | [cowork_test.py](cowork_test.py) | [cowork](results/cowork.jsonl) |
+| Cowork | The Cowork app, run by hand with [this file](cowork/sodhanai_v4_flash.csv) and [these questions](cowork/questions.txt). [Every count was right, the summary was not](RESULTS.md#cowork-every-count-right-but-the-summary-was-wrong) | [cowork_test.py](cowork_test.py) | [cowork](results/cowork.jsonl) |
 
 ## Run it
 

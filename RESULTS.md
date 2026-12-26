@@ -225,7 +225,7 @@ We made a Tamil helpdesk agent. Sarvam's simulated callers spoke to it twice for
 
 Every conversation is in [results/voice-agent.jsonl](results/voice-agent.jsonl).
 
-## Cowork: 5 of 5 answers right
+## Cowork: every count right, but the summary was wrong
 
 We gave Sarvam Cowork [our v4 Flash results](cowork/sodhanai_v4_flash.csv), 150 Tamil rows, and [five questions](cowork/questions.txt)
 that need counting and filtering. [cowork_test.py](cowork_test.py) works out the right answers from the same file.
@@ -238,8 +238,15 @@ that need counting and filtering. [cowork_test.py](cowork_test.py) works out the
 | How many failed rows are marked speech? | 22 | 22 |
 | How many failed digits rows are marked speech? | 5 | 5 |
 
-Cowork is an app, so a person ran this once by hand and passed on the answers. It also wrote a short summary in Tamil, which we
-did not score.
+Then we asked for one short summary in Tamil. This is what it wrote ([summary.txt](cowork/summary.txt)):
+
+> தோல்விகள் பெரும்பாலும் ஒலிபெயர்ப்புப் பிழைகளே — குறளில் சந்தி/எழுத்து மாற்றம், Tanglish ஆங்கிலச் சொற்கள் தமிழாக மாறியது, எண்களில் இடைவெளி/பூஜ்யம் விட்டுப்போனது; 37 தோல்விகளில் 22 பேச்சைக் கேட்டே உறுதி செய்யப்பட்டவை.
+
+**Its main point is wrong.** It says the failures are mostly transcription errors, and that 22 of 37 were confirmed by listening.
+In the file, those 22 are marked `speech`, which our question explained as the voice making the mistake. Only 7 are transcript
+errors, and 8 are unsure. So trust the counts, and check the explanation against them.
+
+Cowork is an app, so a person ran this once by hand and passed on the reply.
 
 ## Does it happen every time?
 
