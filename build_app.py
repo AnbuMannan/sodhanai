@@ -4,6 +4,7 @@
     python build_app.py --publish    -> docs/app/ (public after the next push)
 """
 import array
+import hashlib
 import json
 import re
 import shutil
@@ -134,6 +135,20 @@ def prepare_audio(clips, out):
     saved.write_text(json.dumps(waves), encoding="utf-8")
 
 
+def blind_order():
+    """The 40 clips of the blind listening test. The rule was fixed before anyone listened, and it never looks at a result:
+    the first two repeat recordings of each hard number on each model, and both helper recordings of the same number.
+    Every four clips hold two of each, mixed by a hash of the name, so there are no long runs and the order never changes."""
+    def mixed(names):
+        return sorted(names, key=lambda name: hashlib.sha256(name.encode()).hexdigest())
+
+    helped = load_results("settings-safe")
+    numbers = {(r["case_id"], r["model"]) for r in helped}
+    plain = [f"repeat|{r['id']}" for r in load_results("repeat") if (r["case_id"], r["model"]) in numbers and r["id"].endswith(("take2", "take3"))]
+    plain, helper = mixed(plain), mixed(f"safe|{r['id']}" for r in helped)
+    return [name for i in range(0, len(plain), 2) for name in mixed(plain[i:i + 2] + helper[i:i + 2])]
+
+
 def page_data(out):
     clips = all_clips()
     prepare_audio(clips, out)
@@ -162,7 +177,7 @@ def page_data(out):
     products = [summarise_product(p, out) for p in PRODUCTS]
     tasks = load_results("text_tasks")
     main_tasks = {t["id"]: t for t in load_results("text_tasks_main")}
-    return {"ta": tamil_wording(out), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
+    return {"ta": tamil_wording(out), "blind": blind_order(), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
             "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "cowork": [sum(row[3] for row in cowork_test.score()), len(cowork_test.score())], "pattern": long_number_pattern(), "ordinary": [[f"ordinary|{r['id']}", f"ordinary|{r['id']}-helper"] for r in load_results("ordinary")], "three": [f"ordinary|{r['id']}" for r in load_results("ordinary-three")], "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks), "mainPassed": sum(t["result"] == "pass" for t in main_tasks.values()),

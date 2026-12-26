@@ -146,7 +146,7 @@ const RESULT = { pass:"Pass", alike:"Sounds alike", fail:"Fail" };
 const LABELS = { speech:"Bulbul spoke it wrong", transcript:"Saaras wrote it wrong", checker:"Our checker was wrong", unsure:"Unsure" };
 const HEARD = { ...LABELS, right:"The voice is right" };
 const CHOICES = () => S.queue === "safe" ? { right:"The voice is right", speech:"The voice is wrong", unsure:"Unsure" } : LABELS;
-const QUEUES = { case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice", safe:"Helper clips" };
+const QUEUES = { blind:"Blind test", case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice", safe:"Helper clips" };
 const COMPARE = { fix:"The fix", issues:"Bug reports", ordinary:"Ordinary numbers", repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
 const S = { page:"start", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", sent:"", back:"", own:"", ownModel:"flash", ownLanguage:"ta-IN", ownHelper:true, ownCost:null, guess:"", lang:"en", test:"", day:"" };
 
@@ -157,7 +157,7 @@ const languageSwitch = () => D.ta ? `<div class="row" role="group" aria-label="P
 const clip = () => D.clips[S.clip];
 const cases = model => Object.entries(D.clips).filter(([, c]) => c.k === "case" && c.m === model);
 const byEar = () => Object.values(D.clips).filter(c => c.k === "safe" && c.l === "right").length;
-const queue = () => Object.keys(D.clips).filter(k => D.clips[k].k === S.queue && (S.queue !== "case" || D.clips[k].r === "fail"));
+const queue = () => S.queue === "blind" ? D.blind : Object.keys(D.clips).filter(k => D.clips[k].k === S.queue && (S.queue !== "case" || D.clips[k].r === "fail"));
 const voice = c => D.models[c.m] || { human:"Human voice", dubbing:"Dubbing API" }[c.m] || "";
 const lang = c => (c.g || "ta").replace("od-", "or-");  // Sarvam says od, web pages say or
 const mark = (key, extra = "") => {
@@ -178,7 +178,16 @@ function keepAnswer(change) {
   answers[S.clip] = { ...answers[S.clip], ...change };
   try { localStorage.setItem("sodhanai-answers", JSON.stringify(answers)); } catch {}
 }
-const answerLines = () => Object.entries(answers).filter(([key, a]) => D.clips[key] && a.choice).map(([key, a]) => `${key.replace("|", " ")}: ${a.choice}${a.note ? `, ${a.note}` : ""}`);
+// The blind test keeps its answers apart, and shows no names or results until all 40 are answered.
+let blind = {};
+try { blind = JSON.parse(localStorage.getItem("sodhanai-blind")) || {}; } catch {}
+const BLIND = { right:"Every digit is right", wrong:"Something is wrong", unsure:"Unsure" };
+function keepBlind(change) {
+  blind[S.clip] = { ...blind[S.clip], ...change };
+  try { localStorage.setItem("sodhanai-blind", JSON.stringify(blind)); } catch {}
+}
+const blindLines = () => D.blind.map((k, i) => [blind[k], i + 1]).filter(([a]) => a?.choice).map(([a, n]) => `blind ${n}: ${a.choice}${a.note ? `, ${a.note}` : ""}`);
+const answerLines = () => S.queue === "blind" ? blindLines() : Object.entries(answers).filter(([key, a]) => D.clips[key] && a.choice).map(([key, a]) => `${key.replace("|", " ")}: ${a.choice}${a.note ? `, ${a.note}` : ""}`);
 
 function compareText(c, hideHeard = false) {
   const wrong = c.r === "fail", speaker = c.m === "human" ? "A person read" : c.m === "dubbing" ? "The Tamil clip said" : T("{0} was given", voice(c) || "Bulbul");
@@ -356,7 +365,30 @@ const PAGES = {
       <div class="row"><button class="btn line" data-csv>Download results (CSV)</button><button class="btn line" data-print>Print or save as PDF</button></div></section>`;
   },
 
+  blind() {
+    const keys = D.blind;
+    if (!keys.includes(S.clip)) S.clip = keys.find(k => !blind[k]?.choice) || keys[0];
+    const c = clip(), mine = blind[S.clip] || {}, done = blindLines().length, all = done === keys.length;
+    const count = kind => { const list = keys.filter(k => D.clips[k].k === kind); return ["right", "wrong", "unsure"].map(x => list.filter(k => blind[k].choice === x).length); };
+    const result = all && `<section class="panel"><h2>Your result</h2><table><thead><tr><th scope="col">Clips</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Unsure</th></tr></thead><tbody>
+      ${[["Spoken as usual", "repeat"], ["With our helper", "safe"]].map(([name, kind]) => `<tr><th scope="row">${name}</th>${count(kind).map(n => `<td>${n}</td>`).join("")}</tr>`).join("")}</tbody></table>
+      <p>This is what you heard, not what Saaras wrote. Please send it to us.</p></section>`;
+    return `<div class="two"><div class="stack" style="gap:18px"><h1>Blind test: count the digits</h1>
+      <div class="row"><select id="queue" aria-label="Choose clips">${Object.entries(QUEUES).map(([k, t]) => `<option value="${k}" ${S.queue === k ? "selected" : ""}>${t}</option>`).join("")}</select><span class="muted">Clip ${keys.indexOf(S.clip) + 1} of ${keys.length}</span></div>
+      ${player({ w:"5".repeat(c.w.length) })}
+      <p class="who">The voice should say</p><p class="said" lang="ta">${esc(c.e)}</p>
+      <h2 class="h3">Did you hear every digit, no more and no less?</h2><div class="choices">${Object.entries(BLIND).map(([k, t], i) => `<button data-guess="${k}" aria-pressed="${mine.choice === k}">${t}<kbd>${i + 1}</kbd></button>`).join("")}</div>
+      ${mine.choice && mine.choice !== "right" ? `<input type="text" id="heard" maxlength="120" aria-label="What did you hear?" placeholder="What did you hear? For example: nine zeros" value="${esc(mine.note || "")}">` : ""}
+      <div class="row spread"><button class="btn line" data-step="-1">Previous</button><button class="btn" data-step="1">Next</button></div>${result || ""}</div>
+      <div class="panel"><div><span class="big">${done} of ${keys.length}</span><p>answered</p></div><div class="bar"><i style="width:${100 * done / keys.length}%"></i></div>
+      <h3>How it works</h3><p>Half of these clips use our helper and half do not. We do not say which until you have answered all ${keys.length}.</p><p>Count the digits by ear, and play a clip again if you need to. It takes about 15 minutes, and you can stop and come back in this browser.</p>
+      <p class="small muted">Space plays, 1 to 3 choose, left and right arrows move.</p>
+      <div class="row"><button class="btn" data-answers="copy" ${done ? "" : "disabled"}>Copy my answers</button>${done ? `<button class="btn line" data-answers="clear">Start again</button>` : ""}</div>
+      <p class="small muted">Then paste them in a <a href="https://github.com/AnbuMannan/sodhanai/issues/new?title=Blind%20listening%20test">new GitHub issue</a>.</p></div></div>`;
+  },
+
   listen() {
+    if (S.queue === "blind") return PAGES.blind();
     const keys = queue();
     if (!keys.includes(S.clip)) S.clip = keys[0];
     const c = clip(), at = keys.indexOf(S.clip), done = keys.filter(k => D.clips[k].l).length, mine = answers[S.clip] || {}, chosen = S.guess || (local ? c.l : mine.choice || "");
@@ -544,6 +576,7 @@ const PAGES = {
   help: () => `<h1>Help</h1><div class="two"><ol class="stack loose steps">${[
       ["Start here", "Hear one mistake and its fix, then try your own sentence."],
       ["Look at the answer sheet", "Every square is one sentence. A tick passed, ≈ sounds alike, and a cross failed. Press one to hear it."],
+      ["Take the blind test", "Forty clips of hard numbers, some with our helper and some without. Count the digits, and see which was which at the end."],
       ["Listen and decide", "Count the digits yourself and choose who made the mistake. Then see what Saaras wrote and what our listener chose. You can copy your answers and send them to us."],
       ["Try it", "Paste your own sentence and see which parts are risky. Or paste what came back from any voice tool, and see which numbers changed."],
       ["Tips", "Five ways to get better results from Bulbul and Saaras in Tamil, with code to copy."],
@@ -580,7 +613,7 @@ function choose(key, listen) {
   if (c.k === "case") S.model = c.m;
   if (!listen) audio.pause();
   draw();
-  $("#live").textContent = `${RESULT[c.r]}. ${c.c}`;
+  $("#live").textContent = S.page === "listen" ? `Clip ${queue().indexOf(key) + 1}` : `${RESULT[c.r]}. ${c.c}`;
   if (listen) play();
   if (innerWidth <= 1000 && listen && S.page !== "tips" && !(S.page === "compare" && S.compare === "issues")) $("#panel")?.scrollIntoView({ block:"nearest" });
 }
@@ -653,7 +686,8 @@ document.addEventListener("click", event => {
   if (d.model) { S.model = d.model; audio.pause(); return draw(); }
   if ("all" in d) { S.all = !S.all; return draw(); }
   if (d.answers === "copy") return attempt(async () => { await navigator.clipboard.writeText(answerLines().join("\n")); el.textContent = "Copied"; });
-  if (d.answers === "clear") return ask("Start again?", "This removes your answers from this browser.", "Remove them", async () => { answers = {}; try { localStorage.removeItem("sodhanai-answers"); } catch {} S.guess = ""; draw(); });
+  if (d.answers === "clear") return ask("Start again?", "This removes your answers from this browser.", "Remove them", async () => { const name = S.queue === "blind" ? "blind" : "answers"; if (name === "blind") blind = {}; else answers = {}; try { localStorage.removeItem(`sodhanai-${name}`); } catch {} S.guess = ""; draw(); });
+  if (d.guess && S.queue === "blind") { keepBlind({ choice:d.guess, ...(d.guess === "right" ? { note:"" } : {}) }); return draw(); }
   if (d.guess && !local) keepAnswer({ choice:d.guess });
   if (d.guess) { S.note = $("#note")?.value; S.guess = d.guess; draw(); if (S.note !== undefined && $("#note")) $("#note").value = S.note; return; }
   if (d.step) return step(+d.step);
@@ -673,7 +707,7 @@ document.addEventListener("click", event => {
   if (d.copy) return attempt(async () => { await navigator.clipboard.writeText(Object.values(local.posts).flat().find(p => p.id === d.copy).text); el.textContent = "Copied"; });
   if ("export" in d) return attempt(async () => { const r = await api("export", {}); $("#exported").textContent = `Saved: ${r.path}`; });
 });
-document.addEventListener("input", event => { if (event.target.id === "heard") keepAnswer({ note:event.target.value.trim() });
+document.addEventListener("input", event => { if (event.target.id === "heard") (S.queue === "blind" ? keepBlind : keepAnswer)({ note:event.target.value.trim() });
   const box = { sent:"sent", came:"back" }[event.target.id]; if (box) { S[box] = event.target.value; $("#compared").innerHTML = backResult(); }
   if (event.target.id === "own") { S.own = event.target.value; S.ownCost = null; const run = $("[data-own=run]"); if (run) run.disabled = true; }
   if (event.target.id === "mine") { S.text = event.target.value; $("#result").innerHTML = checkResult(); } });

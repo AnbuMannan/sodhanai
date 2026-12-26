@@ -182,10 +182,10 @@ To run any other test, see [every test and its command](RESULTS.md#run-every-tes
 
 ## Help us listen
 
-Speak Tamil? [Listen to the helper clips](https://anbumannan.github.io/sodhanai/app/#listen-safe), count the digits, and press **Copy my
-answers**. Then paste them in a [new issue](https://github.com/AnbuMannan/sodhanai/issues/new?title=Listening%20answers). The page hides
-what Saaras wrote until you choose, so it does not influence you. One person has done all the listening so far, so a second
-pair of ears would make the results stronger.
+Speak Tamil? [Take the blind test](https://anbumannan.github.io/sodhanai/app/#listen-blind): 40 clips of hard numbers, half with our
+helper and half without. It says which was which only at the end. Count the digits, press **Copy my answers**, and paste them in a
+[new issue](https://github.com/AnbuMannan/sodhanai/issues/new?title=Blind%20listening%20test). One person has done all the listening
+so far, so a second pair of ears would make the results stronger.
 
 ## Limits
 

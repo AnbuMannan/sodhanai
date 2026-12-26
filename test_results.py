@@ -12,6 +12,7 @@ import json
 import re
 import sys
 
+import build_app
 import cowork_test
 import issues
 from build_report import load_labels, load_results
@@ -57,6 +58,9 @@ for (question, _, _, passed), row in zip(cowork_test.score(), load_results("cowo
 print(f"{checked} saved scores checked")
 
 labels = load_labels()
+order = build_app.blind_order()
+if len(set(order)) != 40 or sum(name.startswith("safe|") for name in order) != 20:
+    problems.append("The blind test should have 20 plain clips and 20 helper clips")
 failures = [(model, row["id"]) for model in ("flash", "v3") for row in load_results(model) if row["result"] == "fail"]
 problems += [f"No label for {model} {case}" for model, case in failures if (model, case) not in labels]
 helper = load_results("settings-safe")
