@@ -1,4 +1,4 @@
-// The cast of the call games, drawn as SVG so they are sharp, small and need no picture files. All four are made up.
+// The cast of the games, drawn as SVG so they are sharp, small and need no picture files. All of them are made up.
 // character("meena", "calm") returns one drawing. Moods: calm, happy, puzzled. A calm one talks while an element around it has the class "talking".
 const DARK = "#2a1a1f";
 const stroke = (d, width = 4, color = DARK) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -53,5 +53,12 @@ const CHARACTERS = {
       + (mood === "puzzled" ? stroke("M82 76q12-7 24-1", 5, "#fff") + stroke("M133 70q13-7 25 3", 5, "#fff") : "")
       + `<g class="${mood === "happy" ? "" : "open"}">${shape("M108 120H132L120 141z", "#c97a0c")}${shape("M113 121H127L120 133z", "#7d1a24")}</g>` + shape("M104 119Q120 102 136 119Q128 125 120 129Q112 125 104 119z", "#f4a927") + "</g>";
   },
+  saaras(mood) {  // the other player in You vs Saaras: a crane, because that is what the word means in Hindi. Our own drawing
+    const eye = mood === "happy" ? stroke("M92 82q11-14 22 0", 5) : `<g class="blink">${dot(103, 80, 12, "#fff")}${dot(mood === "puzzled" ? 104 : 100, mood === "puzzled" ? 75 : 81, 6.5, DARK)}${dot(103, 77, 2.2, "#fff")}</g>`;
+    return shape("M58 244C50 196 96 172 142 176C190 180 220 208 226 244z", "#8fa3bd") + shape("M112 244C120 204 172 196 204 216Q220 228 226 244z", "#6d829e") + stroke("M138 226q34-14 66 2", 4, "#566a86")
+      + `<g ${mood === "puzzled" ? 'transform="rotate(6 124 150)"' : ""}>` + stroke("M124 96C150 128 98 150 122 200", 38, "#e6ebf4") + stroke("M124 92C140 112 132 124 124 134", 38, "#d23a40") + dot(116, 82, 37, "#d23a40", 34) + shape("M82 68C90 38 142 38 151 72Q118 54 82 68z", "#e6ebf4")
+      + (mood === "happy" ? shape("M86 98L26 122Q60 124 92 108z", "#c9962f") : "") + shape("M82 80L16 100Q56 108 90 102z", "#f0c25a") + stroke("M30 100L84 95", 2.5, "#b9852a") + eye + (mood === "puzzled" ? stroke("M90 60q12-9 24-1", 4.5) : "")
+      + stroke("M106 50C132 34 158 56 150 84", 8, "#fff") + `<rect x="132" y="70" width="26" height="38" rx="12" fill="#1f3fd6"/><rect x="138" y="77" width="9" height="24" rx="4.5" fill="#a9b8ff"/>` + "</g>";
+  },
 };
-const character = (name, mood = "calm") => `<svg class="character" viewBox="0 0 240 244" aria-hidden="true">${CHARACTERS[name](mood)}</svg>`;
+const character = (name, mood = "calm") => `<svg xmlns="http://www.w3.org/2000/svg" class="character" viewBox="0 0 240 244" aria-hidden="true">${CHARACTERS[name](mood)}</svg>`;

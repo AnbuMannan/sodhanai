@@ -13,7 +13,7 @@ compares the two. A Tamil speaker listened to all 67 failures of the main test t
 **[Read the report](https://anbumannan.github.io/sodhanai/)** |
 **[Watch the two-minute video](https://youtu.be/-osIcu_qMKI)**
 
-[![The start page: hear the mistake, hear the fix, then try your own sentence](docs/start.png)](https://anbumannan.github.io/sodhanai/app/)
+[![Kumar, Meena, Selvi and Chittu the bird ask: does your Tamil voice app say the right number?](docs/start.png)](https://anbumannan.github.io/sodhanai/app/)
 
 A wrong digit in a spoken account number or loan amount is a real problem for a bank, clinic or helpline.
 Sodhanai is for the Sarvam team, and for developers who need spoken numbers to be right. It is a stress test, **not a benchmark**.
@@ -29,7 +29,7 @@ Plain Bulbul said the long number right in two of our three reminders ([results]
 
 ## Play: You vs Saaras
 
-[![The game: type the Tamil digits you hear, compare with what Saaras wrote, then see both scores](docs/play.png)](https://anbumannan.github.io/sodhanai/play/)
+[![You vs Saaras: Chittu reads a Tamil number, you type the digits, and you see both scores](docs/play.png)](https://anbumannan.github.io/sodhanai/play/)
 
 [Five clips, about two minutes](https://anbumannan.github.io/sodhanai/play/). Type the digits you hear, and see whether you or Saaras got more right.
 Every key shows how its digit sounds, so you do not need to know Tamil. The numbers are hard on purpose, and our listener confirmed that the
