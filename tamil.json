@@ -126,7 +126,7 @@
  "No digit is repeated many times, so speak it normally. All {0} ordinary numbers in our test came back right. Listen once to be sure.": "எந்த இலக்கமும் அதிகம் திரும்ப வரவில்லை, எனவே வழக்கம்போலப் பேச வையுங்கள். எங்கள் சோதனையில் {0} சாதாரண எண்களும் சரியாக வந்தன. உறுதி செய்ய ஒருமுறை கேளுங்கள்.",
  "Speak repeated digits in small groups": "திரும்பத் திரும்ப வரும் இலக்கங்களைச் சிறு பகுதிகளாகப் பேச வையுங்கள்",
  "When a digit repeats, as in 7777777 or 1000 0000 0001, speak up to four digits at a time, check each group with Saaras, then join the audio. Whole clips that came back right went from {0} to {1}. By ear, the voice was right in all {3} helper clips, even where Saaras miscounted. Ordinary numbers need no help: {2} came back right.": "7777777, 1000 0000 0001 போல ஒரே இலக்கம் திரும்பத் திரும்ப வந்தால், ஒரு நேரத்தில் நான்கு இலக்கங்கள் வரை பேச வையுங்கள். ஒவ்வொரு பகுதியையும் Saaras கொண்டு சரிபார்த்து, பிறகு ஒலியை இணையுங்கள். முழுப் பதிவும் சரியாக வந்தது முன்பு {0}, இப்போது {1}. காதால் கேட்டபோது {3} பதிவுகளிலும் குரல் சரியாக இருந்தது, Saaras தவறாக எண்ணிய இடங்களிலும் கூட. சாதாரண எண்களுக்கு இது தேவையில்லை: {2} சரியாக வந்தன.",
- "The good news: ordinary numbers do well. {0} of {1} came back right.": "நல்ல செய்தி: சாதாரண எண்கள் நன்றாக வருகின்றன. {1}-இல் {0} சரியாக வந்தன.",
+ "The good news: ordinary numbers do well. All {0} came back right on both Bulbul models.": "நல்ல செய்தி: சாதாரண எண்கள் நன்றாக வருகின்றன. {0} எண்களும் இரண்டு Bulbul மாடல்களிலும் சரியாக வந்தன.",
  "See which numbers need care": "எந்த எண்களில் கவனம் தேவை என்று பாருங்கள்",
  "Blind test": "பெயர் மறைத்த சோதனை",
  "The 67 failures": "தவறான 67 பதிவுகள்",

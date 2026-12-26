@@ -47,7 +47,7 @@ Many of the same sentences then go through the other Sarvam products.
 3. **It is not only Tamil.** The same number came back wrong in all ten languages. A date and ₹25,50,000 came back right in all ten.
 4. **Both Bulbul models skip the ¾ sign, and AM and PM go missing.** Written in Tamil words, they came back right
    all 12 times.
-5. **Ordinary numbers do well.** All 20 made-up account, phone and order numbers came back right on v4 Flash. The trouble is
+5. **Ordinary numbers do well.** All 20 made-up account, phone and order numbers came back right on both Bulbul models. The trouble is
    with [repeated digits](RESULTS.md#which-numbers-need-care).
 6. **Much else works well.** Amounts, dates and place names mostly passed, and Document AI read every long number,
    even on blurred pages.

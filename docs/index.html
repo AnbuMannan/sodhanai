@@ -77,7 +77,7 @@ This is a stress test, not a benchmark.</p>
 <p>Our free helper speaks repeated digits in small, checked groups. In a blind test of five hard numbers, every digit was right in <strong>20 of 20</strong> clips with it, and 14 of 20 without. One person listened.</p>
 <p><a href="#fix">Use the helper</a></p></section>
 <section><h2>What works well</h2>
-<p>Ordinary numbers: 20 of 20 came back right on v4 Flash. In the main test it also passed 24 of 25 dates and times, 24 of 25 place names and 23 of 25 amounts.</p>
+<p>Ordinary numbers: 20 of 20 came back right on both Bulbul models. In the main test, v4 Flash also passed 24 of 25 dates and times, 24 of 25 place names and 23 of 25 amounts.</p>
 <p><a href="app/#compare-ordinary">See which numbers need care</a></p></section>
 </div>
 <p>Many of the same sentences also went through the other Sarvam products, eleven in all.
@@ -106,7 +106,7 @@ The hardest numbers were tested in ten Indian languages too.</p>
 <h2>What can developers do today?</h2>
 <p>The short version, with code to copy, is on the <a href="app/#tips">Tips page</a>.</p>
 <h3>1. Speak repeated digits in small groups</h3>
-<p><strong>Ordinary numbers do well:</strong> all 20 made-up account, phone and order numbers came back right on v4 Flash. <a href="app/#compare-ordinary">See which numbers need care</a>.</p>
+<p><strong>Ordinary numbers do well:</strong> all 20 made-up account, phone and order numbers came back right on both Bulbul models. <a href="app/#compare-ordinary">See which numbers need care</a>.</p>
 <p>Bulbul and Saaras both lose count in long runs of the same digit. So our helper, <a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">safe_numbers.py</a>, speaks up to four digits at a time, checks each group with Saaras, records a wrong group again, and joins the audio.</p>
 <div class="scroll"><table id="fixes"></table></div>
 <p>Saaras heard every group correctly in all 20 clips, within four tries. The table is stricter: it asks Saaras to write the whole joined clip, as in our other tests. There it still miscounts the zeros, even though it had just heard each group of zeros correctly. So use the group checks, not one transcript of the whole clip.</p>

@@ -41,13 +41,13 @@ Every result is in [results/](results/).
 ## Which numbers need care?
 
 Our first numbers were chosen to be hard. So we made up 20 ordinary ones, such as 2588 1399 8698, and spoke each once on
-Bulbul v4 Flash. **All 20 came back right**, and all 20 with the helper too.
+both Bulbul models. **All 20 came back right on v4 Flash, and all 20 on v3.** All 20 were also right with the helper on v4 Flash.
 
 This counts every long number we have spoken without the helper, on both Bulbul models and in ten languages:
 
 | Long number | Example | Came back right |
 |---|---|---|
-| Ordinary | 2588 1399 8698 | **40 of 42** |
+| Ordinary | 2588 1399 8698 | **60 of 62** |
 | A digit exactly three times in a row | 4721 5399 9310 | **8 of 10** |
 | A digit four or more times in a row, or only two different digits | 1000 0000 0001 | **41 of 110** |
 
@@ -55,7 +55,8 @@ This counts every long number we have spoken without the helper, on both Bulbul 
 - These were scored from transcripts, not by ear. A few numbers were spoken many times, so read this as a pattern and not a rate.
 - With three in a row, one number gained an extra 2 and one had a digit changed.
 
-Run it with `python ordinary_test.py`. Results are in [results/ordinary.jsonl](results/ordinary.jsonl) and
+Run it with `python ordinary_test.py`, and add `--v3` for that model. Results are in [results/ordinary.jsonl](results/ordinary.jsonl),
+[results/ordinary-v3.jsonl](results/ordinary-v3.jsonl) and
 [results/ordinary-three.jsonl](results/ordinary-three.jsonl).
 
 ## A fix for long numbers

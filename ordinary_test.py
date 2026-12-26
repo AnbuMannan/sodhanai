@@ -5,6 +5,7 @@
     python ordinary_test.py --go       all 20, spoken normally
     python ordinary_test.py --helper --go    all 20, both ways
     python ordinary_test.py --three --go     10 numbers with one digit exactly three times in a row
+    python ordinary_test.py --v3 --go        all 20 on Bulbul v3, spoken normally (add --try for five)
 
 The numbers are made up by a fixed random seed. The phone numbers start with 1 to 5 after +91, so nobody can own them.
 """
@@ -18,7 +19,6 @@ from own_test import clip_cost, helper_cost
 from safe_numbers import speak_safely
 from sarvam_api import ROOT, ApiError, is_spoken, speak, transcribe
 
-MODEL = "flash"
 WORKERS = 4
 
 
@@ -62,14 +62,14 @@ def score(heard, item):
     return judge(heard, ["".join(c for c in item["number"] if c.isdigit())])
 
 
-def run(item, helper):
+def run(item, helper, model):
     try:
-        audio = speak(item["text"], MODEL, preprocess=True)
-        heard = transcribe(audio, MODEL)
+        audio = speak(item["text"], model, preprocess=True)
+        heard = transcribe(audio, model)
         row = {**item, "heard": heard, "audio": audio.relative_to(ROOT).as_posix(), "result": score(heard, item)}
         if helper:
-            audio, groups = speak_safely(item["text"], MODEL, workers=1)
-            heard = transcribe(audio, MODEL)
+            audio, groups = speak_safely(item["text"], model, workers=1)
+            heard = transcribe(audio, model)
             row["helped"] = {"heard": heard, "audio": audio.relative_to(ROOT).as_posix(), "result": score(heard, item), "groups": groups}
     except ApiError as error:
         return {**item, "heard": str(error), "result": "error"}
@@ -79,16 +79,19 @@ def run(item, helper):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     three = "--three" in sys.argv
-    items, trial, helper = make_threes() if three else make_items(), "--try" in sys.argv, "--helper" in sys.argv or "--try" in sys.argv
+    items, trial, helper = make_threes() if three else make_items(), "--try" in sys.argv, "--helper" in sys.argv or ("--try" in sys.argv and "--v3" not in sys.argv)
+    model = "v3" if "--v3" in sys.argv else "flash"
+    if model == "v3" and (three or helper):
+        sys.exit("--v3 runs only the 20 ordinary numbers, spoken normally")
     if trial:
         items = items[:5]
-    normal = sum(clip_cost(i["text"], MODEL) for i in items if not is_spoken(i["text"], MODEL, True))
-    most = sum(helper_cost(i["text"], MODEL) for i in items) if helper else 0
+    normal = sum(clip_cost(i["text"], model) for i in items if not is_spoken(i["text"], model, True))
+    most = sum(helper_cost(i["text"], model) for i in items) if helper else 0
     print(f"{len(items)} numbers. Spoken normally: about ₹{normal:.2f}. With the helper: at most ₹{most:.2f} more, if every group needs four tries")
     if not trial and "--go" not in sys.argv:
         return print("\n".join(i["text"] for i in items))
     with ThreadPoolExecutor(WORKERS) as pool:
-        results = list(pool.map(lambda item: run(item, helper), items))
+        results = list(pool.map(lambda item: run(item, helper, model), items))
     for r in results:
         print(f"{r['result'].upper()} {r['id']}: {r['text']} | {r['heard']}")
         if "helped" in r:
@@ -99,7 +102,7 @@ def main():
         sys.exit("Some calls failed, so nothing was saved. Run it again: finished calls are free.")
     if not trial:
         text = "\n".join(json.dumps(r, ensure_ascii=False) for r in results)
-        (ROOT / "results" / ("ordinary-three.jsonl" if three else "ordinary.jsonl")).write_text(text + "\n", encoding="utf-8")
+        (ROOT / "results" / ("ordinary-three.jsonl" if three else "ordinary-v3.jsonl" if model == "v3" else "ordinary.jsonl")).write_text(text + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

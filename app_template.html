@@ -331,7 +331,7 @@ const PAGES = {
         <a href="#compare-products"><span class="big">${proof().length}</span><span>${T("Sarvam products used")}</span></a>
         <a href="#compare-issues"><span class="big">${D.issues.length}</span><span>${T("bug reports Sarvam can reproduce")}</span></a>
       </div>
-      <p class="text">${T("The good news: ordinary numbers do well. {0} of {1} came back right.", D.ordinary.filter(pair => D.clips[pair[0]].r === "pass").length, D.ordinary.length)} <a href="#compare-ordinary">${T("See which numbers need care")}</a></p>
+      <p class="text">${T("The good news: ordinary numbers do well. All {0} came back right on both Bulbul models.", D.ordinary.length)} <a href="#compare-ordinary">${T("See which numbers need care")}</a></p>
       <p class="muted">${T("This is a stress test, not a benchmark.")} <a href="https://youtu.be/Nxz1trXlICs">${T("Watch the two-minute video")}</a></p>`;
   },
 
@@ -522,14 +522,14 @@ python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" d
         panel([...D.three, ...D.ordinary.flat()]);
         const { repeated, ordinary, three } = D.pattern, right = i => D.ordinary.filter(pair => D.clips[pair[i]].r === "pass").length;
         return `<div class="two"><div class="stack"><h1>Ordinary numbers came back right</h1>
-          <p class="text">Our other numbers were chosen to be hard. So we made up ${D.ordinary.length} ordinary account, phone and order numbers and spoke each once on Bulbul v4 Flash. <strong>${right(0)} of ${D.ordinary.length} came back right</strong>, and ${right(1)} of ${D.ordinary.length} with our helper.</p>
+          <p class="text">Our other numbers were chosen to be hard. So we made up ${D.ordinary.length} ordinary account, phone and order numbers and spoke each once on both Bulbul models. <strong>${right(0)} of ${D.ordinary.length} came back right on v4 Flash and ${right(2)} of ${D.ordinary.length} on v3.</strong> With our helper on v4 Flash it was ${right(1)} of ${D.ordinary.length}.</p>
           <h2 style="padding-top:8px">So which numbers need care?</h2><p class="text">Ones where a digit repeats. This counts every long number we have spoken without the helper, on both Bulbul models and in ten languages.</p>
           <div class="scroll text"><table><thead><tr><th scope="col">Long number</th><th scope="col">Example</th><th scope="col">Came back right</th></tr></thead><tbody>
             <tr><th scope="row">Ordinary</th><td>2588 1399 8698</td><td><strong>${ordinary[0]} of ${ordinary[1]}</strong></td></tr>
             <tr><th scope="row">A digit exactly three times in a row</th><td>4721 5399 9310</td><td><strong>${three[0]} of ${three[1]}</strong></td></tr>
             <tr><th scope="row">A digit four or more times in a row, or only two different digits</th><td>1000 0000 0001</td><td><strong>${repeated[0]} of ${repeated[1]}</strong></td></tr></tbody></table></div>
           <p class="muted text">Scored from transcripts, not by ear. A few numbers were spoken many times, so read this as a pattern and not a rate.</p>
-          <h2 style="padding-top:8px">Hear them</h2><p class="text">Three in a row, one for each digit from 0 to 9:</p><div class="takes" style="flex-wrap:wrap">${D.three.map(k => mark(k)).join("")}</div><p class="text">The ${D.ordinary.length} ordinary numbers:</p><div class="scroll"><table class="cards"><thead><tr><th scope="col">Sentence</th><th scope="col">Spoken normally</th><th scope="col">With the helper</th></tr></thead><tbody>${D.ordinary.map(([a, b]) => `<tr><th scope="row" lang="ta">${esc(D.clips[a].e)}</th><td data-l="Normally"><div class="takes">${mark(a)}</div></td><td data-l="Helper"><div class="takes">${mark(b)}</div></td></tr>`).join("")}</tbody></table></div></div>${clipPanel()}</div>`; },
+          <h2 style="padding-top:8px">Hear them</h2><p class="text">Three in a row, one for each digit from 0 to 9:</p><div class="takes" style="flex-wrap:wrap">${D.three.map(k => mark(k)).join("")}</div><p class="text">The ${D.ordinary.length} ordinary numbers:</p><div class="scroll"><table class="cards"><thead><tr><th scope="col">Sentence</th><th scope="col">v4 Flash</th><th scope="col">v3</th><th scope="col">v4 Flash with the helper</th></tr></thead><tbody>${D.ordinary.map(([a, b, c]) => `<tr><th scope="row" lang="ta">${esc(D.clips[a].e)}</th><td data-l="v4 Flash"><div class="takes">${mark(a)}</div></td><td data-l="v3"><div class="takes">${mark(c)}</div></td><td data-l="With helper"><div class="takes">${mark(b)}</div></td></tr>`).join("")}</tbody></table></div></div>${clipPanel()}</div>`; },
       questions() {
         const q = D.questions;
         const said = ([reply, result]) => `<strong style="${result === "pass" ? "" : "color:var(--fail)"}">${result === "pass" ? "✓" : "✕"} ${esc(reply)}</strong>`;
