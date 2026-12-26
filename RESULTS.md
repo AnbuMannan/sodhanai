@@ -222,6 +222,22 @@ We made a Tamil helpdesk agent. Sarvam's simulated callers spoke to it twice for
 
 Every conversation is in [results/voice-agent.jsonl](results/voice-agent.jsonl).
 
+## Cowork: 5 of 5 answers right
+
+We gave Sarvam Cowork [our v4 Flash results](cowork/sodhanai_v4_flash.csv), 150 Tamil rows, and [five questions](cowork/questions.txt)
+that need counting and filtering. [cowork_test.py](cowork_test.py) works out the right answers from the same file.
+
+| Question | Right answer | Cowork |
+|---|---|---|
+| How many rows failed? | 37 | 37 |
+| How many Tanglish rows failed? | 10 | 10 |
+| Which category has the most failures? | kural | kural |
+| How many failed rows are marked speech? | 22 | 22 |
+| How many failed digits rows are marked speech? | 5 | 5 |
+
+Cowork is an app, so a person ran this once by hand and passed on the answers. It also wrote a short summary in Tamil, which we
+did not score.
+
 ## Does it happen every time?
 
 The nine digit sentences that had failed were recorded five more times on each model.
@@ -285,6 +301,7 @@ Without `--go` (or `--plan` for the first one), these show the cost or try a few
 | `python workaround_test.py --go` | The same numbers as digits, spaced out and in words |
 | `python settings_test.py safe --go` | Our fix for long numbers. `safe-languages` runs it in nine more languages. `listen` and `speak` test Sarvam's own settings |
 | `python voice_agent_test.py --go` | 10 simulated calls to a Tamil Voice Agent, about ₹20. Make the agent first, from `voice_agent.json` |
+| `python cowork_test.py` | Scores the answers Cowork gave. Free |
 | `python build_report.py` | Rebuilds `docs/index.html` from the saved results. Free |
 
 ## Every file
@@ -314,4 +331,5 @@ Without `--go` (or `--plan` for the first one), these show the cost or try a few
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `issues.py`, `ISSUES.md` | Bug reports for Sarvam, made from the saved results |
 | `pyproject.toml` | Lets other projects install the helper |
+| `cowork_test.py`, `cowork/` | The file and questions we gave Cowork, and the scoring |
 | `labels.csv` | Failures labelled by listening: speech error or transcript error |

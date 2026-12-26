@@ -273,7 +273,7 @@ function backResult() {
     ${result === "fail" ? `<p>${T("A transcript can be wrong too, so listen before you blame the voice.")} <a href="#tips">${T("See the tips")}</a></p>` : ""}`;
 }
 
-// ---------- Proof for each of the ten products ----------
+// ---------- Proof for each of the eleven products ----------
 const REPO = "https://github.com/AnbuMannan/sodhanai/blob/main/";
 function proof() {
   const pass = keys => `${keys.filter(([, c]) => c.r === "pass").length} of ${keys.length} right`;
@@ -290,6 +290,7 @@ function proof() {
     ["Document AI", "Reads our sentences from printed pages, half of them blurred", `${score("Document AI")} lines exact`, "product_tests.py", "document-ai", ""],
     ["Content Studio", "Dubs Tamil clips into English", `${score("Content Studio")} right in the voice`, "product_tests.py", "dubbing", ""],
     ["Voice Agents", "Simulated callers ask our Tamil helpdesk agent for numbers", `${D.agent.passed} of ${D.agent.total} conversations right`, "voice_agent_test.py", "voice-agent", "compare-agent"],
+    ["Cowork", "Reads our 150-row Tamil results file and answers five counting questions", `${D.cowork[0]} of ${D.cowork[1]} right`, "cowork_test.py", "cowork", ""],
   ];
 }
 
@@ -313,7 +314,7 @@ const PAGES = {
       <div class="facts">
         <a href="#sheet"><span class="big">${passed}</span><span>${T("of 150 Tamil sentences came back right on v4 Flash")}</span></a>
         <a href="#compare-languages"><span class="big">10</span><span>${T("Indian languages tested")}</span></a>
-        <a href="#compare-products"><span class="big">10</span><span>${T("Sarvam products used")}</span></a>
+        <a href="#compare-products"><span class="big">${proof().length}</span><span>${T("Sarvam products used")}</span></a>
         <a href="#compare-issues"><span class="big">${D.issues.length}</span><span>${T("bug reports Sarvam can reproduce")}</span></a>
       </div>
       <p class="text">${T("The good news: ordinary numbers do well. {0} of {1} came back right.", D.ordinary.filter(pair => D.clips[pair[0]].r === "pass").length, D.ordinary.length)} <a href="#compare-ordinary">${T("See which numbers need care")}</a></p>
@@ -340,7 +341,7 @@ const PAGES = {
       ${clipPanel(`<button class="btn line" data-clip="${otherModel}|${esc(clip().id)}">Hear it on ${D.models[otherModel]}</button>`)}</div>
     <section class="stack"><h2>What we tested</h2><div class="cover">
       <div class="panel"><h3>10 languages</h3><p>${D.languages.map(l => l.n).join(", ")}</p><a href="#compare-languages">See the languages</a></div>
-      <div class="panel"><h3>10 Sarvam products</h3><p>Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation, Dictate, Document AI, Content Studio, Voice Agents</p><a href="#compare-products">See the products</a></div>
+      <div class="panel"><h3>11 Sarvam products</h3><p>Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation, Dictate, Document AI, Content Studio, Voice Agents, Cowork</p><a href="#compare-products">See the products</a></div>
       <div class="panel"><h3>5 tips for developers</h3><p>Better results in Tamil today, with code to copy and clips to compare</p><a href="#tips">Read the tips</a></div></div></section>
     <section class="stack loose"><h2>What Sarvam could fix first</h2><ol class="stack steps text">${[
       ["Repeated digits in Bulbul", "v4 Flash read 7777777 with 10 to 11 sevens. In five more takes of 1111 2222 3333 4444, Flash got none right and v3 got one, judged by transcript."],
@@ -457,7 +458,7 @@ const PAGES = {
           <p class="small muted text">AI wrote the sentences in the nine other languages, and native speakers have not checked them.</p></div>${clipPanel()}</div>`; },
       products() {
         const dubs = Object.keys(D.clips).filter(k => D.clips[k].k === "dubbing"); panel(dubs);
-        return `<div class="two"><div class="stack"><h1>Ten Sarvam products, each one really tested</h1><p class="text">Every row links to the code that calls the product and to the saved results.</p>
+        return `<div class="two"><div class="stack"><h1>Eleven Sarvam products, each one really tested</h1><p class="text">Every row links to its code and saved results. Cowork is an app, so a person ran that one by hand.</p>
           <div class="scroll"><table class="cards"><thead><tr><th scope="col">Product</th><th scope="col">What we tested</th><th scope="col">Result</th><th scope="col">Proof</th></tr></thead><tbody>${proof().map(([name, test, result, code, saved, page]) => `<tr><th scope="row"><strong>${name}</strong></th><td data-l="Test">${test}</td><td data-l="Result">${page ? `<a href="#${page}">${result}</a>` : result}</td><td data-l="Proof"><span><a href="${REPO}${code}">Code</a>, <a href="${REPO}results/${saved}.jsonl">results</a></span></td></tr>`).join("")}</tbody></table></div>
           <h2 style="padding-top:16px">Scores for the other products</h2><p class="muted text">A script did the scoring. No Tamil speaker has checked these results yet. Open a row for examples.</p>
           <div>${D.products.map(p => `<details><summary><h2 class="h3">${esc(p.name)}</h2><div class="bar" aria-hidden="true"><i style="width:${100 * p.passed / p.total}%"></i></div><span>${p.passed} of ${p.total}</span></summary>

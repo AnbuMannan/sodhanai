@@ -23,7 +23,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | **Tamil test** | 150 sentences: money, dates and times, long numbers, place names, Tanglish and Thirukkural |
 | **Checked by ear** | All 67 failures from Bulbul v4 Flash and v3 |
 | **10 languages** | Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia |
-| **10 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents ([where each is used](#ten-sarvam-products)) |
+| **11 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents, Cowork ([where each is used](#eleven-sarvam-products)) |
 | **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed |
 | **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it |
 | **For developers** | [Check a sentence](https://anbumannan.github.io/sodhanai/app/#try) or [compare what came back](https://anbumannan.github.io/sodhanai/app/#try-back), free in the browser. [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and an [installable helper](#what-you-can-use-today) |
@@ -105,9 +105,9 @@ with [safe_numbers.py](safe_numbers.py), and you can play both. You can do the s
 - **Tried with real calls:** three new Tamil sentences and two in Hindi all came back right.
 - "Changed" does not say who made the mistake. It can be Bulbul or Saaras, so listen first.
 
-## Ten Sarvam products
+## Eleven Sarvam products
 
-[See all ten in the app](https://anbumannan.github.io/sodhanai/app/#compare-products), each with its result, code and saved results.
+[See all eleven in the app](https://anbumannan.github.io/sodhanai/app/#compare-products), each with its result, code and saved results.
 
 Mayura, Sarvam Translate, Transliteration and Language Identification count as one product here, Translation, although each has
 its own test.
@@ -127,6 +127,7 @@ its own test.
 | Content Studio | Dubbing API, `/dubbing/jobs` | [product_tests.py](product_tests.py) | [dubbing](results/dubbing.jsonl) |
 | Voice Agents | Test Suites API, simulated callers | [voice_agent_test.py](voice_agent_test.py) | [voice-agent](results/voice-agent.jsonl) |
 | Token Factory | [`/v2` model API](https://docs.sarvam.ai/api/token-factory), used to call Sarvam 105B and Sarvam Prism | [token_factory.py](token_factory.py) | [main](results/text_tasks_main.jsonl), [conversational](results/text_tasks.jsonl), [prism](results/prism.jsonl) |
+| Cowork | The Cowork app, run by hand with [this file](cowork/sodhanai_v4_flash.csv) and [these questions](cowork/questions.txt) | [cowork_test.py](cowork_test.py) | [cowork](results/cowork.jsonl) |
 
 ## Run it
 

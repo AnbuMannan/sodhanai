@@ -12,6 +12,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from build_report import CATEGORIES, HUMAN_NOTES, MODELS, PRODUCTS, load_labels, load_results, summarise_product, summarise_voice_agent
+import cowork_test
 import issues
 import normaliser
 import safe_numbers
@@ -162,7 +163,7 @@ def page_data(out):
     tasks = load_results("text_tasks")
     main_tasks = {t["id"]: t for t in load_results("text_tasks_main")}
     return {"ta": tamil_wording(out), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
-            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "pattern": long_number_pattern(), "ordinary": [[f"ordinary|{r['id']}", f"ordinary|{r['id']}-helper"] for r in load_results("ordinary")], "three": [f"ordinary|{r['id']}" for r in load_results("ordinary-three")], "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
+            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "cowork": [sum(row[3] for row in cowork_test.score()), len(cowork_test.score())], "pattern": long_number_pattern(), "ordinary": [[f"ordinary|{r['id']}", f"ordinary|{r['id']}-helper"] for r in load_results("ordinary")], "three": [f"ordinary|{r['id']}" for r in load_results("ordinary-three")], "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks), "mainPassed": sum(t["result"] == "pass" for t in main_tasks.values()),
                           "differ": [{**{k: t[k] for k in ("message", "question", "answer")}, "quick": [t["reply"], t["result"]],

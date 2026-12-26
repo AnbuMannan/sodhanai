@@ -1,0 +1,9 @@
+The attached CSV has 150 Tamil sentences spoken by a voice model and transcribed back.
+"result" is pass, alike or fail. "checked_by_ear" says who made the mistake in each failed row: speech, transcript or unsure.
+Answer from the file only, one line each:
+1. How many rows failed?
+2. How many Tanglish rows failed?
+3. Which category has the most failures?
+4. How many failed rows are marked speech?
+5. How many failed digits rows are marked speech?
+Then give one short summary in Tamil of the most important pattern.

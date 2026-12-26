@@ -12,6 +12,7 @@ import json
 import re
 import sys
 
+import cowork_test
 import issues
 from build_report import load_labels, load_results
 from language_test import is_right, load_languages
@@ -49,6 +50,10 @@ for name in ("text_tasks", "text_tasks_main"):
         checked += 1
         if judge_reply(row["reply"], row["answer"]) != row["result"]:
             problems.append(f"{name} {row['id']}: saved as {row['result']}, the checker now disagrees")
+for (question, _, _, passed), row in zip(cowork_test.score(), load_results("cowork")):
+    checked += 1
+    if ("pass" if passed else "fail") != row["result"]:
+        problems.append(f"cowork: the saved result is wrong for: {question}")
 print(f"{checked} saved scores checked")
 
 labels = load_labels()
