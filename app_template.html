@@ -145,7 +145,7 @@ const HEARD = { ...LABELS, right:"The voice is right" };
 const CHOICES = () => S.queue === "safe" ? { right:"The voice is right", speech:"The voice is wrong", unsure:"Unsure" } : LABELS;
 const QUEUES = { case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice", safe:"Helper clips" };
 const COMPARE = { fix:"The fix", issues:"Bug reports", repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
-const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", own:"", ownModel:"flash", ownLanguage:"ta-IN", ownCost:null, guess:"", lang:"en", test:"", day:"" };
+const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", own:"", ownModel:"flash", ownLanguage:"ta-IN", ownHelper:true, ownCost:null, guess:"", lang:"en", test:"", day:"" };
 
 // Try it and Tips can also be read in Tamil. D.ta maps each English line to its Tamil wording.
 const inTamil = () => Boolean(D.ta) && S.lang === "ta" && ["try", "tips"].includes(S.page);
@@ -404,7 +404,8 @@ const PAGES = {
         <textarea id="own" style="min-height:190px" placeholder="உங்கள் கணக்கு எண் 1111 2222.&#10;பேருந்து தூத்துக்குடி போகும். | தூத்துக்குடி">${esc(S.own)}</textarea>
         <div class="row"><select id="ownModel" aria-label="Model">${Object.entries(D.models).map(([k, name]) => `<option value="${k}" ${S.ownModel === k ? "selected" : ""}>${name}</option>`).join("")}</select>
           <select id="ownLanguage" aria-label="Language">${D.languages.map(l => `<option value="${l.code}" ${S.ownLanguage === l.code ? "selected" : ""}>${l.n}</option>`).join("")}</select></div>
-        ${S.ownCost ? `<div><span class="big">₹${S.ownCost.cost.toFixed(2)}</span><p>estimate before GST for ${S.ownCost.new} new of ${S.ownCost.count} ${S.ownCost.count === 1 ? "sentence" : "sentences"}</p></div>` : ""}
+        <label class="row" style="flex-wrap:nowrap;min-height:44px"><input type="checkbox" id="ownHelper" style="width:20px;height:20px;flex:none" ${S.ownHelper ? "checked" : ""}>If one changes, try our helper and play both</label>
+        ${S.ownCost ? `<div><span class="big">₹${S.ownCost.cost.toFixed(2)}</span><p>estimate before GST for ${S.ownCost.new} new of ${S.ownCost.count} ${S.ownCost.count === 1 ? "sentence" : "sentences"}${S.ownCost.helper ? `. The helper could add up to ₹${S.ownCost.helper.toFixed(2)}, only for sentences that change` : ""}</p></div>` : ""}
         <div class="row"><button class="btn line" data-own="plan" ${busy ? "disabled" : ""}>Show the cost</button><button class="btn" data-own="run" ${busy || !local.key || !S.ownCost ? "disabled" : ""}>Run</button>${busy ? `<button class="btn line" data-stop>Stop</button>` : ""}</div>
         ${local.own_done && !busy ? `<p><a href="own/" target="_blank" rel="noopener">Open your last results</a></p>` : ""}${keyNote}${logBox}</div>`;
     return `<h1>Run a test</h1><div class="two"><div class="stack">${ownOption}${local.tests.map(x => `<button class="option" data-test="${x.id}" aria-pressed="${!mine && x.id === t.id}"><span><strong>${esc(x.name)}</strong><br><span class="small muted">${esc(x.about)}</span></span><span class="small">${x.new ? `${x.new} new` : "All saved"}</span></button>`).join("")}</div>
@@ -536,8 +537,8 @@ document.addEventListener("click", event => {
   if (d.day) { S.day = d.day; return draw(); }
   if ("save" in d) return attempt(async () => { const c = clip(), label = S.guess || c.l, note = $("#note").value.trim(); await api("label", { model:c.m, id:c.id, label, note }); c.l = label; c.n = note; step(1); });
   if (d.run) { const t = local.tests.find(x => x.id === S.test); if (d.run === "try") return ask("Try 5 items?", "This uses a small amount of credit if they are not saved yet.", "Try 5", () => start("try")); return t.new ? ask("Run all?", `${t.name}: ${t.new} new, about ₹${t.cost.toFixed(2)} before GST from your Sarvam credits.`, "Run all", () => start("go")) : attempt(() => start("go")); }
-  if (d.own === "plan") return attempt(async () => { S.ownCost = await api("own-plan", { text:S.own, model:S.ownModel, language:S.ownLanguage }); draw(); });
-  if (d.own === "run") return ask("Run your sentences?", `${S.ownCost.new} new, about ₹${S.ownCost.cost.toFixed(2)} before GST from your Sarvam credits.`, "Run", async () => { await api("own-run", {}); S.ownCost = null; await refresh(); draw(); attempt(watchJob); });
+  if (d.own === "plan") return attempt(async () => { S.ownCost = await api("own-plan", { text:S.own, model:S.ownModel, language:S.ownLanguage, helper:S.ownHelper }); draw(); });
+  if (d.own === "run") return ask("Run your sentences?", `${S.ownCost.new} new, about ₹${S.ownCost.cost.toFixed(2)} before GST from your Sarvam credits.${S.ownCost.helper ? ` The helper could add up to ₹${S.ownCost.helper.toFixed(2)}.` : ""}`, "Run", async () => { await api("own-run", {}); S.ownCost = null; await refresh(); draw(); attempt(watchJob); });
   if ("stop" in d) return attempt(() => api("stop", {}));
   if (d.lang) { S.lang = d.lang; try { localStorage.setItem("sodhanai-lang", d.lang); } catch {} return draw(); }
   if (d.example) { S.text = EXAMPLES[d.example][1]; return draw(); }
@@ -549,6 +550,7 @@ document.addEventListener("input", event => { if (event.target.id === "own") { S
   if (event.target.id === "mine") { S.text = event.target.value; $("#result").innerHTML = checkResult(); } });
 document.addEventListener("change", event => {
   const el = event.target, d = el.dataset;
+  if (el.id === "ownHelper") { S.ownHelper = el.checked; S.ownCost = null; draw(); }
   if (el.id === "ownModel" || el.id === "ownLanguage") { S[el.id] = el.value; S.ownCost = null; draw(); }
   if (el.id === "cause") { S.cause = el.value; draw(); }
   if (el.id === "queue") { S.queue = el.value; S.guess = ""; audio.pause(); draw(); }

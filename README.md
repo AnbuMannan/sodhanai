@@ -25,7 +25,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | **10 languages** | Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia |
 | **10 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents ([where each is used](#ten-sarvam-products)) |
 | **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed |
-| **For the Sarvam team** | [Eight bug reports](ISSUES.md), each with the exact request to reproduce it |
+| **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it |
 | **For developers** | [Try it](https://anbumannan.github.io/sodhanai/app/#try): paste a sentence and see what could go wrong. Try it and the tips can also be read [in Tamil](https://anbumannan.github.io/sodhanai/app/#try-ta). [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and [safe_numbers.py](safe_numbers.py), a helper for long numbers |
 
 ## What we found
@@ -133,17 +133,20 @@ This is the quickest way to check the sentences your app will speak. Put one on 
 ```
 python own_test.py my_sentences.txt         # shows the cost
 python own_test.py my_sentences.txt --go    # runs it and saves private/own/index.html
+python own_test.py my_sentences.txt --helper --go    # also tries our helper on the ones that change
 ```
 
-[![The results page: each sentence with its sound, what came back, and the part that changed](docs/own-sentences.png)](own_test.py)
+[![The results page: 7777777 came back with ten sevens, then with seven after our helper recorded it again](docs/own-sentences.png)](own_test.py)
 
-The page plays each clip, shows what came back and marks what changed. You can do the same on the app's **Run** page.
+The page plays each clip, shows what came back and marks what changed. With `--helper`, a sentence that changed is recorded again
+with [safe_numbers.py](safe_numbers.py), and you can play both. You can do the same on the app's **Run** page.
 
 - **Scoring in Tamil:** if the sentence has numbers, all of them must come back the same. ₹5,00,000 and ஐந்து லட்சம் are equal, and so
   are 6:45 and 6 மணி 45 நிமிடம். Without numbers, the whole sentence must match. Text after a `|` sign says exactly what must come back.
 - **Checked against our own results:** on 418 saved number clips, 404 scores were the same. The other 14 have letters in the number,
   such as TN 00 XQ 0417, so they are marked "Check yourself".
 - **Nine other languages:** add `--language hi-IN`, for example. Plain numbers are compared, and anything else is marked "Check yourself".
+- **Tried with real calls:** three new Tamil sentences and two in Hindi all came back right.
 - "Changed" does not say who made the mistake. It can be Bulbul or Saaras, so listen first.
 
 ## Results: 150 Tamil sentences
@@ -244,21 +247,21 @@ Sentences are in [languages.json](languages.json), results in [results/languages
 Mayura, Sarvam Translate, Transliteration and Language Identification count as one product here, Translation, although each has
 its own test.
 
-| Product | Model or endpoint | Where it is used |
-|---|---|---|
-| Bulbul | `bulbul:v4-flash`, `bulbul:v3` | `runner.py` |
-| Saaras | `saaras:v4` | `runner.py`, `language_test.py`, `voice_check.py` |
-| Sarvam 105B | `sarvam-105b-conversations` | `text_tasks.py` |
-| Translation: Mayura | `mayura:v1` | `product_tests.py` |
-| Translation: Sarvam Translate | `sarvam-translate:v1` | `product_tests.py` |
-| Translation: Transliteration | `/transliterate` | `product_tests.py` |
-| Translation: Language Identification | `/text-lid` | `product_tests.py` |
-| Dictate | `/v2/dictate` | `product_tests.py` |
-| Document AI | `/doc-ai/v1/job/parse` (Sarvam Vision) | `product_tests.py` |
-| Sarvam Prism | `sarvam-prism` | `product_tests.py` |
-| Content Studio | Dubbing API, `/dubbing/jobs` | `product_tests.py` |
-| Voice Agents | Test Suites API, simulated callers | `voice_agent_test.py` |
-| Token Factory | [`/v2` model API](https://docs.sarvam.ai/api/token-factory), used to call Sarvam 105B and Sarvam Prism | `sarvam_api.py` |
+| Product | Model or endpoint | Code | Saved results |
+|---|---|---|---|
+| Bulbul | `bulbul:v4-flash`, `bulbul:v3` | [runner.py](runner.py) | [flash](results/flash.jsonl), [v3](results/v3.jsonl), [languages](results/languages.jsonl) |
+| Saaras | `saaras:v4` | [runner.py](runner.py), [language_test.py](language_test.py), [voice_check.py](voice_check.py) | [flash](results/flash.jsonl), [human voice](results/human.jsonl), [verbatim](results/settings-listen.jsonl) |
+| Sarvam 105B | `sarvam-105b-conversations` | [text_tasks.py](text_tasks.py) | [text_tasks](results/text_tasks.jsonl) |
+| Translation: Mayura | `mayura:v1` | [product_tests.py](product_tests.py) | [mayura](results/mayura.jsonl) |
+| Translation: Sarvam Translate | `sarvam-translate:v1` | [product_tests.py](product_tests.py) | [sarvam-translate](results/sarvam-translate.jsonl) |
+| Translation: Transliteration | `/transliterate` | [product_tests.py](product_tests.py) | [transliterate](results/transliterate.jsonl) |
+| Translation: Language Identification | `/text-lid` | [product_tests.py](product_tests.py) | [language-id](results/language-id.jsonl) |
+| Dictate | `/v2/dictate` | [product_tests.py](product_tests.py) | [dictate](results/dictate.jsonl) |
+| Document AI | `/doc-ai/v1/job/parse` (Sarvam Vision) | [product_tests.py](product_tests.py) | [document-ai](results/document-ai.jsonl) |
+| Sarvam Prism | `sarvam-prism` | [product_tests.py](product_tests.py) | [prism](results/prism.jsonl) |
+| Content Studio | Dubbing API, `/dubbing/jobs` | [product_tests.py](product_tests.py) | [dubbing](results/dubbing.jsonl) |
+| Voice Agents | Test Suites API, simulated callers | [voice_agent_test.py](voice_agent_test.py) | [voice-agent](results/voice-agent.jsonl) |
+| Token Factory | [`/v2` model API](https://docs.sarvam.ai/api/token-factory), used to call Sarvam 105B and Sarvam Prism | [sarvam_api.py](sarvam_api.py) | [text_tasks](results/text_tasks.jsonl), [prism](results/prism.jsonl) |
 
 ### Results for the other products
 

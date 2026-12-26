@@ -2,6 +2,7 @@
 
     python own_test.py my_sentences.txt                       shows the cost
     python own_test.py my_sentences.txt --go                  runs it and saves private/own/index.html
+    python own_test.py my_sentences.txt --helper --go         also tries our helper on the ones that change
     python own_test.py my_sentences.txt --language hi-IN --model v3 --go
 
 One sentence per line. To say exactly what must come back, add it after a | sign:
@@ -20,7 +21,7 @@ from pathlib import Path
 from build_report import mark_changes
 from language_test import ascii_digits, load_languages
 from normaliser import judge, normalise
-from safe_numbers import voice_for
+from safe_numbers import LONG_NUMBER, TRIES, digit_groups, rewrite, speak_safely, voice_for
 from sarvam_api import (ROOT, STT_PRICE_PER_MINUTE, TTS_PRICE_PER_1000_CHARS, ApiError, is_spoken, speak, transcribe)
 
 MOST = 100              # sentences in one run
@@ -86,15 +87,41 @@ def read_sentences(text):
     return rows
 
 
-def plan(rows, model):
-    """How many clips are new, and what they cost at most. Saved clips are free."""
+def can_help(text, language):
+    """Our helper changes long numbers in every language, and signs such as ¾ and AM in Tamil."""
+    return bool(LONG_NUMBER.search(text)) or (language == "ta-IN" and rewrite(text) != text)
+
+
+def clip_cost(text, model):
+    return (len(text) * TTS_PRICE_PER_1000_CHARS[model] / 1000
+            + max(3, len(text) / LETTERS_PER_SECOND) * STT_PRICE_PER_MINUTE / 60)
+
+
+def helper_cost(text, model):
+    """The most it can cost: every group recorded four times, then one check of the whole clip."""
+    groups = [g for number in LONG_NUMBER.findall(text) for g in digit_groups(number)]
+    return clip_cost(text, model) + len(groups) * TRIES * clip_cost("1 1 1 1", model)
+
+
+def plan(rows, model, language="ta-IN", helper=False):
+    """How many clips are new, and what they cost. Saved clips are free. The helper runs only on sentences that change."""
     new = [s for s, _ in rows if not is_spoken(s, model, True)]
-    cost = sum(len(s) * TTS_PRICE_PER_1000_CHARS[model] / 1000
-               + max(3, len(s) / LETTERS_PER_SECOND) * STT_PRICE_PER_MINUTE / 60 for s in new)
-    return {"count": len(rows), "new": len(new), "cost": round(cost, 2)}
+    extra = sum(helper_cost(s, model) for s, _ in rows if helper and can_help(s, language))
+    return {"count": len(rows), "new": len(new), "cost": round(sum(clip_cost(s, model) for s in new), 2), "helper": round(extra, 2)}
 
 
-def run(rows, model, language):
+def help_with(given, expected, model, language):
+    """Record the sentence again with safe_numbers.py. Returns its clip, what came back and the score."""
+    try:
+        audio, groups = speak_safely(given, model, language=language)
+        heard = transcribe(audio, model, language=language)
+    except ApiError as error:
+        return {"heard": str(error), "audio": None, "result": "error", "wrong": []}
+    return {"heard": heard, "audio": audio, "result": compare(given, heard, expected, language), "groups": len(groups),
+            "wrong": [g["group"] for g in groups if not g["ok"]]}
+
+
+def run(rows, model, language, helper=False):
     def one(row):
         given, expected = row
         try:
@@ -102,8 +129,11 @@ def run(rows, model, language):
             heard = transcribe(audio, model, language=language)
         except ApiError as error:
             return {"given": given, "expected": expected, "heard": str(error), "audio": None, "result": "error"}
-        return {"given": given, "expected": expected, "heard": heard, "audio": audio,
-                "result": compare(given, heard, expected, language)}
+        result = {"given": given, "expected": expected, "heard": heard, "audio": audio,
+                  "result": compare(given, heard, expected, language)}
+        if helper and result["result"] in ("fail", "check") and can_help(given, language):
+            result["helped"] = help_with(given, expected, model, language)
+        return result
 
     with ThreadPoolExecutor(WORKERS) as pool:
         return list(pool.map(one, rows))
@@ -123,8 +153,19 @@ def save_page(results, model, language, folder):
         heard = " ".join(f"<mark>{html.escape(word)}</mark>" if changed and r["result"] != "pass" else html.escape(word)
                          for word, changed in mark_changes(r["given"], r["heard"])) if r["audio"] else html.escape(r["heard"])
         wanted = f'<dt>Must have</dt><dd lang="{code}">{html.escape(r["expected"])}</dd>' if r["expected"] else ""
+        again = ""
+        if "helped" in r:
+            h = r["helped"]
+            parts = "" if not h.get("groups") else (f" Checked in {h['groups']} short pieces, all right." if not h["wrong"]
+                                                    else f" These pieces are still wrong: {', '.join(h['wrong'])}.")
+            if h["audio"]:
+                shutil.copyfile(h["audio"], folder / f"clip{number}-helper.wav")
+            again = (f'<section class="{h["result"]}"><h3>With our helper: {VERDICTS[h["result"]].lower()}</h3><p>{parts.strip()}</p><dl><dt>Heard</dt>'
+                     f'<dd lang="{code}">{html.escape(h["heard"])}</dd></dl>'
+                     + (f'<audio controls preload="none" src="clip{number}-helper.wav" aria-label="Sentence {number} with our helper"></audio>' if h["audio"] else "")
+                     + "</section>")
         cards.append(f'<li class="{r["result"]}"><h2>{number}. {VERDICTS[r["result"]]}</h2><dl><dt>Given</dt>'
-                     f'<dd lang="{code}">{html.escape(r["given"])}</dd>{wanted}<dt>Heard</dt><dd lang="{code}">{heard}</dd></dl>{sound}</li>')
+                     f'<dd lang="{code}">{html.escape(r["given"])}</dd>{wanted}<dt>Heard</dt><dd lang="{code}">{heard}</dd></dl>{sound}{again}</li>')
     counts = ", ".join(f"{sum(r['result'] == key for r in results)} {name.lower()}" for key, name in VERDICTS.items()
                        if any(r["result"] == key for r in results))
     name = {"flash": "Bulbul v4 Flash", "v3": "Bulbul v3"}[model]
@@ -142,10 +183,13 @@ h1{font-size:30px;line-height:1.2;margin:0}h2{font-size:18px;margin:0}ol{list-st
 li{border:1px solid #d6d9df;border-left:8px solid #1d5b3f;border-radius:10px;padding:14px 16px;margin:12px 0}
 .fail,.error{border-left-color:#b3201a}.alike,.check{border-left-color:#b97f00}
 dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 10px;margin:8px 0}dt{color:#5b606b}dd{margin:0;font-size:19px;overflow-wrap:anywhere}
+section{border-left:5px solid #1d5b3f;background:#f2f3f5;border-radius:8px;padding:10px 14px;margin-top:12px}h3{font-size:17px;margin:0}section p{margin:2px 0}
+section.fail,section.error{border-left-color:#b3201a}section.check,section.alike{border-left-color:#b97f00}
 mark{background:#fdeae8;color:#b3201a;text-decoration:underline}audio{width:100%;height:40px}
 </style></head><body><main><h1>__TITLE__</h1><p>__ABOUT__</p>
 <p><b>Right</b> means every number came back the same, or the whole sentence if it has no numbers. Other words may still differ, and
-Saaras can also be the one that is wrong, so listen before you decide.</p>
+Saaras can also be the one that is wrong, so listen before you decide. It often miscounts long rows of zeros, even when every
+short piece was right.</p>
 <ol>
 __CARDS__
 </ol></main></body></html>"""
@@ -157,6 +201,7 @@ def main():
     parser.add_argument("file", type=Path)
     parser.add_argument("--model", choices=["flash", "v3"], default="flash")
     parser.add_argument("--language", choices=list(load_languages()), default="ta-IN")
+    parser.add_argument("--helper", action="store_true", help="try safe_numbers.py on the sentences that change")
     parser.add_argument("--go", action="store_true", help="run it, after you have seen the cost")
     parser.add_argument("--out", type=Path, default=ROOT / "private" / "own")
     args = parser.parse_args()
@@ -164,13 +209,17 @@ def main():
         rows = read_sentences(args.file.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         sys.exit(str(error))
-    cost = plan(rows, args.model)
+    cost = plan(rows, args.model, args.language, args.helper)
     print(f"{cost['count']} sentences, {cost['new']} new, up to {2 * cost['new']} API calls, about ₹{cost['cost']:.2f} before GST")
+    if cost["helper"]:
+        print(f"The helper runs only on sentences that change. It could add up to ₹{cost['helper']:.2f}")
     if not args.go:
         return print("Add --go to run it.")
-    results = run(rows, args.model, args.language)
+    results = run(rows, args.model, args.language, args.helper)
     for r in results:
         print(f"{VERDICTS[r['result']].upper()}: {r['given']} | {r['heard']}")
+        if "helped" in r:
+            print(f"   with our helper, {VERDICTS[r['helped']['result']].lower()}: {r['helped']['heard']}")
     print(f"Saved: {save_page(results, args.model, args.language, args.out)}")
 
 

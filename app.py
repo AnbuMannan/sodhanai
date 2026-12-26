@@ -193,11 +193,13 @@ def plan_own(body):
     if model not in ("flash", "v3") or language not in language_test.load_languages():
         raise ValueError("Choose a model and a language")
     text = str(body.get("text", ""))
-    cost = own_test.plan(own_test.read_sentences(text), model)
+    helper = bool(body.get("helper"))
+    cost = own_test.plan(own_test.read_sentences(text), model, language, helper)
     OWN.parent.mkdir(parents=True, exist_ok=True)
     OWN.write_text(text, encoding="utf-8")
     own.clear()
-    own.update(cost, command=["own_test.py", str(OWN), "--model", model, "--language", language, "--out", str(build_app.PREVIEW / "own")])
+    own.update(cost, command=["own_test.py", str(OWN), "--model", model, "--language", language, "--out", str(build_app.PREVIEW / "own"),
+                            *(["--helper"] if helper else [])])
     return cost
 
 

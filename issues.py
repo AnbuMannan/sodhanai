@@ -53,6 +53,12 @@ def build():
     price = find("sarvam-translate", id="money-09")
     clock = find("text_tasks", id="time-03")
 
+    signs_of_money = [r for model in ("flash", "v3") for r in load_results(model) if "₹" in r["spoken_text"]]
+    in_english = sum("ருபீ" in r["heard"] or "ரூபீ" in r["heard"] for r in signs_of_money)
+    written_out = [r for model in ("flash", "v3") for r in load_results(model) if "ரூபாய்" in r["spoken_text"]]
+    kept = sum("ரூபாய்" in r["heard"] for r in written_out)
+    rupees = find("flash", id="money-02")
+
     def takes(case, model="flash"):
         return right([r for r in repeat if r["case_id"] == case and r["model"] == model])
 
@@ -107,6 +113,14 @@ def build():
          "impact": "A listener cannot tell morning from evening.",
          "until": "Write காலை, மதியம், மாலை or இரவு before the time.",
          "request": speech(times["spoken_text"]), "clips": ["flash|datetime-19", "v3|datetime-19"]},
+        {"id": "rupee-sign", "title": "₹ comes back as the English word \"rupees\"", "product": "Bulbul v4 Flash and v3",
+         "given": rupees["spoken_text"], "got": rupees["heard"],
+         "seen": f"In {in_english} of {len(signs_of_money)} clips with a ₹ sign, on both models. When the sentence had ரூபாய் in words, "
+                 f"{kept} of {len(written_out)} came back as ரூபாய். The amounts themselves were mostly right.",
+         "checked": "By transcript only. Nobody has checked this one by ear yet.",
+         "impact": "An English word in the middle of a Tamil sentence sounds less natural.",
+         "until": "Try writing ரூபாய் after the amount instead of ₹ before it.",
+         "request": speech(rupees["spoken_text"]), "clips": ["flash|money-02", "v3|money-02"]},
         {"id": "tidy-up", "title": "The tidy-up step drops a digit", "product": "Dictate",
          "given": tidied[0]["input"], "got": tidied[0]["output"],
          "seen": f"The reply's own transcript field was right ({tidied[0]['transcript']}), but its text field lost a 4. "
@@ -135,7 +149,7 @@ def build():
 
 def markdown():
     lines = ["# Bug reports for the Sarvam team", "",
-             "Eight findings, each with the exact request we sent, so you can try it yourself. Made by `issues.py` from the saved",
+             f"{len(build())} findings, each with the exact request we sent, so you can try it yourself. Made by `issues.py` from the saved",
              "results. Tested on Dec 25, 2026. Speech changes between recordings, so one try may come back right.", "",
              f"[Hear the clips in the app]({SITE}#compare-issues). For uploads, the link gives an MP3 copy. Our test sent the original WAV.", ""]
     for number, issue in enumerate(build(), 1):

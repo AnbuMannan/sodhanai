@@ -1,6 +1,6 @@
 # Bug reports for the Sarvam team
 
-Eight findings, each with the exact request we sent, so you can try it yourself. Made by `issues.py` from the saved
+9 findings, each with the exact request we sent, so you can try it yourself. Made by `issues.py` from the saved
 results. Tested on Dec 25, 2026. Speech changes between recordings, so one try may come back right.
 
 [Hear the clips in the app](https://anbumannan.github.io/sodhanai/app/#compare-issues). For uploads, the link gives an MP3 copy. Our test sent the original WAV.
@@ -106,7 +106,26 @@ curl https://api.sarvam.ai/text-to-speech \
   -d '{"text": "கூட்டம் 10:50 AM முதல் 1:20 PM வரை.", "language_code": "ta-IN", "enable_preprocessing": true, "model": "bulbul:v4-flash", "speaker": "gokul_ta_narration"}'
 ```
 
-## 6. The tidy-up step drops a digit
+## 6. ₹ comes back as the English word "rupees"
+
+| | |
+|---|---|
+| **Product** | Bulbul v4 Flash and v3 |
+| **Given** | வங்கியில் ₹25,50,000 வீட்டுக் கடன் கிடைத்தது. |
+| **Got back** | வங்கியில் 25,50,000 ருபீஸ் வீட்டுக் கடன் கிடைத்தது. |
+| **How often** | In 29 of 38 clips with a ₹ sign, on both models. When the sentence had ரூபாய் in words, 4 of 4 came back as ரூபாய். The amounts themselves were mostly right. |
+| **How we know** | By transcript only. Nobody has checked this one by ear yet. |
+| **Why it matters** | An English word in the middle of a Tamil sentence sounds less natural. |
+| **Until it is fixed** | Try writing ரூபாய் after the amount instead of ₹ before it. |
+
+```bash
+curl https://api.sarvam.ai/text-to-speech \
+  -H "api-subscription-key: $SARVAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "வங்கியில் ₹25,50,000 வீட்டுக் கடன் கிடைத்தது.", "language_code": "ta-IN", "enable_preprocessing": true, "model": "bulbul:v4-flash", "speaker": "gokul_ta_narration"}'
+```
+
+## 7. The tidy-up step drops a digit
 
 | | |
 |---|---|
@@ -126,7 +145,7 @@ curl https://api.sarvam.ai/v2/dictate \
   -F language_code=ta-IN
 ```
 
-## 7. Lakh rupees become million dollars
+## 8. Lakh rupees become million dollars
 
 | | |
 |---|---|
@@ -145,7 +164,7 @@ curl https://api.sarvam.ai/translate \
   -d '{"input": "கட்டிடத்தை ₹12.5 லட்சத்துக்கு வாங்கினார்.", "source_language_code": "ta-IN", "target_language_code": "en-IN", "model": "sarvam-translate:v1", "mode": "formal"}'
 ```
 
-## 8. ஏழேகால் (7:15) is read as 7:45
+## 9. ஏழேகால் (7:15) is read as 7:45
 
 | | |
 |---|---|
