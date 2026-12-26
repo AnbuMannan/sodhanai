@@ -152,11 +152,18 @@ def page_data(out):
                 "after": sum(r["result"] == "pass" for r in versions), "total": len(versions)}
     products = [summarise_product(p, out) for p in PRODUCTS]
     tasks = load_results("text_tasks")
-    return {"models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
+    return {"ta": tamil_wording(out), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
             "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks),
                           "misses": [{k: t[k] for k in ("message", "question", "answer", "reply")} for t in tasks if t["result"] != "pass"]}}
+
+
+def tamil_wording(out):
+    """tamil.json is the approved wording. A draft in private/ shows only in the preview."""
+    draft = ROOT / "private" / "tamil.json"
+    path = draft if out != PUBLIC and draft.exists() else ROOT / "tamil.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
 def build(out):

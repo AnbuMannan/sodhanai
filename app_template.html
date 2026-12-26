@@ -144,8 +144,12 @@ const HEARD = { ...LABELS, right:"The voice is right" };
 const CHOICES = () => S.queue === "safe" ? { right:"The voice is right", speech:"The voice is wrong", unsure:"Unsure" } : LABELS;
 const QUEUES = { case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice", safe:"Helper clips" };
 const COMPARE = { fix:"The fix", issues:"Bug reports", repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
-const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", guess:"", test:"", day:"" };
+const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", guess:"", lang:"en", test:"", day:"" };
 
+// Try it and Tips can also be read in Tamil. D.ta maps each English line to its Tamil wording.
+const inTamil = () => Boolean(D.ta) && S.lang === "ta" && ["try", "tips"].includes(S.page);
+const T = (text, ...values) => (inTamil() && D.ta[text] || text).replace(/\{(\d)\}/g, (_, i) => values[i]);
+const languageSwitch = () => D.ta ? `<div class="row" role="group" aria-label="Page language / பக்க மொழி">${[["ta", "தமிழ்"], ["en", "English"]].map(([k, name]) => `<button class="chip" lang="${k}" data-lang="${k}" aria-pressed="${S.lang === k}">${name}</button>`).join("")}</div>` : "";
 const clip = () => D.clips[S.clip];
 const cases = model => Object.entries(D.clips).filter(([, c]) => c.k === "case" && c.m === model);
 const queue = () => Object.keys(D.clips).filter(k => D.clips[k].k === S.queue && (S.queue !== "case" || D.clips[k].r === "fail"));
@@ -163,8 +167,8 @@ const player = c => `<div class="row" style="flex-wrap:nowrap"><button class="pl
   <div class="wave" id="wave" aria-hidden="true">${[...c.w].map(h => `<i style="height:${8 + h * 10}%"></i>`).join("")}</div></div>`;
 
 function compareText(c) {
-  const wrong = c.r === "fail", speaker = c.m === "human" ? "A person read" : c.m === "dubbing" ? "The Tamil clip said" : `${voice(c) || "Bulbul"} was given`;
-  const hearing = c.m === "dubbing" ? "Saaras heard in the English dub" : "Saaras listened and wrote";
+  const wrong = c.r === "fail", speaker = c.m === "human" ? "A person read" : c.m === "dubbing" ? "The Tamil clip said" : T("{0} was given", voice(c) || "Bulbul");
+  const hearing = c.m === "dubbing" ? "Saaras heard in the English dub" : T("Saaras listened and wrote");
   if (!c.d) return `<p class="who">${speaker}</p><p class="said" lang="${lang(c)}">${esc(c.e)}</p>
     <p class="who">${hearing}</p><p class="said ${wrong ? "x" : ""}" lang="${c.m === "dubbing" ? "en" : lang(c)}">${esc(c.h)}</p>`;
   const a = c.e.replace(/\D/g, ""), b = c.h.replace(/\D/g, "");
@@ -173,16 +177,16 @@ function compareText(c) {
   while (end < Math.min(a.length, b.length) - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
   const boxes = (t, mark) => `<div class="digits" role="img" aria-label="${[...t].join(" ")}">${[...t].map((d, i) => `<i class="${mark && i >= start && i < t.length - end ? "x" : ""}">${d}</i>`).join("")}</div>`;
   const gap = b.length - a.length;
-  return `<p class="who">${speaker} <span>${a.length} digits</span></p>${boxes(a)}
-    <p class="who">${hearing} <span>${b.length} digits</span>${gap ? `, <strong style="color:var(--fail)">${Math.abs(gap)} too ${gap > 0 ? "many" : "few"}</strong>` : ""}</p>${boxes(b, a !== b)}`;
+  return `<p class="who">${speaker} <span>${T("{0} digits", a.length)}</span></p>${boxes(a)}
+    <p class="who">${hearing} <span>${T("{0} digits", b.length)}</span>${gap ? `, <strong style="color:var(--fail)">${T(gap > 0 ? "{0} too many" : "{0} too few", Math.abs(gap))}</strong>` : ""}</p>${boxes(b, a !== b)}`;
 }
 
 function clipPanel(other = "") {
   const c = clip();
-  return `<div class="panel sticky" id="panel"><div class="row spread"><h2>${esc(c.c)}</h2><span class="small muted">${esc(voice(c))}</span></div>
+  return `<div class="panel sticky" id="panel"><div class="row spread"><h2>${esc(T(c.c))}</h2><span class="small muted">${esc(voice(c))}</span></div>
     ${player(c)}${compareText(c)}
-    <p class="row"><i class="mark key ${c.r}" aria-hidden="true"></i><strong>${RESULT[c.r]}</strong></p>
-    ${c.l || c.n ? `<p>${c.l ? `Checked by ear: <strong>${HEARD[c.l]}</strong>` : ""}${c.n ? `<br><span class="small">${esc(c.n)}</span>` : ""}</p>` : `<p class="small muted">${c.r === "fail" ? "Not checked by ear. The mistake can come from the voice or from Saaras." : "Passes were not checked by ear."}</p>`}${other}</div>`;
+    <p class="row"><i class="mark key ${c.r}" aria-hidden="true"></i><strong>${T(RESULT[c.r])}</strong></p>
+    ${c.l || c.n ? `<p>${c.l ? `${T("Checked by ear:")} <strong>${T(HEARD[c.l])}</strong>` : ""}${c.n ? `<br><span class="small">${esc(c.n)}</span>` : ""}</p>` : `<p class="small muted">${c.r === "fail" ? T("Not checked by ear. The mistake can come from the voice or from Saaras.") : T("Passes were not checked by ear.")}</p>`}${other}</div>`;
 }
 
 // ---------- Try it: the same rules as safe_numbers.py, in the browser ----------
@@ -208,23 +212,23 @@ function digitGroups(number) {
 function checkText(text) {
   const language = SCRIPTS.find(([script]) => script.test(text))?.[1], tamil = language === "ta-IN", found = [];
   const better = tamil ? rewrite(text) : text, numbers = [...text.matchAll(LONG)].map(m => m[0]);
-  if (tamil && /(?<!\d)[¼½¾]/.test(text)) found.push(["A fraction sign", "Bulbul skipped ¾ in all 6 recordings. Written as முக்கால், it was right in all 6.", "#compare-workaround"]);
-  if (tamil && /\d{1,2}:\d\d ?(AM|PM)\b/i.test(text)) found.push(["AM or PM", "Neither reached the transcript in our 6 recordings. With காலை and மதியம், all 6 were right.", "#compare-workaround"]);
-  for (const n of numbers) found.push([`A long number: ${n}`, `Speak it in ${digitGroups(n).length} short pieces and check each one: ${digitGroups(n).join(" | ")}`, "#compare-fix"]);
-  if (/₹\s?[\d,]{11,}/.test(text)) found.push(["A large amount", "₹10,05,00,050 came back as ₹10,05,50,000, even from a human voice. Listen to amounts this long before you use them.", "#compare-human"]);
-  if (/(?<![\d.])\d+\.\d+\.\d+(?![\d.])/.test(text)) found.push(["A version number", "Use Saaras’s verbatim mode to check it. That took 4.10.2 from 1 of 10 right to 10 of 10.", "#tips"]);
-  if (!language && (text.match(/[A-Za-z]{2,}/g) || []).length > 2) found.push(["Only English letters", "If this is Tamil, write the Tamil words in Tamil script. That passed more often in our test. For English, ignore this.", "#tips"]);
+  if (tamil && /(?<!\d)[¼½¾]/.test(text)) found.push([T("A fraction sign"), T("Bulbul skipped ¾ in all 6 recordings. Written as முக்கால், it was right in all 6."), "#compare-workaround"]);
+  if (tamil && /\d{1,2}:\d\d ?(AM|PM)\b/i.test(text)) found.push([T("AM or PM"), T("Neither reached the transcript in our 6 recordings. With காலை and மதியம், all 6 were right."), "#compare-workaround"]);
+  for (const n of numbers) found.push([T("A long number: {0}", n), T("Speak it in {0} short pieces and check each one: {1}", digitGroups(n).length, digitGroups(n).join(" | ")), "#compare-fix"]);
+  if (/₹\s?[\d,]{11,}/.test(text)) found.push([T("A large amount"), T("₹10,05,00,050 came back as ₹10,05,50,000, even from a human voice. Listen to amounts this long before you use them."), "#compare-human"]);
+  if (/(?<![\d.])\d+\.\d+\.\d+(?![\d.])/.test(text)) found.push([T("A version number"), T("Use Saaras’s verbatim mode to check it. That took 4.10.2 from 1 of 10 right to 10 of 10."), "#tips"]);
+  if (!language && (text.match(/[A-Za-z]{2,}/g) || []).length > 2) found.push([T("Only English letters"), T("If this is Tamil, write the Tamil words in Tamil script. That passed more often in our test. For English, ignore this."), "#tips"]);
   return { language, better, found, numbers };
 }
 function checkResult() {
   const text = S.text.trim();
-  if (!text) return `<h2>Your result</h2><p>Type a sentence, or press an example.</p>`;
+  if (!text) return `<h2>${T("Your result")}</h2><p>${T("Type a sentence, or press an example.")}</p>`;
   const r = checkText(text), code = `from safe_numbers import speak_safely\n\naudio, groups = speak_safely(${JSON.stringify(text)}${r.language && r.language !== "ta-IN" ? `, language="${r.language}"` : ""})`;
-  if (!r.found.length) return `<h2>Nothing risky found</h2><p>Your sentence has none of the patterns that went wrong in our tests. That is a good sign, not a guarantee, so still listen once.</p>`;
-  return `<h2>${r.found.length} ${r.found.length === 1 ? "thing" : "things"} to watch</h2>
-    ${r.better !== text ? `<p class="who">Send this to Bulbul instead</p><p class="said" id="better" lang="ta">${esc(r.better)}</p><button class="btn" data-code="better">Copy text</button>` : ""}
-    ${r.found.map(([name, why, link]) => `<div class="found"><h3>${esc(name)}</h3><p>${esc(why)}</p><a href="${link}">Hear or see our test</a></div>`).join("")}
-    ${r.numbers.length ? `<p class="who">Let our helper do it</p><div class="code"><pre id="code-mine" tabindex="0">${esc(code)}</pre><button class="btn" data-code="code-mine">Copy code</button></div>${r.language && r.language !== "ta-IN" ? `<p class="small muted">In nine languages besides Tamil, every group was right in ${Object.values(D.fixLanguages).flat().filter(x => x.ok).length} of ${Object.values(D.fixLanguages).flat().length} helper clips, by transcript.</p>` : ""}` : ""}`;
+  if (!r.found.length) return `<h2>${T("Nothing risky found")}</h2><p>${T("Your sentence has none of the patterns that went wrong in our tests. That is a good sign, not a guarantee, so still listen once.")}</p>`;
+  return `<h2>${T(r.found.length === 1 ? "{0} thing to watch" : "{0} things to watch", r.found.length)}</h2>
+    ${r.better !== text ? `<p class="who">${T("Send this to Bulbul instead")}</p><p class="said" id="better" lang="ta">${esc(r.better)}</p><button class="btn" data-code="better">${T("Copy text")}</button>` : ""}
+    ${r.found.map(([name, why, link]) => `<div class="found"><h3>${esc(name)}</h3><p>${esc(why)}</p><a href="${link}">${T("Hear or see our test")}</a></div>`).join("")}
+    ${r.numbers.length ? `<p class="who">${T("Let our helper do it")}</p><div class="code"><pre id="code-mine" tabindex="0">${esc(code)}</pre><button class="btn" data-code="code-mine">${T("Copy code")}</button></div>${r.language && r.language !== "ta-IN" ? `<p class="small muted">${T("In nine languages besides Tamil, every group was right in {0} of {1} helper clips, by transcript.", Object.values(D.fixLanguages).flat().filter(x => x.ok).length, Object.values(D.fixLanguages).flat().length)}</p>` : ""}` : ""}`;
 }
 
 // ---------- Pages ----------
@@ -280,43 +284,43 @@ const PAGES = {
   },
 
   try() {
-    return `<div class="two"><div class="stack"><h1>Will your sentence be spoken correctly?</h1><p class="text">Paste a sentence you plan to send to Bulbul. We look for the patterns that went wrong in our tests, and suggest a safer way to write it.</p>
-      <label class="who" for="mine">Your sentence</label><textarea id="mine" maxlength="500" placeholder="உங்கள் கணக்கு எண் 1111 2222 3333 4444.">${esc(S.text)}</textarea>
-      <div class="row">${EXAMPLES.map(([name], i) => `<button class="chip" data-example="${i}">${name}</button>`).join("")}</div>
-      <p class="small muted text">This runs in your browser. Your text is not sent or saved, and no Sarvam credits are used. It checks the writing, not the sound.</p></div>
+    return `<div class="two"><div class="stack">${languageSwitch()}<h1>${T("Will your sentence be spoken correctly?")}</h1><p class="text">${T("Paste a sentence you plan to send to Bulbul. We look for the patterns that went wrong in our tests, and suggest a safer way to write it.")}</p>
+      <label class="who" for="mine">${T("Your sentence")}</label><textarea id="mine" maxlength="500" placeholder="உங்கள் கணக்கு எண் 1111 2222 3333 4444.">${esc(S.text)}</textarea>
+      <div class="row">${EXAMPLES.map(([name], i) => `<button class="chip" data-example="${i}">${T(name)}</button>`).join("")}</div>
+      <p class="small muted text">${T("This runs in your browser. Your text is not sent or saved, and no Sarvam credits are used. It checks the writing, not the sound.")}</p></div>
       <div class="panel sticky" id="result" aria-live="polite">${checkResult()}</div></div>`;
   },
 
   tips() {
-    const score = keys => `${keys.filter(k => D.clips[k].r === "pass").length} of ${keys.length}`;
+    const score = keys => T("{0} of {1}", keys.filter(k => D.clips[k].r === "pass").length, keys.length);
     const both = end => Object.keys(D.models).flatMap(m => Object.keys(D.clips).filter(k => k.startsWith(`${m}|tanglish-`) && k.endsWith(end) && D.clips[k.replace(end, end === "-roman" ? "-mixed" : "-roman")]));
     const words = [D.workaround["¾"], D.workaround["10:50 AM, 1:20 PM"]], signs = words.flatMap(w => w.digits), spoken = words.flatMap(w => w.words);
     const plain = D.fix.flatMap(f => [...f.before.flash, ...f.before.v3]), grouped = D.fix.flatMap(f => [...f.flash, ...f.v3]);
     const roman = both("-roman"), mixed = both("-mixed");
-    const product = name => { const p = D.products.find(x => x.name.includes(name)); return `${p.passed} of ${p.total}`; };
+    const product = name => { const p = D.products.find(x => x.name.includes(name)); return T("{0} of {1}", p.passed, p.total); };
     const same = Object.keys(D.clips).filter(k => D.clips[k].k === "language" && /-(date|loan)$/.test(k));
-    const listen = (a, b) => `<div class="row"><button class="btn line" data-clip="${a}">Hear it before</button><button class="btn line" data-clip="${b}">Hear it after</button></div>`;
-    const code = (id, text) => `<div class="code"><pre id="${id}" tabindex="0">${esc(text)}</pre><button class="btn" data-code="${id}">Copy code</button></div>`;
-    const swap = (from, to) => `<dl class="swap" lang="ta"><dt lang="en">Instead of</dt><dd>${from}</dd><dt lang="en">Write</dt><dd class="use">${to}</dd></dl>`;
+    const listen = (a, b) => `<div class="row"><button class="btn line" data-clip="${a}">${T("Hear it before")}</button><button class="btn line" data-clip="${b}">${T("Hear it after")}</button></div>`;
+    const code = (id, text) => `<div class="code"><pre id="${id}" tabindex="0">${esc(text)}</pre><button class="btn" data-code="${id}">${T("Copy code")}</button></div>`;
+    const swap = (from, to) => `<dl class="swap"><dt>${T("Instead of")}</dt><dd lang="ta">${from}</dd><dt>${T("Write")}</dt><dd class="use" lang="ta">${to}</dd></dl>`;
     const tips = [
-      ["Write fractions and times in Tamil words", `${swap("¾ பங்கு", "முக்கால் பங்கு")}${swap("10:50 AM முதல் 1:20 PM", "காலை 10:50 முதல் மதியம் 1:20")}
-        <p>In words, ${score(spoken)} recordings came back right. With the signs, ${score(signs)} did. Our helper makes this change for you.</p>${listen(signs[0], spoken[0])}
+      [T("Write fractions and times in Tamil words"), `${swap("¾ பங்கு", "முக்கால் பங்கு")}${swap("10:50 AM முதல் 1:20 PM", "காலை 10:50 முதல் மதியம் 1:20")}
+        <p>${T("In words, {0} recordings came back right. With the signs, {1} did. Our helper makes this change for you.", score(spoken), score(signs))}</p>${listen(signs[0], spoken[0])}
         ${code("code-words", 'from safe_numbers import rewrite\n\nprint(rewrite("கூட்டம் 10:50 AM முதல் 1:20 PM வரை."))\n# கூட்டம் காலை 10:50 முதல் மதியம் 1:20 வரை.')}`],
-      ["Speak long numbers in small groups", `<p>For account, card and phone numbers, speak up to four digits at a time, check each group with Saaras, then join the audio. Whole clips that came back right went from ${score(plain)} to ${score(grouped)}. Long runs of zeros still need a check by ear.</p>
+      [T("Speak long numbers in small groups"), `<p>${T("For account, card and phone numbers, speak up to four digits at a time, check each group with Saaras, then join the audio. Whole clips that came back right went from {0} to {1}. Long runs of zeros still need a check by ear.", score(plain), score(grouped))}</p>
         ${listen(D.fix[0].before.flash[0], D.fix[0].flash[0])}
         ${code("code-groups", 'from safe_numbers import speak_safely\n\naudio, groups = speak_safely("கணக்கு எண் 1111 2222 3333 4444.")\nif all(g["ok"] for g in groups):\n    print("Ready to use:", audio)')}
-        <p><a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">Get safe_numbers.py</a> or <a href="#compare-fix">see every result</a></p>`],
-      ["Ask Saaras for the exact words when they matter", `<p>Saaras’s verbatim mode writes what was said without tidying it. The version number 4.10.2 went from ${D.verbatim.before} of ${D.verbatim.total} right to ${D.verbatim.after} of ${D.verbatim.total}. It also kept casual Tamil such as <span lang="ta">சாப்டியா</span>, in the one human clip we tried. Numbers come back as words, so turn them into digits yourself.</p>
+        <p><a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">${T("Get safe_numbers.py")}</a> ${T("or")} <a href="#compare-fix">${T("see every result")}</a></p>`],
+      [T("Ask Saaras for the exact words when they matter"), `<p>${T("Saaras’s verbatim mode writes what was said without tidying it. The version number 4.10.2 went from {0} right to {1}. It also kept casual Tamil such as சாப்டியா, in the one human clip we tried. Numbers come back as words, so turn them into digits yourself.", T("{0} of {1}", D.verbatim.before, D.verbatim.total), T("{0} of {1}", D.verbatim.after, D.verbatim.total))}</p>
         ${code("code-verbatim", 'import requests\n\nreply = requests.post(\n    "https://api.sarvam.ai/speech-to-text",\n    headers={"api-subscription-key": key},\n    data={"model": "saaras:v4", "mode": "verbatim", "language_code": "ta-IN"},\n    files={"file": ("clip.wav", open("clip.wav", "rb"), "audio/wav")},\n)\nprint(reply.json()["transcript"])')}`],
-      ["Keep Tamil words in Tamil script", `${swap(esc(D.clips["v3|tanglish-02-roman"].e), esc(D.clips["v3|tanglish-02-mixed"].e))}
-        <p>English words can stay in English. Across both Bulbul models, ${score(mixed)} lines came back right this way, and ${score(roman)} when everything was in English letters. If your users type in English letters, Sarvam’s Transliteration can convert the text first.</p>${listen("v3|tanglish-02-roman", "v3|tanglish-02-mixed")}`],
-      ["Compare the numbers after translating", `<p>Sarvam Translate kept every fact in ${product("Sarvam Translate")} sentences and Mayura in ${product("Mayura")}. That is a good start. Before you send a translation, check that each amount, date and place still matches the original.</p>`],
+      [T("Keep Tamil words in Tamil script"), `${swap(esc(D.clips["v3|tanglish-02-roman"].e), esc(D.clips["v3|tanglish-02-mixed"].e))}
+        <p>${T("English words can stay in English. Across both Bulbul models, {0} lines came back right this way, and {1} when everything was in English letters. If your users type in English letters, Sarvam’s Transliteration can convert the text first.", score(mixed), score(roman))}</p>${listen("v3|tanglish-02-roman", "v3|tanglish-02-mixed")}`],
+      [T("Compare the numbers after translating"), `<p>${T("Sarvam Translate kept every fact in {0} sentences and Mayura in {1}. That is a good start. Before you send a translation, check that each amount, date and place still matches the original.", product("Sarvam Translate"), product("Mayura"))}</p>`],
     ];
     if (![signs[0], spoken[0], D.fix[0].before.flash[0], D.fix[0].flash[0], "v3|tanglish-02-roman", "v3|tanglish-02-mixed"].includes(S.clip)) S.clip = spoken[0];
-    return `<div class="two"><div class="stack loose"><div class="stack"><h1>Five tips for building with Sarvam in Tamil</h1><p class="text">Each tip comes from our saved tests. Copy the code, or press a button to hear the difference.</p></div>
+    return `<div class="two"><div class="stack loose"><div class="stack">${languageSwitch()}<h1>${T("Five tips for building with Sarvam in Tamil")}</h1><p class="text">${T("Each tip comes from our saved tests. Copy the code, or press a button to hear the difference.")}</p></div>
       ${tips.map(([title, body], i) => `<section class="tip text"><h2>${i + 1}. ${title}</h2>${body}</section>`).join("")}
-      <section class="tip text"><h2>What already works well</h2><ul class="stack"><li>A date and ₹25,50,000 came back right in ${score(same)} clips, across ten Indian languages.</li><li>Tamil place names passed in ${score(cases("flash").filter(([, c]) => c.c === "Place names").map(([k]) => k))} sentences on v4 Flash.</li><li>Document AI read ${product("Document AI")} printed Tamil lines exactly, blurred pages included.</li></ul></section>
-      <p class="muted text small">These are small tests, scored from transcripts. Most of these clips were not checked by ear, so try each tip on your own text too.</p></div>${clipPanel()}</div>`;
+      <section class="tip text"><h2>${T("What already works well")}</h2><ul class="stack"><li>${T("A date and ₹25,50,000 came back right in {0} clips, across ten Indian languages.", score(same))}</li><li>${T("Tamil place names passed in {0} sentences on v4 Flash.", score(cases("flash").filter(([, c]) => c.c === "Place names").map(([k]) => k)))}</li><li>${T("Document AI read {0} printed Tamil lines exactly, blurred pages included.", product("Document AI"))}</li></ul></section>
+      <p class="muted text small">${T("These are small tests, scored from transcripts. Most of these clips were not checked by ear, so try each tip on your own text too.")}</p></div>${clipPanel()}</div>`;
   },
 
   compare() {
@@ -428,8 +432,9 @@ const signature = el => el && el !== document.body ? el.id || JSON.stringify(el.
 function draw() {
   const focus = signature(document.activeElement), log = $("#log")?.scrollTop;
   const html = PAGES[S.page]();
-  $("#nav").innerHTML = Object.entries(NAV).filter(([k]) => local || k !== "share").map(([k, t]) => `<a href="#${k}" ${S.page === k ? 'aria-current="page"' : ""}>${t}</a>`).join("");
+  $("#nav").innerHTML = Object.entries(NAV).filter(([k]) => local || k !== "share").map(([k, t]) => `<a href="#${k}" ${S.page === k ? 'aria-current="page"' : ""} ${inTamil() ? 'lang="ta"' : ""}>${T(t)}</a>`).join("");
   $("#page").innerHTML = html;
+  $("#page").lang = inTamil() ? "ta" : "en";
   for (const group of document.querySelectorAll(".cells")) {  // one Tab stop per row, arrows move inside it
     const all = [...group.children], on = all.find(b => b.ariaPressed === "true") || all[0];
     all.forEach(b => b.tabIndex = b === on ? 0 : -1);
@@ -521,6 +526,7 @@ document.addEventListener("click", event => {
   if ("save" in d) return attempt(async () => { const c = clip(), label = S.guess || c.l, note = $("#note").value.trim(); await api("label", { model:c.m, id:c.id, label, note }); c.l = label; c.n = note; step(1); });
   if (d.run) { const t = local.tests.find(x => x.id === S.test); if (d.run === "try") return ask("Try 5 items?", "This uses a small amount of credit if they are not saved yet.", "Try 5", () => start("try")); return t.new ? ask("Run all?", `${t.name}: ${t.new} new, about ₹${t.cost.toFixed(2)} before GST from your Sarvam credits.`, "Run all", () => start("go")) : attempt(() => start("go")); }
   if ("stop" in d) return attempt(() => api("stop", {}));
+  if (d.lang) { S.lang = d.lang; try { localStorage.setItem("sodhanai-lang", d.lang); } catch {} return draw(); }
   if (d.example) { S.text = EXAMPLES[d.example][1]; return draw(); }
   if (d.code) return attempt(async () => { await navigator.clipboard.writeText($(`#${d.code}`).textContent); el.textContent = "Copied"; });
   if (d.copy) return attempt(async () => { await navigator.clipboard.writeText(Object.values(local.posts).flat().find(p => p.id === d.copy).text); el.textContent = "Copied"; });
@@ -546,12 +552,13 @@ document.addEventListener("keydown", event => {
 
 function route() {
   const [page, tab] = location.hash.slice(1).split("-");
-  S.page = NAV[page] ? page : "sheet"; if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
+  S.page = NAV[page] ? page : "sheet"; if (["ta", "en"].includes(tab)) S.lang = tab; if (COMPARE[tab]) S.compare = tab; if (page === "listen" && QUEUES[tab]) S.queue = tab;
   S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
 }
 addEventListener("hashchange", () => { route(); $("#page").focus({ preventScroll:true }); });
 
 (async () => {
+  try { S.lang = localStorage.getItem("sodhanai-lang") === "ta" ? "ta" : "en"; } catch {}
   route();
   if (!["localhost", "127.0.0.1"].includes(location.hostname)) return;
   try { await refresh(); } catch { return; }  // opened by a plain web server: stay in public view

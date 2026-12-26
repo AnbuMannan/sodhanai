@@ -6,6 +6,7 @@
 2. Every failed Tamil sentence has been labelled by a listener.
 3. Every clip on the public pages exists.
 4. ISSUES.md matches the saved results.
+5. The Tamil wording matches the English lines on the page.
 """
 import json
 import re
@@ -61,6 +62,14 @@ print(f"{clips} clips on the public pages checked")
 
 if (ROOT / "ISSUES.md").read_text(encoding="utf-8") != issues.markdown():
     problems.append("ISSUES.md is out of date. Run python issues.py")
+
+template = (ROOT / "app_template.html").read_text(encoding="utf-8")
+labels_from_data = {f"{name}{end}" for name in ("Bulbul v4 Flash",) for end in (", as digits or signs", ", in words", ", take 2", " with the helper, run 1")}
+for english, tamil in json.loads((ROOT / "tamil.json").read_text(encoding="utf-8")).items():
+    if english not in template and english not in labels_from_data and english != "Tanglish":
+        problems.append(f"tamil.json: this line is no longer on the page: {english}")
+    if sorted(re.findall(r"{\d}", english)) != sorted(re.findall(r"{\d}", tamil)):
+        problems.append(f"tamil.json: the gaps differ in: {english}")
 
 print("\n".join(problems) or "All consistent")
 sys.exit(bool(problems))
