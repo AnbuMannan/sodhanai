@@ -27,7 +27,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed |
 | **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it |
 | **For developers** | [Check a sentence](https://anbumannan.github.io/sodhanai/app/#try) or [compare what came back](https://anbumannan.github.io/sodhanai/app/#try-back), free in the browser. [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and an [installable helper](#what-you-can-use-today) |
-| **In Tamil too** | [Start, Try it and Tips](https://anbumannan.github.io/sodhanai/app/#start-ta) can be read in Tamil |
+| **In Tamil too** | [Start, Try it, Tips](https://anbumannan.github.io/sodhanai/app/#start-ta) and the [blind test](https://anbumannan.github.io/sodhanai/app/#listen-blind-ta) can be read in Tamil |
 | **Every result** | [Results in detail](RESULTS.md) |
 
 ## How it works
@@ -182,7 +182,7 @@ To run any other test, see [every test and its command](RESULTS.md#run-every-tes
 
 ## Help us listen
 
-Speak Tamil? [Take the blind test](https://anbumannan.github.io/sodhanai/app/#listen-blind): 40 clips of hard numbers, half with our
+Speak Tamil? [Take the blind test](https://anbumannan.github.io/sodhanai/app/#listen-blind) ([in Tamil](https://anbumannan.github.io/sodhanai/app/#listen-blind-ta)): 40 clips of hard numbers, half with our
 helper and half without. It says which was which only at the end. Count the digits, press **Copy my answers**, and paste them in a
 [new issue](https://github.com/AnbuMannan/sodhanai/issues/new?title=Blind%20listening%20test). One person has done all the listening
 so far, so a second pair of ears would make the results stronger.
