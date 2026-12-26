@@ -143,7 +143,7 @@ const LABELS = { speech:"Bulbul spoke it wrong", transcript:"Saaras wrote it wro
 const HEARD = { ...LABELS, right:"The voice is right" };
 const CHOICES = () => S.queue === "safe" ? { right:"The voice is right", speech:"The voice is wrong", unsure:"Unsure" } : LABELS;
 const QUEUES = { case:"The 67 failures", repeat:"Repeat takes", language:"Language clips", dubbing:"Dubbed clips", human:"Human voice", safe:"Helper clips" };
-const COMPARE = { fix:"The fix", repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
+const COMPARE = { fix:"The fix", issues:"Bug reports", repeats:"Repeats", languages:"Languages", products:"Products", questions:"Sarvam 105B", human:"Human voice", workaround:"Workaround", agent:"Voice Agent" };
 const S = { page:"sheet", model:"flash", clip:"flash|digits-23", cause:"", all:false, compare:"fix", queue:"case", text:"", guess:"", test:"", day:"" };
 
 const clip = () => D.clips[S.clip];
@@ -257,7 +257,7 @@ const PAGES = {
       ["The ¾ sign", "Both Bulbul models skip it without a sound. Write முக்கால் in words for now."],
       ["Dictate’s tidy-up step", "It heard 1111 2222 3333 4444 correctly, then dropped one 4 while tidying."],
       ["Amounts and names in translation", "Sarvam Translate turned ₹12.5 லட்சம் into $1.25 million. Mayura replaced Virudhachalam with Virudhunagar."],
-    ].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h3>${t}</h3><p class="muted">${x}</p></div></li>`).join("")}</ol></section>
+    ].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h3>${t}</h3><p class="muted">${x}</p></div></li>`).join("")}</ol><p><a href="#compare-issues">Working at Sarvam? See the bug reports with exact requests</a></p></section>
     <section class="stack"><h2>Who got it wrong?</h2><p class="muted text">One Tamil speaker listened to every failure on both models.</p><div class="text"><table><thead><tr><th scope="col">Checked by ear</th>${Object.values(D.models).map(m => `<th scope="col">${m}</th>`).join("")}</tr></thead><tbody>
       ${Object.entries(LABELS).map(([k, t]) => `<tr><th scope="row">${t}</th>${Object.keys(D.models).map(m => `<td>${cases(m).filter(([, c]) => c.r === "fail" && c.l === k).length}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
       <div class="row"><button class="btn line" data-csv>Download results (CSV)</button><button class="btn line" data-print>Print or save as PDF</button></div></section>`;
@@ -324,6 +324,15 @@ const PAGES = {
     const panel = first => { if (!first.includes(S.clip)) S.clip = first.find(k => D.clips[k]?.r === "fail") || first[0]; };
     const ear = `<p class="muted text">Scored from transcripts, not by ear, so a miss can come from Bulbul or from Saaras.</p>`;
     const C = {
+      issues() {
+        panel(D.issues.flatMap(x => x.clips));
+        return `<div class="two"><div class="stack loose"><div class="stack"><h1>${D.issues.length} bug reports for the Sarvam team</h1><p class="text">Each one has the exact request we sent, so you can try it yourself. Speech changes between recordings, so one try may come back right.</p>
+          <p class="text"><a href="https://github.com/AnbuMannan/sodhanai/blob/main/ISSUES.md">All reports on one page, to copy or share</a></p></div>
+          ${D.issues.map((x, i) => `<section class="tip text"><h2>${i + 1}. ${esc(x.title)}</h2><p class="who">${esc(x.product)}</p>
+            <dl class="miss" style="padding-top:0"><dt>Given</dt><dd lang="ta">${esc(x.given)}</dd><dt>Got back</dt><dd lang="ta"><strong>${esc(x.got)}</strong></dd><dt>How often</dt><dd>${esc(x.seen)}</dd><dt>How we know</dt><dd>${esc(x.checked)}</dd><dt>Effect</dt><dd>${esc(x.impact)}</dd><dt>For now</dt><dd>${esc(x.until)}</dd></dl>
+            ${x.clips.length ? `<div class="row"><span>Hear it</span><div class="takes">${x.clips.map(k => mark(k)).join("")}</div></div>` : ""}
+            <details><summary style="grid-template-columns:1fr;color:var(--pen);text-decoration:underline;min-height:44px">Show the exact request</summary><div class="code" style="padding-top:8px"><pre id="code-${x.id}" tabindex="0">${esc(x.request)}</pre><button class="btn" data-code="code-${x.id}">Copy request</button></div></details></section>`).join("")}
+          <p class="small muted text">For requests that upload a clip, the link gives an MP3 copy. Our test sent the original WAV.</p></div>${clipPanel()}</div>`; },
       fix() {
         const all = Object.values(D.fixLanguages).flat();
         panel([...D.fix.flatMap(r => [...r.flash, ...r.v3, ...r.before.flash, ...r.before.v3]), ...all.flatMap(x => [x.after, x.before])]);
@@ -404,7 +413,7 @@ const PAGES = {
       ["Listen and decide", "Count the digits yourself, choose who made the mistake, then see what our listener chose."],
       ["Try it", "Paste your own sentence and see which parts are risky, with a safer way to write it."],
       ["Tips", "Five ways to get better results from Bulbul and Saaras in Tamil, with code to copy."],
-      ["Compare", "The fix, repeats, ten languages, more products, Sarvam 105B, a human voice, and workarounds."],
+      ["Compare", "The fix, bug reports, repeats, ten languages, more products, Sarvam 105B, a human voice, and workarounds."],
       ["Run a test", "On your own computer only. Try 5 first, check the cost, then run all. Saved answers are free."],
       ["Share", "On your own computer only. Copy a post, tick off points and export the report."]].map(([t, x], i) => `<li><b class="n">${i + 1}</b><div><h3>${t}</h3><p class="muted">${x}</p></div></li>`).join("")}</ol>
     <div class="panel"><h2>Words we use</h2><p><strong>Pass:</strong> the key fact came back right. It does not prove perfect audio, because Saaras may correct a small slip.</p><p><strong>Sounds alike:</strong> the spelling differs, but everyday Tamil sounds the same.</p><p><strong>Fail:</strong> a number, word or place changed.</p><p><strong>Unsure:</strong> the listener could not tell which side went wrong.</p>
@@ -438,7 +447,7 @@ function choose(key, listen) {
   draw();
   $("#live").textContent = `${RESULT[c.r]}. ${c.c}`;
   if (listen) play();
-  if (innerWidth <= 1000 && listen && S.page !== "tips") $("#panel")?.scrollIntoView({ block:"nearest" });
+  if (innerWidth <= 1000 && listen && S.page !== "tips" && !(S.page === "compare" && S.compare === "issues")) $("#panel")?.scrollIntoView({ block:"nearest" });
 }
 
 const audio = $("#audio");

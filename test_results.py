@@ -5,11 +5,13 @@
 1. Every saved score still matches what the checker says today.
 2. Every failed Tamil sentence has been labelled by a listener.
 3. Every clip on the public pages exists.
+4. ISSUES.md matches the saved results.
 """
 import json
 import re
 import sys
 
+import issues
 from build_report import load_labels, load_results
 from language_test import is_right, load_languages
 from normaliser import judge
@@ -56,6 +58,9 @@ for page in ("docs/index.html", "docs/app/index.html"):
         if not (folder / clip).exists():
             problems.append(f"{page}: {clip} is missing")
 print(f"{clips} clips on the public pages checked")
+
+if (ROOT / "ISSUES.md").read_text(encoding="utf-8") != issues.markdown():
+    problems.append("ISSUES.md is out of date. Run python issues.py")
 
 print("\n".join(problems) or "All consistent")
 sys.exit(bool(problems))

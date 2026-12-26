@@ -24,6 +24,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | **Checked by ear** | All 67 failures from Bulbul v4 Flash and v3 |
 | **10 languages** | Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia |
 | **10 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents ([where each is used](#ten-sarvam-products)) |
+| **For the Sarvam team** | [Eight bug reports](ISSUES.md), each with the exact request to reproduce it |
 | **For developers** | [Try it](https://anbumannan.github.io/sodhanai/app/#try): paste a sentence and see what could go wrong. [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and [safe_numbers.py](safe_numbers.py), a helper for long numbers |
 
 ## What we found
@@ -398,6 +399,7 @@ Results are in `results/settings-*.jsonl`. They were scored by script, not by ea
 | `app.py`, `app_template.html`, `build_app.py` | The answer sheet: public page, and the local app that runs tests |
 | `make_pages.py`, `doc_pages/` | Draws the printed pages for Document AI |
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
+| `issues.py`, `ISSUES.md` | Bug reports for Sarvam, made from the saved results |
 | `labels.csv` | Failures labelled by listening: speech error or transcript error |
 
 ## Limits

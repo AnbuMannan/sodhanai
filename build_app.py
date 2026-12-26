@@ -11,6 +11,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from build_report import CATEGORIES, HUMAN_NOTES, MODELS, PRODUCTS, load_labels, load_results, summarise_product, summarise_voice_agent
+import issues
 from language_test import VALUES
 from sarvam_api import ROOT
 
@@ -136,7 +137,7 @@ def page_data(out):
     products = [summarise_product(p, out) for p in PRODUCTS]
     tasks = load_results("text_tasks")
     return {"models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
-            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "agent": summarise_voice_agent(),
+            "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks),
                           "misses": [{k: t[k] for k in ("message", "question", "answer", "reply")} for t in tasks if t["result"] != "pass"]}}

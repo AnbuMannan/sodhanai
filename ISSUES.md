@@ -1,0 +1,165 @@
+# Bug reports for the Sarvam team
+
+Eight findings, each with the exact request we sent, so you can try it yourself. Made by `issues.py` from the saved
+results. Tested on Dec 25, 2026. Speech changes between recordings, so one try may come back right.
+
+[Hear the clips in the app](https://anbumannan.github.io/sodhanai/app/#compare-issues). For uploads, the link gives an MP3 copy. Our test sent the original WAV.
+
+## 1. Extra digits when one digit repeats
+
+| | |
+|---|---|
+| **Product** | Bulbul v4 Flash |
+| **Given** | பதிவு எண் 7777777. |
+| **Got back** | பதிவு எண் 7777777777. |
+| **How often** | A listener heard 10 to 11 sevens. In five more recordings, 2 of 5 came back right. For 1111 2222 3333 4444 it was 0 of 5. |
+| **How we know** | First clip by ear. The five more recordings by transcript. |
+| **Why it matters** | A customer hears a wrong account or phone number, with no warning. |
+| **Until it is fixed** | Speak up to four digits at a time and check each group (safe_numbers.py). |
+
+```bash
+curl https://api.sarvam.ai/text-to-speech \
+  -H "api-subscription-key: $SARVAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "பதிவு எண் 7777777.", "language_code": "ta-IN", "enable_preprocessing": true, "model": "bulbul:v4-flash", "speaker": "gokul_ta_narration"}'
+```
+
+## 2. Zeros lost in a long run
+
+| | |
+|---|---|
+| **Product** | Saaras v4 |
+| **Given** | குறிப்பு எண் 1000 0000 0001. |
+| **Got back** | எண் 1000000001. |
+| **How often** | Two zeros missing from a clip read by a person. Verbatim mode lost two as well. Across ten languages and both Bulbul models, 0 of 20 clips came back right. |
+| **How we know** | The person's clip by counting its pauses. The language clips by transcript, so some of those may be Bulbul. |
+| **Why it matters** | Reference and account numbers are stored wrongly. |
+| **Until it is fixed** | Check numbers in short groups. Saaras usually hears four zeros correctly. |
+
+```bash
+curl -o clip.mp3 https://anbumannan.github.io/sodhanai/app/audio/human-digits-09.mp3
+curl https://api.sarvam.ai/speech-to-text \
+  -H "api-subscription-key: $SARVAM_API_KEY" \
+  -F "file=@clip.mp3" \
+  -F model=saaras:v4 \
+  -F mode=transcribe \
+  -F language_code=ta-IN
+```
+
+## 3. A large amount is written ₹49,950 too high
+
+| | |
+|---|---|
+| **Product** | Saaras v4 |
+| **Given** | நிறுவனத்தின் லாபம் ₹10,05,00,050 ஆக உயர்ந்தது. |
+| **Got back** | நிறுவனத்தின் லாபம் 10,05,50,000 ரூபாயாக உயர்ந்தது. |
+| **How often** | The same wrong amount came back for a person and for both Bulbul models. Verbatim mode wrote the person's clip correctly: நிறுவனத்தின் லாபம் பத்து கோடியே ஐந்து லட்சத்து ஐம்பது ரூபாயாக உயர்ந்தது. That suggests the step that turns words into digits. |
+| **How we know** | The two Bulbul clips by ear. The third is our listener reading the amount aloud. |
+| **Why it matters** | A wrong amount looks perfectly normal in the transcript. |
+| **Until it is fixed** | Use verbatim mode for large amounts, then convert the words yourself. |
+
+```bash
+curl -o clip.mp3 https://anbumannan.github.io/sodhanai/app/audio/human-money-14.mp3
+curl https://api.sarvam.ai/speech-to-text \
+  -H "api-subscription-key: $SARVAM_API_KEY" \
+  -F "file=@clip.mp3" \
+  -F model=saaras:v4 \
+  -F mode=transcribe \
+  -F language_code=ta-IN
+```
+
+## 4. The ¾ sign is skipped
+
+| | |
+|---|---|
+| **Product** | Bulbul v4 Flash and v3 |
+| **Given** | நிலத்தில் ¾ பங்கு அவருக்குச் சொந்தம். |
+| **Got back** | நிலத்தில் பங்கு அவருக்குச் சொந்தம். |
+| **How often** | With the sign, 0 of 6 recordings came back right. Written as முக்கால், 6 of 6 did. |
+| **How we know** | First clip on each model by ear. The six recordings by transcript. |
+| **Why it matters** | "Three quarters of the land" becomes "the land". |
+| **Until it is fixed** | Write முக்கால். |
+
+```bash
+curl https://api.sarvam.ai/text-to-speech \
+  -H "api-subscription-key: $SARVAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "நிலத்தில் ¾ பங்கு அவருக்குச் சொந்தம்.", "language_code": "ta-IN", "enable_preprocessing": true, "model": "bulbul:v4-flash", "speaker": "gokul_ta_narration"}'
+```
+
+## 5. AM and PM are missing
+
+| | |
+|---|---|
+| **Product** | Bulbul v4 Flash and v3 |
+| **Given** | கூட்டம் 10:50 AM முதல் 1:20 PM வரை. |
+| **Got back** | கூட்டம் 10 மணி 50 நிமிடம் முதல் 1 மணி 20 நிமிடம் வரை. |
+| **How often** | With AM and PM, 0 of 6 recordings came back right. With காலை and மதியம், 6 of 6 did. |
+| **How we know** | First clip on each model marked as a speech error by ear. The six recordings by transcript. |
+| **Why it matters** | A listener cannot tell morning from evening. |
+| **Until it is fixed** | Write காலை, மதியம், மாலை or இரவு before the time. |
+
+```bash
+curl https://api.sarvam.ai/text-to-speech \
+  -H "api-subscription-key: $SARVAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "கூட்டம் 10:50 AM முதல் 1:20 PM வரை.", "language_code": "ta-IN", "enable_preprocessing": true, "model": "bulbul:v4-flash", "speaker": "gokul_ta_narration"}'
+```
+
+## 6. The tidy-up step drops a digit
+
+| | |
+|---|---|
+| **Product** | Dictate |
+| **Given** | கணக்கு எண் 1111 2222 3333 4444. |
+| **Got back** | கணக்கு எண் 111122223333444. |
+| **How often** | The reply's own transcript field was right (கணக்கு எண் 1111222233334444.), but its text field lost a 4. Seen in 1 of 55 clips. |
+| **How we know** | By comparing the two fields of one reply. |
+| **Why it matters** | A correct number becomes wrong after it was heard correctly. |
+| **Until it is fixed** | Read numbers from the transcript field. |
+
+```bash
+curl -o clip.mp3 https://anbumannan.github.io/sodhanai/app/audio/v3-digits-08.mp3
+curl https://api.sarvam.ai/v2/dictate \
+  -H "api-subscription-key: $SARVAM_API_KEY" \
+  -F "file=@clip.mp3" \
+  -F language_code=ta-IN
+```
+
+## 7. Lakh rupees become million dollars
+
+| | |
+|---|---|
+| **Product** | Sarvam Translate |
+| **Given** | கட்டிடத்தை ₹12.5 லட்சத்துக்கு வாங்கினார். |
+| **Got back** | He purchased the building for $1.25 million. |
+| **How often** | Asked once. ₹12.5 lakh is ₹1.25 million, so the number is right but the currency is not. |
+| **How we know** | By reading the reply. |
+| **Why it matters** | The price becomes many times higher. |
+| **Until it is fixed** | Compare the currency and amount before and after translating. |
+
+```bash
+curl https://api.sarvam.ai/translate \
+  -H "api-subscription-key: $SARVAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"input": "கட்டிடத்தை ₹12.5 லட்சத்துக்கு வாங்கினார்.", "source_language_code": "ta-IN", "target_language_code": "en-IN", "model": "sarvam-translate:v1", "mode": "formal"}'
+```
+
+## 8. ஏழேகால் (7:15) is read as 7:45
+
+| | |
+|---|---|
+| **Product** | Sarvam 105B |
+| **Given** | காலை ஏழேகால் மணிக்குப் பேருந்து வரும். எட்டேமுக்கால் மணிக்குப் பள்ளி தொடங்கும். பேருந்து எத்தனை மணிக்கு வரும்? |
+| **Got back** | 07:45 |
+| **How often** | Asked once. Sarvam Translate made the same kind of mistake with ஆறேகால் (6:15), writing 6:45. |
+| **How we know** | By reading the reply. |
+| **Why it matters** | Someone could miss a bus or an appointment. |
+| **Until it is fixed** | Write clock times in digits, such as 7:15. |
+
+```bash
+curl https://api.sarvam.ai/v2/chat/completions \
+  -H "api-subscription-key: $SARVAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "sarvam-105b-conversations", "temperature": 0, "max_tokens": 200, "messages": [{"role": "user", "content": "செய்தியைப் படித்துக் கேள்விக்குப் பதில் சொல்லுங்கள்.\n\nசெய்தி: காலை ஏழேகால் மணிக்குப் பேருந்து வரும். எட்டேமுக்கால் மணிக்குப் பள்ளி தொடங்கும்.\nகேள்வி: பேருந்து எத்தனை மணிக்கு வரும்?\n\nநேரத்தை 24 மணி நேர HH:MM வடிவில் மட்டும் எழுதுங்கள். உதாரணம்: 16:20\nவிளக்கம் வேண்டாம். பதிலை மட்டும் எழுதுங்கள்."}]}'
+```
