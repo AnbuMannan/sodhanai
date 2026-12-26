@@ -102,7 +102,7 @@ Each sentence prints what was spoken, what was heard, and PASS, ALIKE or FAIL.
 | Command | What it runs |
 |---|---|
 | `python runner.py --plan`, then `--go` | 150 sentences on Bulbul v4 Flash. Add `--model v3` for v3 |
-| `python text_tasks.py --go` | 30 questions for Sarvam 105B |
+| `python text_tasks.py --go` | 30 questions for Sarvam 105B. Add `--main` for the main model |
 | `python product_tests.py mayura --go` | One added product. Run it without a name to list them |
 | `python language_test.py --go` | Numbers, amounts and a date in ten languages |
 | `python workaround_test.py --go` | The same numbers as digits, spaced out and in words |
@@ -202,8 +202,16 @@ Five clips from one speaker is a small check. Results are in [results/human.json
 
 ## Text tasks on Sarvam 105B
 
-30 short questions about Tamil messages, each with one exact answer. `sarvam-105b-conversations` got **26 of 30** right,
-and never added extra words. The four it missed:
+30 short questions about Tamil messages, each with one exact answer, asked through Token Factory.
+
+| Model | Exact answers | Cost of all 30 |
+|---|---|---|
+| `sarvam-105b`, which thinks first | **29 of 30** | ₹0.36 |
+| `sarvam-105b-conversations`, which answers at once | 26 of 30 | ₹0.04 |
+
+So use the main model when the answer must be exact, and the conversational one for quick replies. Neither added extra words.
+The main model fixed all four mistakes below, and made one new one: it read ஒன்றேமுக்கால் லட்சம் (175000) as 125000.
+What the conversational model missed:
 
 | Question | Expected | Answer given |
 |---|---|---|
@@ -212,7 +220,8 @@ and never added extra words. The four it missed:
 | Last four digits of 10482 75936 | 5936 | 75936 |
 | How many zeros in 1000 0000 0001 | 10 | 10000000001 |
 
-Each question was asked once. Results are in [results/text_tasks.jsonl](results/text_tasks.jsonl).
+Each question was asked once per model, so this is a hint and not a ranking. Results are in
+[results/text_tasks_main.jsonl](results/text_tasks_main.jsonl) and [results/text_tasks.jsonl](results/text_tasks.jsonl).
 
 ## Is it only Tamil? Ten languages
 
@@ -255,7 +264,7 @@ its own test.
 |---|---|---|---|
 | Bulbul | `bulbul:v4-flash`, `bulbul:v3` | [runner.py](runner.py) | [flash](results/flash.jsonl), [v3](results/v3.jsonl), [languages](results/languages.jsonl) |
 | Saaras | `saaras:v4` | [runner.py](runner.py), [language_test.py](language_test.py), [voice_check.py](voice_check.py) | [flash](results/flash.jsonl), [human voice](results/human.jsonl), [verbatim](results/settings-listen.jsonl) |
-| Sarvam 105B | `sarvam-105b-conversations` | [text_tasks.py](text_tasks.py) | [text_tasks](results/text_tasks.jsonl) |
+| Sarvam 105B | `sarvam-105b`, `sarvam-105b-conversations` | [text_tasks.py](text_tasks.py) | [main](results/text_tasks_main.jsonl), [conversational](results/text_tasks.jsonl) |
 | Translation: Mayura | `mayura:v1` | [product_tests.py](product_tests.py) | [mayura](results/mayura.jsonl) |
 | Translation: Sarvam Translate | `sarvam-translate:v1` | [product_tests.py](product_tests.py) | [sarvam-translate](results/sarvam-translate.jsonl) |
 | Translation: Transliteration | `/transliterate` | [product_tests.py](product_tests.py) | [transliterate](results/transliterate.jsonl) |
@@ -265,7 +274,7 @@ its own test.
 | Sarvam Prism | `sarvam-prism` | [product_tests.py](product_tests.py) | [prism](results/prism.jsonl) |
 | Content Studio | Dubbing API, `/dubbing/jobs` | [product_tests.py](product_tests.py) | [dubbing](results/dubbing.jsonl) |
 | Voice Agents | Test Suites API, simulated callers | [voice_agent_test.py](voice_agent_test.py) | [voice-agent](results/voice-agent.jsonl) |
-| Token Factory | [`/v2` model API](https://docs.sarvam.ai/api/token-factory), used to call Sarvam 105B and Sarvam Prism | [token_factory.py](token_factory.py) | [text_tasks](results/text_tasks.jsonl), [prism](results/prism.jsonl) |
+| Token Factory | [`/v2` model API](https://docs.sarvam.ai/api/token-factory), used to call Sarvam 105B and Sarvam Prism | [token_factory.py](token_factory.py) | [main](results/text_tasks_main.jsonl), [conversational](results/text_tasks.jsonl), [prism](results/prism.jsonl) |
 
 ### Results for the other products
 

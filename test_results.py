@@ -18,6 +18,7 @@ from language_test import is_right, load_languages
 from normaliser import judge
 from runner import load_cases
 from sarvam_api import ROOT
+from text_tasks import judge_reply
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -43,6 +44,11 @@ for name, field in (("languages", "result"), ("settings-safe-languages", "whole_
         checked += 1
         if now != row[field]:
             problems.append(f"{name} {row['id']}: saved as {row[field]}, the checker now says {now}")
+for name in ("text_tasks", "text_tasks_main"):
+    for row in load_results(name):
+        checked += 1
+        if judge_reply(row["reply"], row["answer"]) != row["result"]:
+            problems.append(f"{name} {row['id']}: saved as {row['result']}, the checker now disagrees")
 print(f"{checked} saved scores checked")
 
 labels = load_labels()

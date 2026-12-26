@@ -153,10 +153,14 @@ def page_data(out):
                 "after": sum(r["result"] == "pass" for r in versions), "total": len(versions)}
     products = [summarise_product(p, out) for p in PRODUCTS]
     tasks = load_results("text_tasks")
+    main_tasks = {t["id"]: t for t in load_results("text_tasks_main")}
     return {"ta": tamil_wording(out), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
             "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
-            "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks),
+            "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks), "mainPassed": sum(t["result"] == "pass" for t in main_tasks.values()),
+                          "differ": [{**{k: t[k] for k in ("message", "question", "answer")}, "quick": [t["reply"], t["result"]],
+                                      "main": [main_tasks[t["id"]]["reply"], main_tasks[t["id"]]["result"]]}
+                                     for t in tasks if "fail" in (t["result"], main_tasks[t["id"]]["result"])],
                           "misses": [{k: t[k] for k in ("message", "question", "answer", "reply")} for t in tasks if t["result"] != "pass"]}}
 
 

@@ -1,7 +1,7 @@
 """Sarvam Token Factory: the /v2 model API (https://docs.sarvam.ai/api/token-factory).
 
 We use two of its APIs:
-    Chat completions, POST /v2/chat/completions, with Sarvam 105B    -> text_tasks.py, results/text_tasks.jsonl
+    Chat completions, POST /v2/chat/completions, with Sarvam 105B    -> text_tasks.py, results/text_tasks.jsonl and text_tasks_main.jsonl
     Decisions,        POST /v2/systemone,        with Sarvam Prism   -> product_tests.py prism, results/prism.jsonl
 
 Every response is saved to disk. Asking for the same thing again costs nothing.
@@ -10,14 +10,15 @@ import json
 
 from sarvam_api import _cache_path, _log_usage, _post, _save_json
 
-CHAT_MODEL = "sarvam-105b-conversations"
-MAX_REPLY_TOKENS = 200
+CHAT_MODEL = "sarvam-105b-conversations"  # answers at once
+MAIN_MODEL = "sarvam-105b"                # thinks first, and the thinking counts as reply tokens
+MAX_REPLY_TOKENS = {CHAT_MODEL: 200, MAIN_MODEL: 1900}
 CHAT_PRICE_PER_MILLION = {"input": 10, "output": 25}  # rupees, before GST (docs, Dec 2026)
 PRISM_PRICE_PER_MILLION = 4
 
 
 def chat_request(prompt, model):
-    request = {"model": model, "temperature": 0, "max_tokens": MAX_REPLY_TOKENS,
+    request = {"model": model, "temperature": 0, "max_tokens": MAX_REPLY_TOKENS[model],
                "messages": [{"role": "user", "content": prompt}]}
     return request, _cache_path("public", "chat", request).with_suffix(".json")
 

@@ -168,13 +168,13 @@ curl https://api.sarvam.ai/translate \
 
 | | |
 |---|---|
-| **Product** | Sarvam 105B |
+| **Product** | Sarvam 105B, conversational model |
 | **Given** | காலை ஏழேகால் மணிக்குப் பேருந்து வரும். எட்டேமுக்கால் மணிக்குப் பள்ளி தொடங்கும். பேருந்து எத்தனை மணிக்கு வரும்? |
 | **Got back** | 07:45 |
 | **How often** | Asked once. Sarvam Translate made the same kind of mistake with ஆறேகால் (6:15), writing 6:45. |
 | **How we know** | By reading the reply. |
 | **Why it matters** | Someone could miss a bus or an appointment. |
-| **Until it is fixed** | Write clock times in digits, such as 7:15. |
+| **Until it is fixed** | Use the main model, sarvam-105b, which answered 07:15. Or write clock times in digits. |
 
 ```bash
 curl https://api.sarvam.ai/v2/chat/completions \

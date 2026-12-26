@@ -138,12 +138,12 @@ def build():
          "until": "Compare the currency and amount before and after translating.",
          "request": post("/translate", {"input": price["input"], "source_language_code": "ta-IN", "target_language_code": "en-IN",
                                         "model": "sarvam-translate:v1", "mode": "formal"}), "clips": []},
-        {"id": "quarter-hour", "title": "ஏழேகால் (7:15) is read as 7:45", "product": "Sarvam 105B",
+        {"id": "quarter-hour", "title": "ஏழேகால் (7:15) is read as 7:45", "product": "Sarvam 105B, conversational model",
          "given": f"{clock['message']} {clock['question']}", "got": clock["reply"],
          "seen": "Asked once. Sarvam Translate made the same kind of mistake with ஆறேகால் (6:15), writing 6:45.",
          "checked": "By reading the reply.",
          "impact": "Someone could miss a bus or an appointment.",
-         "until": "Write clock times in digits, such as 7:15.",
+         "until": "Use the main model, sarvam-105b, which answered 07:15. Or write clock times in digits.",
          "request": post("/v2/chat/completions", chat_request(make_prompt(clock), CHAT_MODEL)[0]), "clips": []},
     ]
 

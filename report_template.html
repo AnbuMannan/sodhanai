@@ -152,7 +152,7 @@ The hardest numbers were tested in ten Indian languages too.</p>
 <tr><th scope="row">Mayura</th><td>Wrong: wrote 10000000001, one zero short</td></tr>
 <tr><th scope="row">Saaras</th><td>Wrong: two zeros short, even with a human voice</td></tr>
 <tr><th scope="row">Dictate</th><td>Wrong: two zeros short, the same as Saaras</td></tr>
-<tr><th scope="row">Sarvam 105B</th><td>Wrong: could not count the zeros</td></tr>
+<tr><th scope="row">Sarvam 105B</th><td>The main model counted all ten zeros. The conversational one could not</td></tr>
 <tr><th scope="row">Dubbing API</th><td>Wrong: two zeros short in the English subtitles</td></tr>
 <tr><th scope="row">Sarvam Prism</th><td>Wrong: 97% sure a transcript two zeros short was the same</td></tr>
 </tbody></table>
@@ -181,7 +181,8 @@ The hardest numbers were tested in ten Indian languages too.</p>
 
 <section>
 <h2>Sarvam 105B: <span id="text-score"></span> exact answers</h2>
-<p>We asked short questions about Tamil messages, each with one exact answer and asked once. These are the ones it missed.</p>
+<p>We asked short questions about Tamil messages, each with one exact answer and asked once. The conversational model answered these, and the ones it missed are below.</p>
+<p>We then asked the main model, <code>sarvam-105b</code>, the same 30 questions. It thinks before it answers and got <strong>29 of 30</strong>, fixing all four mistakes below. It made one new one: it read <span lang="ta">ஒன்றேமுக்கால் லட்சம்</span> (175000) as 125000. <a href="app/#compare-questions">Compare both</a></p>
 <div id="text-misses"></div>
 </section>
 

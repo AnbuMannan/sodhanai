@@ -26,7 +26,7 @@ import settings_test
 import text_tasks
 import workaround_test
 from sarvam_api import ROOT, ApiError, is_spoken
-from token_factory import is_answered
+from token_factory import CHAT_MODEL, MAIN_MODEL, is_answered
 
 PORT = 8130
 NOTES = ROOT / "private" / "app_state.json"
@@ -45,7 +45,8 @@ TESTS = {
     "safe": ("Safe numbers helper", "5 hard numbers in small groups", ["settings_test.py", "safe"], 0.25),
     "safe-languages": ("Helper in nine more languages", "2 numbers in each, in small groups", ["settings_test.py", "safe-languages"], 0.25),
     "languages": ("Ten languages", "6 values in each language", ["language_test.py"], 0.12),
-    "questions": ("Sarvam 105B", "30 questions with one exact answer", ["text_tasks.py"], 0.01),
+    "questions": ("Sarvam 105B, conversational", "30 questions with one exact answer", ["text_tasks.py"], 0.01),
+    "questions-main": ("Sarvam 105B, main model", "The same 30 questions, and it thinks first", ["text_tasks.py", "--main"], 0.05),
     "prism": ("Sarvam Prism", "200 transcripts to judge", ["product_tests.py", "prism"], 0.001),
     "dubbing": ("Dubbing API", "6 clips into English", ["product_tests.py", "dubbing"], 3.5),
     "document-ai": ("Document AI", "10 printed pages", ["product_tests.py", "document-ai"], 0.5),
@@ -55,7 +56,7 @@ TESTS = {
     "transliterate": ("Transliteration", "11 Tanglish lines, then spoken", ["product_tests.py", "transliterate"], 0.22),
     "language-id": ("Language Identification", "25 Tanglish lines", ["product_tests.py", "language-id"], 0.02),
 }
-NO_TRIAL = {"questions"}
+NO_TRIAL = {"questions", "questions-main"}
 
 lock = threading.Lock()
 job = {}       # the test that is running, or the last one
@@ -72,9 +73,10 @@ def count_new(test):
         return len(workaround_test.new_items(workaround_test.all_items()))
     if test == "languages":
         return sum(language_test.run(item)["result"] == "error" for item in language_test.all_items())
-    if test == "questions":
+    if test in ("questions", "questions-main"):
         lines = (ROOT / "text_tasks.jsonl").read_text(encoding="utf-8").splitlines()
-        return sum(not is_answered(text_tasks.make_prompt(json.loads(line))) for line in lines if line)
+        model = MAIN_MODEL if test == "questions-main" else CHAT_MODEL
+        return sum(not is_answered(text_tasks.make_prompt(json.loads(line)), model) for line in lines if line)
     in_settings = {"verbatim": "listen", "settings": "speak", "safe": "safe", "safe-languages": "safe-languages"}
     load_items, run = settings_test.TESTS[in_settings[test]] if test in in_settings else product_tests.TESTS[test]
     need_clips.discard(test)

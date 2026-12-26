@@ -1,7 +1,9 @@
 """Ask Sarvam 105B short questions in Tamil. Each has one exact answer.
 
     python text_tasks.py          shows the cost only
-    python text_tasks.py --go     runs the tasks
+    python text_tasks.py --go     runs the tasks on the conversational model
+
+Add --main for the main model, sarvam-105b, which thinks before it answers. Add --try for five tasks.
 """
 import json
 import sys
@@ -9,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from normaliser import _contains, normalise
 from sarvam_api import ROOT, ApiError
-from token_factory import CHAT_MODEL, MAX_REPLY_TOKENS, chat, chat_cost, is_answered
+from token_factory import CHAT_MODEL, MAIN_MODEL, MAX_REPLY_TOKENS, chat, chat_cost, is_answered
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -37,34 +39,39 @@ def judge_reply(reply, answer):
     return "wordy" if _contains(reply, answer) else "fail"
 
 
-def run_task(task):
+def run_task(task, model=CHAT_MODEL):
     try:
-        reply = chat(make_prompt(task)) or ""
+        reply = (chat(make_prompt(task), model) or "").strip()
     except ApiError as error:
         return {**task, "result": "error", "reply": str(error)}
-    return {**task, "model": CHAT_MODEL, "reply": reply, "result": judge_reply(reply, task["answer"])}
+    return {**task, "model": model, "reply": reply, "result": judge_reply(reply, task["answer"])}
 
 
 def main():
     lines = (ROOT / "text_tasks.jsonl").read_text(encoding="utf-8").splitlines()
     tasks = [json.loads(line) for line in lines if line]
-    new = [make_prompt(task) for task in tasks if not is_answered(make_prompt(task))]
+    model = MAIN_MODEL if "--main" in sys.argv else CHAT_MODEL
+    if "--try" in sys.argv:  # one of each kind
+        tasks = list({task["kind"]: task for task in tasks}.values())
+    new = [make_prompt(task) for task in tasks if not is_answered(make_prompt(task), model)]
     # Worst case: every letter is a token and every reply uses the full limit
-    most = chat_cost(sum(map(len, new)), len(new) * MAX_REPLY_TOKENS)
-    print(f"{len(tasks)} tasks on {CHAT_MODEL}: {len(tasks) - len(new)} already saved, "
+    most = chat_cost(sum(map(len, new)), len(new) * MAX_REPLY_TOKENS[model])
+    print(f"{len(tasks)} tasks on {model}: {len(tasks) - len(new)} already saved, "
           f"{len(new)} new API calls, at most about ₹{most:.2f} before GST")
-    if "--go" not in sys.argv:
+    if "--go" not in sys.argv and "--try" not in sys.argv:
         return
 
     with ThreadPoolExecutor(WORKERS) as pool:
-        results = list(pool.map(run_task, tasks))
+        results = list(pool.map(lambda task: run_task(task, model), tasks))
     for r in results:
         print(f"{r['result'].upper()} {r['id']}: expected {r['answer']}, got {r['reply']}")
     print({name: sum(r["result"] == name for r in results) for name in ("pass", "wordy", "fail", "error")})
     if any(r["result"] == "error" for r in results):
         sys.exit("Some calls failed, so nothing was saved. Run it again: finished calls are free.")
+    if "--try" in sys.argv:
+        return
     text = "\n".join(json.dumps(r, ensure_ascii=False) for r in results)
-    (ROOT / "results" / "text_tasks.jsonl").write_text(text + "\n", encoding="utf-8")
+    (ROOT / "results" / ("text_tasks_main.jsonl" if model == MAIN_MODEL else "text_tasks.jsonl")).write_text(text + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
