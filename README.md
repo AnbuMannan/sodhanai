@@ -6,7 +6,7 @@
 compares the two. A Tamil speaker listened to all 67 failures of the main test to find which side went wrong.
 
 **[Open the app](https://anbumannan.github.io/sodhanai/app/)** |
-**[Play: You vs Saaras](https://anbumannan.github.io/sodhanai/app/#play)** |
+**[Play: You vs Saaras](https://anbumannan.github.io/sodhanai/play/)** |
 **[Try your own sentence](https://anbumannan.github.io/sodhanai/app/#try)** |
 **[Tips for developers](https://anbumannan.github.io/sodhanai/app/#tips)** |
 **[Read the report](https://anbumannan.github.io/sodhanai/)** |
@@ -19,9 +19,9 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 
 ## Play: You vs Saaras
 
-[![The game: type the Tamil digits you hear, compare with what Saaras wrote, then see both scores](docs/play.png)](https://anbumannan.github.io/sodhanai/app/#play)
+[![The game: type the Tamil digits you hear, compare with what Saaras wrote, then see both scores](docs/play.png)](https://anbumannan.github.io/sodhanai/play/)
 
-[Five clips, about two minutes](https://anbumannan.github.io/sodhanai/app/#play). Type the digits you hear, and see whether you or Saaras got more right.
+[Five clips, about two minutes](https://anbumannan.github.io/sodhanai/play/). Type the digits you hear, and see whether you or Saaras got more right.
 Every key shows how its digit sounds, so you do not need to know Tamil. The numbers are hard on purpose, and our listener confirmed that the
 voice says every digit. Saaras's answers were saved earlier.
 
