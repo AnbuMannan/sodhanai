@@ -21,3 +21,6 @@ build/
 
 # Made by the installed helper
 sodhanai_files/
+
+# Fresh answers from recheck.py
+recheck/

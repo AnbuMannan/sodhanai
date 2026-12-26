@@ -27,6 +27,8 @@ jobs:
           cd /tmp && /tmp/other/bin/python -c "from safe_numbers import rewrite, speak_safely; assert rewrite('¾ பங்கு') == 'முக்கால் பங்கு'"
       - name: Your own sentences
         run: python test_own.py
+      - name: Bug report re-check
+        run: python test_recheck.py
       - name: Browser checker matches Python
         run: python test_numbers.py
       - name: Saved scores, labels and clips

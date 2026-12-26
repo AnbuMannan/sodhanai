@@ -557,7 +557,12 @@ const PAGES = {
       issues() {
         panel(D.issues.flatMap(x => x.clips));
         return `<div class="two"><div class="stack loose"><div class="stack"><h1>${D.issues.length} bug reports for the Sarvam team</h1><p class="text">Each one has the exact request we sent, so you can try it yourself. Speech changes between recordings, so one try may come back right.</p>
-          <p class="text"><a href="https://github.com/AnbuMannan/sodhanai/blob/main/ISSUES.md">All reports on one page, to copy or share</a></p></div>
+          <p class="text"><a href="https://github.com/AnbuMannan/sodhanai/blob/main/ISSUES.md">All reports on one page, to copy or share</a></p>
+          <h2>Changed something? Check them all again</h2><p class="text">This sends the same requests and says which reports look fixed. It needs the <a href="https://github.com/AnbuMannan/sodhanai#run-it">code from GitHub</a> and your own Sarvam key. Without <code>--go</code> it only shows the cost, about ₹3.</p>
+          <div class="code"><pre id="code-recheck" tabindex="0">python recheck.py --go
+
+# Only the Bulbul reports, on another Bulbul model
+python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" data-code="code-recheck">Copy commands</button></div></div>
           ${D.issues.map((x, i) => `<section class="tip text"><h2>${i + 1}. ${esc(x.title)}</h2><p class="who">${esc(x.product)}</p>
             <dl class="miss" style="padding-top:0"><dt>Given</dt><dd lang="ta">${esc(x.given)}</dd><dt>Got back</dt><dd lang="ta"><strong>${esc(x.got)}</strong></dd><dt>How often</dt><dd>${esc(x.seen)}</dd><dt>How we know</dt><dd>${esc(x.checked)}</dd><dt>Effect</dt><dd>${esc(x.impact)}</dd><dt>For now</dt><dd>${esc(x.until)}</dd></dl>
             ${x.clips.length ? `<div class="row"><span>Hear it</span><div class="takes">${x.clips.map(k => mark(k)).join("")}</div></div>` : ""}

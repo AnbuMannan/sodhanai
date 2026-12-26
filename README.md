@@ -25,7 +25,7 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 | **10 languages** | Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia |
 | **11 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents, Cowork ([where each is used](#eleven-sarvam-products)) |
 | **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed |
-| **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it |
+| **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it. After a model update, `python recheck.py` tries all nine again and says which look fixed |
 | **For developers** | [Check a sentence](https://anbumannan.github.io/sodhanai/app/#try) or [compare what came back](https://anbumannan.github.io/sodhanai/app/#try-back), free in the browser. [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and an [installable helper](#what-you-can-use-today) |
 | **In Tamil too** | [Start, Try it, Tips](https://anbumannan.github.io/sodhanai/app/#start-ta) and the [blind test](https://anbumannan.github.io/sodhanai/app/#listen-blind-ta) can be read in Tamil |
 | **Every result** | [Results in detail](RESULTS.md) |
@@ -148,10 +148,11 @@ pip install -r requirements.txt
 python test_normaliser.py
 python test_safe_numbers.py
 python test_own.py
+python test_recheck.py
 python test_results.py
 ```
 
-The first should end with `56 of 56 correct`. The next two use a pretend Bulbul and Saaras. The last should end with
+The first should end with `56 of 56 correct`. The next three use pretend Sarvam services. The last should end with
 `All consistent`: every published score, label and clip still matches.
 
 **3. Add your key**

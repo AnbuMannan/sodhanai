@@ -3,6 +3,9 @@
 9 findings, each with the exact request we sent, so you can try it yourself. Made by `issues.py` from the saved
 results. Tested on Dec 25, 2026. Speech changes between recordings, so one try may come back right.
 
+**Changed something? Check all nine again:** `python recheck.py` shows the cost, and `--go` runs it. It sends the same requests and
+says which reports look fixed. Add `--bulbul MODEL --voice SPEAKER` to try another Bulbul model your key can use.
+
 [Hear the clips in the app](https://anbumannan.github.io/sodhanai/app/#compare-issues). For uploads, the link gives an MP3 copy. Our test sent the original WAV.
 
 ## 1. Extra digits when one digit repeats

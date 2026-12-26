@@ -340,6 +340,7 @@ Without `--go` (or `--plan` for the first one), these show the cost or try a few
 | `make_pages.py`, `doc_pages/` | Draws the printed pages for Document AI |
 | `build_report.py` | Builds the report page in `docs/` from saved results (needs ffmpeg) |
 | `issues.py`, `ISSUES.md` | Bug reports for Sarvam, made from the saved results |
+| `recheck.py`, `recheck_audio/` | Sends the nine bug report requests again and says which look fixed |
 | `pyproject.toml` | Lets other projects install the helper |
 | `cowork_test.py`, `cowork/` | The file and questions we gave Cowork, and the scoring |
 | `labels.csv` | Failures labelled by listening: speech error or transcript error |
