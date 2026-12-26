@@ -14,8 +14,9 @@ from concurrent.futures import ThreadPoolExecutor
 from normaliser import _contains, judge, normalise
 from runner import load_cases
 from language_test import is_right
-from sarvam_api import (ROOT, ApiError, ask_yes_no, dictate, dub, identify_language, parse_page, speak,
+from sarvam_api import (ROOT, ApiError, dictate, dub, identify_language, parse_page, speak,
                         transcribe, translate, transliterate)
+from token_factory import ask_yes_no
 
 sys.stdout.reconfigure(encoding="utf-8")
 

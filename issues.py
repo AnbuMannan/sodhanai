@@ -8,8 +8,9 @@ import json
 import sys
 
 from build_report import load_results
-from sarvam_api import CHAT_MODEL, ROOT, TTS_MODELS, _chat_request
+from sarvam_api import ROOT, TTS_MODELS
 from text_tasks import make_prompt
+from token_factory import CHAT_MODEL, chat_request
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -143,7 +144,7 @@ def build():
          "checked": "By reading the reply.",
          "impact": "Someone could miss a bus or an appointment.",
          "until": "Write clock times in digits, such as 7:15.",
-         "request": post("/v2/chat/completions", _chat_request(make_prompt(clock), CHAT_MODEL)[0]), "clips": []},
+         "request": post("/v2/chat/completions", chat_request(make_prompt(clock), CHAT_MODEL)[0]), "clips": []},
     ]
 
 

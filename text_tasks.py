@@ -8,7 +8,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from normaliser import _contains, normalise
-from sarvam_api import CHAT_MODEL, MAX_REPLY_TOKENS, ROOT, ApiError, chat, chat_cost, is_answered
+from sarvam_api import ROOT, ApiError
+from token_factory import CHAT_MODEL, MAX_REPLY_TOKENS, chat, chat_cost, is_answered
 
 sys.stdout.reconfigure(encoding="utf-8")
 

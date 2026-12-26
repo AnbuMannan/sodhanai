@@ -25,7 +25,8 @@ import runner
 import settings_test
 import text_tasks
 import workaround_test
-from sarvam_api import ROOT, ApiError, is_answered, is_spoken
+from sarvam_api import ROOT, ApiError, is_spoken
+from token_factory import is_answered
 
 PORT = 8130
 NOTES = ROOT / "private" / "app_state.json"

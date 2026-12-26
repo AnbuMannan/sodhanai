@@ -258,6 +258,26 @@ function backResult() {
     ${result === "fail" ? `<p>${T("A transcript can be wrong too, so listen before you blame the voice.")} <a href="#tips">${T("See the tips")}</a></p>` : ""}`;
 }
 
+// ---------- Proof for each of the ten products ----------
+const REPO = "https://github.com/AnbuMannan/sodhanai/blob/main/";
+function proof() {
+  const pass = keys => `${keys.filter(([, c]) => c.r === "pass").length} of ${keys.length} right`;
+  const score = name => { const p = D.products.find(x => x.name.includes(name)); return `${p.passed} of ${p.total}`; };
+  const human = Object.entries(D.clips).filter(([, c]) => c.k === "human");
+  return [
+    ["Bulbul", "Speaks 150 Tamil sentences on v4 Flash and v3, and six values in ten languages", `v4 Flash ${pass(cases("flash"))}, v3 ${pass(cases("v3"))}`, "runner.py", "flash", "sheet"],
+    ["Saaras", "Writes down every clip, and a human voice", `Human voice: ${pass(human)}`, "voice_check.py", "human", "compare-human"],
+    ["Sarvam 105B", "Short questions about Tamil messages, one exact answer each", `${D.questions.passed} of ${D.questions.total} right`, "text_tasks.py", "text_tasks", "compare-questions"],
+    ["Token Factory", "Sarvam’s /v2 model API. It ran our 105B questions and our Prism decisions", `${D.questions.total} chats and ${D.products.find(x => x.name.includes("Prism")).total} decisions`, "token_factory.py", "text_tasks", "compare-questions"],
+    ["Sarvam Prism", "Decides whether a transcript kept every number", `${score("Prism")} right`, "token_factory.py", "prism", ""],
+    ["Mayura / Sarvam Translate", "Do amounts, dates and places survive Tamil to English? Also Transliteration and Language ID", `Mayura ${score("Mayura")}, Translate ${score("Sarvam Translate")}`, "product_tests.py", "mayura", ""],
+    ["Dictate", "Writes and tidies clips Saaras has heard", `${score("Dictate")} right`, "product_tests.py", "dictate", ""],
+    ["Document AI", "Reads our sentences from printed pages, half of them blurred", `${score("Document AI")} lines exact`, "product_tests.py", "document-ai", ""],
+    ["Content Studio", "Dubs Tamil clips into English", `${score("Content Studio")} right in the voice`, "product_tests.py", "dubbing", ""],
+    ["Voice Agents", "Simulated callers ask our Tamil helpdesk agent for numbers", `${D.agent.passed} of ${D.agent.total} conversations right`, "voice_agent_test.py", "voice-agent", "compare-agent"],
+  ];
+}
+
 // ---------- Pages ----------
 const PAGES = {
   start() {
@@ -419,7 +439,9 @@ const PAGES = {
           <p class="small muted text">AI wrote the sentences in the nine other languages, and native speakers have not checked them.</p></div>${clipPanel()}</div>`; },
       products() {
         const dubs = Object.keys(D.clips).filter(k => D.clips[k].k === "dubbing"); panel(dubs);
-        return `<div class="two"><div class="stack"><h1>More Sarvam products, same sentences</h1><p class="muted text">A script did the scoring. No Tamil speaker has checked these results yet. Open a row for examples.</p>
+        return `<div class="two"><div class="stack"><h1>Ten Sarvam products, each one really tested</h1><p class="text">Every row links to the code that calls the product and to the saved results.</p>
+          <div class="scroll"><table class="cards"><thead><tr><th scope="col">Product</th><th scope="col">What we tested</th><th scope="col">Result</th><th scope="col">Proof</th></tr></thead><tbody>${proof().map(([name, test, result, code, saved, page]) => `<tr><th scope="row"><strong>${name}</strong></th><td data-l="Test">${test}</td><td data-l="Result">${page ? `<a href="#${page}">${result}</a>` : result}</td><td data-l="Proof"><span><a href="${REPO}${code}">Code</a>, <a href="${REPO}results/${saved}.jsonl">results</a></span></td></tr>`).join("")}</tbody></table></div>
+          <h2 style="padding-top:16px">Scores for the other products</h2><p class="muted text">A script did the scoring. No Tamil speaker has checked these results yet. Open a row for examples.</p>
           <div>${D.products.map(p => `<details><summary><h2 class="h3">${esc(p.name)}</h2><div class="bar" aria-hidden="true"><i style="width:${100 * p.passed / p.total}%"></i></div><span>${p.passed} of ${p.total}</span></summary>
             <div class="stack text" style="padding-top:8px"><p class="muted">${esc(p.test)}</p><p>${esc(p.good)}</p>${p.misses.map(m => `<dl class="miss"><dt>Given</dt><dd lang="ta">${esc(m.input)}</dd>${m.subtitle ? `<dt>Subtitle</dt><dd>${esc(m.subtitle)}</dd>` : ""}<dt>${m.subtitle ? "Heard" : "Got"}</dt><dd>${esc(m.output)}</dd></dl>`).join("")}</div></details>`).join("")}</div>
           <h2 style="padding-top:16px">One number, tried everywhere</h2><p class="text">We gave 1000 0000 0001, with ten zeros in a row, to every product that could take it.</p>

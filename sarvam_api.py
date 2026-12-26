@@ -1,4 +1,4 @@
-"""The Sarvam API calls, one function per product.
+"""The Sarvam API calls, one function per product. Token Factory has its own file, token_factory.py.
 
 Every response is saved to disk. Asking for the same thing again costs nothing.
 """
@@ -24,13 +24,8 @@ STT_PRICE_PER_MINUTE = 0.49
 TEXT_PRICE_PER_1000_CHARS = {"translate": 2.00, "transliterate": 2.00, "text-lid": 0.35}
 DICTATE_PRICE_PER_MINUTE = 0.50
 PARSE_PRICE_PER_PAGE = 0.50
-PRISM_PRICE_PER_MILLION = 4
 DUBBING_PRICE_PER_MINUTE = 40
 DUBBING_VOICE = "shubh"
-CHAT_PRICE_PER_MILLION = {"input": 10, "output": 25}
-
-CHAT_MODEL = "sarvam-105b-conversations"
-MAX_REPLY_TOKENS = 200
 
 
 def _load_env():
@@ -171,33 +166,6 @@ def transcribe(audio_path, label, mode="transcribe", language="ta-IN"):
     return json.loads(path.read_text(encoding="utf-8"))["transcript"]
 
 
-def _chat_request(prompt, model):
-    request = {"model": model, "temperature": 0, "max_tokens": MAX_REPLY_TOKENS,
-               "messages": [{"role": "user", "content": prompt}]}
-    return request, _cache_path("public", "chat", request).with_suffix(".json")
-
-
-def is_answered(prompt, model=CHAT_MODEL):
-    return _chat_request(prompt, model)[1].exists()
-
-
-def chat_cost(input_tokens, output_tokens):
-    price = CHAT_PRICE_PER_MILLION
-    return (input_tokens * price["input"] + output_tokens * price["output"]) / 1_000_000
-
-
-def chat(prompt, model=CHAT_MODEL):
-    """Ask Sarvam 105B. Returns the reply text."""
-    request, path = _chat_request(prompt, model)
-    if not path.exists():
-        response = _post("/v2/chat/completions", json=request)
-        _save_json(path, response)
-        usage = response.get("usage", {})
-        cost = chat_cost(usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
-        _log_usage(model, "chat", usage.get("total_tokens"), "tokens", round(cost, 5))
-    return json.loads(path.read_text(encoding="utf-8"))["choices"][0]["message"]["content"]
-
-
 def _text_api(name, request):
     """The short-text APIs share one shape: send JSON, get JSON, pay per character."""
     path = _cache_path("public", name, request).with_suffix(".json")
@@ -264,19 +232,6 @@ def parse_page(image_path):
             raise ApiError("Document AI job took over 5 minutes")
         _save_json(path, _call("get", f"/doc-ai/v1/job/{job}/results"))
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def ask_yes_no(state, question):
-    """Ask Sarvam Prism a yes/no question about some data. Returns the chance of yes, 0 to 1."""
-    request = {"model": "sarvam-prism", "state": state,
-               "questions": {"answer": {"type": "noul", "instructions": question}}}
-    path = _cache_path("public", "prism", request).with_suffix(".json")
-    if not path.exists():
-        response = _post("/v2/systemone", json=request)
-        _save_json(path, response)
-        tokens = response["usage"]["input_tokens"]
-        _log_usage("sarvam-prism", "prism", tokens, "tokens", round(tokens * PRISM_PRICE_PER_MILLION / 1e6, 5))
-    return json.loads(path.read_text(encoding="utf-8"))["answers"]["answer"]["noul"]
 
 
 def dub(audio_path, target, source="ta-IN"):

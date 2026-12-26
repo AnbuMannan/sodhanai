@@ -246,6 +246,8 @@ Sentences are in [languages.json](languages.json), results in [results/languages
 
 ## Ten Sarvam products
 
+[See all ten in the app](https://anbumannan.github.io/sodhanai/app/#compare-products), each with its result, code and saved results.
+
 Mayura, Sarvam Translate, Transliteration and Language Identification count as one product here, Translation, although each has
 its own test.
 
@@ -263,7 +265,7 @@ its own test.
 | Sarvam Prism | `sarvam-prism` | [product_tests.py](product_tests.py) | [prism](results/prism.jsonl) |
 | Content Studio | Dubbing API, `/dubbing/jobs` | [product_tests.py](product_tests.py) | [dubbing](results/dubbing.jsonl) |
 | Voice Agents | Test Suites API, simulated callers | [voice_agent_test.py](voice_agent_test.py) | [voice-agent](results/voice-agent.jsonl) |
-| Token Factory | [`/v2` model API](https://docs.sarvam.ai/api/token-factory), used to call Sarvam 105B and Sarvam Prism | [sarvam_api.py](sarvam_api.py) | [text_tasks](results/text_tasks.jsonl), [prism](results/prism.jsonl) |
+| Token Factory | [`/v2` model API](https://docs.sarvam.ai/api/token-factory), used to call Sarvam 105B and Sarvam Prism | [token_factory.py](token_factory.py) | [text_tasks](results/text_tasks.jsonl), [prism](results/prism.jsonl) |
 
 ### Results for the other products
 
@@ -417,6 +419,7 @@ Results are in `results/settings-*.jsonl`. They were scored by script, not by ea
 |---|---|
 | `cases.jsonl` | Test sentences and accepted answers |
 | `sarvam_api.py` | API calls, retries, saved responses, usage log |
+| `token_factory.py` | Token Factory calls: chat with Sarvam 105B, and decisions with Sarvam Prism |
 | `normaliser.py` | Makes spoken and heard text comparable |
 | `own_test.py` | Tests your own sentences and makes a results page |
 | `numbers.js` | The same number checker for the Try it page |

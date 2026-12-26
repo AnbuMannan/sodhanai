@@ -63,6 +63,11 @@ print(f"{clips} clips on the public pages checked")
 if (ROOT / "ISSUES.md").read_text(encoding="utf-8") != issues.markdown():
     problems.append("ISSUES.md is out of date. Run python issues.py")
 
+page = (ROOT / "app_template.html").read_text(encoding="utf-8")
+for code, saved in re.findall(r'"(\w+\.py)", "([\w-]+)", "[\w-]*"\],', page):
+    if not (ROOT / code).exists() or not (ROOT / "results" / f"{saved}.jsonl").exists():
+        problems.append(f"The product table links to a missing file: {code} or {saved}")
+
 template = (ROOT / "app_template.html").read_text(encoding="utf-8")
 labels_from_data = {f"{name}{end}" for name in ("Bulbul v4 Flash",) for end in (", as digits or signs", ", in words", ", take 2", " with the helper, run 1")}
 for english, tamil in json.loads((ROOT / "tamil.json").read_text(encoding="utf-8")).items():
