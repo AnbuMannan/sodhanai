@@ -1,0 +1,78 @@
+{"clip": "flash|digits-01", "given": "1048275936", "second_ear": "1048275936", "saaras": "1048275936", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "flash|digits-02", "given": "739204", "second_ear": "739204", "saaras": "739204", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "flash|digits-03", "given": "58201746", "second_ear": "5201746", "saaras": "58201746", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "flash|digits-04", "given": "100200345", "second_ear": "100200345", "saaras": "100200345", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "flash|digits-05", "given": "000417", "second_ear": "000417", "saaras": "000417", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "flash|digits-07", "given": "130055129087", "second_ear": "130055129087", "saaras": "130055129087", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "flash|digits-08", "given": "1111222233334444", "second_ear": "111112222233334444", "saaras": "11111222233334444", "listener": "slipped", "note": "Five 1s instead of four", "heard": ["11111222233334444"], "used_to_choose_settings": false}
+{"clip": "flash|digits-09", "given": "100000000001", "second_ear": "10000000001", "saaras": "1000000001", "listener": "slipped", "note": "Nine zeros spoken instead of ten", "heard": ["10000000001"], "used_to_choose_settings": false}
+{"clip": "flash|digits-10", "given": "0000", "second_ear": "0000", "saaras": "0000", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "flash|digits-11", "given": "0909909009909009", "second_ear": "090990900990909", "saaras": "090990900990909", "listener": "slipped", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "flash|digits-12", "given": "135792468011223", "second_ear": "135792468011223", "saaras": "135792468011223", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "flash|digits-13", "given": "911020304050", "second_ear": "9111020304050", "saaras": "9111020304050", "listener": "slipped", "note": "Extra 1 spoken", "heard": ["9111020304050"], "used_to_choose_settings": false}
+{"clip": "flash|digits-14", "given": "18000000417", "second_ear": "18000000417", "saaras": "18000000417", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "flash|digits-23", "given": "7777777", "second_ear": "7777777777", "saaras": "7777777777", "listener": "slipped", "note": "7 spoken 10 to 11 times instead of 7", "heard": ["7777777777", "77777777777"], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-08-take2", "given": "1111222233334444", "second_ear": "11111222233334444", "saaras": "11111222233334444", "listener": "slipped", "note": "Extra 1", "heard": ["11111222233334444"], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-08-take3", "given": "1111222233334444", "second_ear": "4", "saaras": "11111222233334444", "listener": "slipped", "note": "Extra one saying", "heard": ["11111222233334444"], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-08-take4", "given": "1111222233334444", "second_ear": "4", "saaras": "11111222233334444", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-08-take5", "given": "1111222233334444", "second_ear": "11111222233334444", "saaras": "11111222233334444", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-08-take6", "given": "1111222233334444", "second_ear": "222233334444", "saaras": "111112222323334444", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-09-take2", "given": "100000000001", "second_ear": "100000000001", "saaras": "1000000001", "listener": "right", "note": "", "heard": ["100000000001"], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-09-take3", "given": "100000000001", "second_ear": "100000000001", "saaras": "1000000001", "listener": "right", "note": "", "heard": ["100000000001"], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-09-take4", "given": "100000000001", "second_ear": "100000000001", "saaras": "1000000001", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-09-take5", "given": "100000000001", "second_ear": "100000000001", "saaras": "1000000001", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-09-take6", "given": "100000000001", "second_ear": "100000000001", "saaras": "1000000001", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-11-take2", "given": "0909909009909009", "second_ear": "0909909009909009", "saaras": "0909909009909009", "listener": "right", "note": "", "heard": ["0909909009909009"], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-11-take3", "given": "0909909009909009", "second_ear": "0909909009909009", "saaras": "0909909009909009", "listener": "right", "note": "", "heard": ["0909909009909009"], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-11-take4", "given": "0909909009909009", "second_ear": "09099090990909", "saaras": "09099090990909", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-11-take5", "given": "0909909009909009", "second_ear": "090990900990909", "saaras": "090990900990909", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-11-take6", "given": "0909909009909009", "second_ear": "090990900990909", "saaras": "090990900990909", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-13-take2", "given": "911020304050", "second_ear": "911020304050", "saaras": "911020304050", "listener": "right", "note": "", "heard": ["911020304050"], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-13-take3", "given": "911020304050", "second_ear": "9119020304050", "saaras": "9111020304050", "listener": "slipped", "note": "Extra 1 in beginning", "heard": ["9111020304050"], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-13-take4", "given": "911020304050", "second_ear": "911020304050", "saaras": "911020304050", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-13-take5", "given": "911020304050", "second_ear": "911020304050", "saaras": "911020304050", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-13-take6", "given": "911020304050", "second_ear": "911020304050", "saaras": "911020304050", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-23-take2", "given": "7777777", "second_ear": "77777777787", "saaras": "7777777777", "listener": "slipped", "note": "11 times heard", "heard": ["77777777777"], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-23-take3", "given": "7777777", "second_ear": "7777777", "saaras": "7777777", "listener": "right", "note": "", "heard": ["7777777"], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-23-take4", "given": "7777777", "second_ear": "7777777", "saaras": "7777777", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-23-take5", "given": "7777777", "second_ear": "7777777777", "saaras": "7777777777", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "repeat|flash-digits-23-take6", "given": "7777777", "second_ear": "7777777777", "saaras": "7777777777", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "workaround|flash-1-digits-take11", "given": "7777777", "second_ear": "77777777", "saaras": "77777777", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "workaround|flash-1-digits-take12", "given": "7777777", "second_ear": "777777777", "saaras": "77777777", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "workaround|flash-1-digits-take13", "given": "7777777", "second_ear": "777777777", "saaras": "777777777", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "workaround|flash-2-digits-take11", "given": "1111222233334444", "second_ear": "91111222233134444", "saaras": "11111222233334444", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "workaround|flash-2-digits-take12", "given": "1111222233334444", "second_ear": "12222233334444", "saaras": "1111222233334444", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "workaround|flash-2-digits-take13", "given": "1111222233334444", "second_ear": "11112222233334444", "saaras": "1111222233334444", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "workaround|flash-3-digits-take11", "given": "100000000001", "second_ear": "900000000001", "saaras": "1000000001", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "workaround|flash-3-digits-take12", "given": "100000000001", "second_ear": "100000000003", "saaras": "1000000001", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "workaround|flash-3-digits-take13", "given": "100000000001", "second_ear": "100000000001", "saaras": "1000000001", "listener": "", "note": "", "heard": [], "used_to_choose_settings": false}
+{"clip": "ordinary|account-1", "given": "258813998698", "second_ear": "25813998698", "saaras": "258813998698", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|phone-1", "given": "914973091141", "second_ear": "914973091141", "saaras": "914973091141", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|order-1", "given": "80753645", "second_ear": "80753645", "saaras": "80753645", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|account-2", "given": "668151884472", "second_ear": "668151884472", "saaras": "668151884472", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|phone-2", "given": "915405576169", "second_ear": "915405576169", "saaras": "915405576169", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|order-2", "given": "97168976", "second_ear": "97168976", "saaras": "97168976", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|account-3", "given": "946978809320", "second_ear": "946978809320", "saaras": "946978809320", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|phone-3", "given": "915196727317", "second_ear": "915196727317", "saaras": "915196727317", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|order-3", "given": "88486488", "second_ear": "688486488", "saaras": "88486488", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|account-4", "given": "866344002978", "second_ear": "866344002978", "saaras": "866344002978", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|phone-4", "given": "914534778768", "second_ear": "914534778768", "saaras": "914534778768", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|order-4", "given": "14571784", "second_ear": "14571784", "saaras": "14571784", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|account-5", "given": "826714751362", "second_ear": "826714751362", "saaras": "826714751362", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|phone-5", "given": "914010798193", "second_ear": "914010798193", "saaras": "914010798193", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|order-5", "given": "41908452", "second_ear": "41908452", "saaras": "41908452", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|account-6", "given": "159972837929", "second_ear": "159972837929", "saaras": "159972837929", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|phone-6", "given": "915416229486", "second_ear": "915416229486", "saaras": "915416229486", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|order-6", "given": "72836016", "second_ear": "72836016", "saaras": "72836016", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|account-7", "given": "205500875475", "second_ear": "205500875475", "saaras": "205500875475", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|phone-7", "given": "911779922983", "second_ear": "911779922983", "saaras": "911779922983", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|three-0", "given": "925900090748", "second_ear": "925900090748", "saaras": "925900090748", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|three-1", "given": "912711162328", "second_ear": "912711162328", "saaras": "912711162328", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|three-2", "given": "32226468", "second_ear": "322226468", "saaras": "322226468", "listener": "slipped", "note": "Four 2s spoken instead of three", "heard": ["322226468"], "used_to_choose_settings": false}
+{"clip": "ordinary|three-3", "given": "689693533325", "second_ear": "689693533325", "saaras": "689693533325", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|three-4", "given": "915913944417", "second_ear": "915913944417", "saaras": "915913944417", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|three-5", "given": "25165556", "second_ear": "25165556", "saaras": "25165556", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|three-6", "given": "566698036494", "second_ear": "566698036494", "saaras": "566698036494", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|three-7", "given": "915819847776", "second_ear": "915819847776", "saaras": "915819847776", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|three-8", "given": "78880575", "second_ear": "78880575", "saaras": "78880575", "listener": "", "note": "", "heard": [], "used_to_choose_settings": true}
+{"clip": "ordinary|three-9", "given": "472153999310", "second_ear": "472153999110", "saaras": "472153999110", "listener": "slipped", "note": "Ends in 110 instead of 310", "heard": ["472153999110"], "used_to_choose_settings": false}

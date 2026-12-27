@@ -16,6 +16,7 @@ from build_report import CATEGORIES, HUMAN_NOTES, MODELS, PRODUCTS, load_labels,
 import cowork_test
 import helper_cost
 import helper_speed
+import second_ear
 import blind_test
 import issues
 import normaliser
@@ -208,7 +209,7 @@ def page_data(out):
     products = [summarise_product(p, out) for p in PRODUCTS]
     tasks = load_results("text_tasks")
     main_tasks = {t["id"]: t for t in load_results("text_tasks_main")}
-    return {"ta": tamil_wording(out), "blind": blind_order(), "quick": quick_order(), "game": game_clips(clips), "blindResult": blind_result(), "cost": helper_cost.summary(), "speed": helper_speed.summary(), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
+    return {"ear": second_ear.summary(), "ta": tamil_wording(out), "blind": blind_order(), "quick": quick_order(), "game": game_clips(clips), "blindResult": blind_result(), "cost": helper_cost.summary(), "speed": helper_speed.summary(), "words": number_words(), "models": MODELS, "categories": list(CATEGORIES.values()), "clips": clips, "repeats": list(repeats.values()),
             "values": list(VALUES.values()), "languages": languages, "ways": WAYS, "workaround": workaround, "cowork": [sum(row[3] for row in cowork_test.score()), len(cowork_test.score())], "pattern": long_number_pattern(), "ordinary": [[f"ordinary|{r['id']}", f"ordinary|{r['id']}-helper", f"ordinary|{r['id']}-v3"] for r in load_results("ordinary")], "three": [[f"ordinary|{r['id']}{end}" for r in load_results("ordinary-three")] for end in ("", "-v3")], "threeHelper": [f"ordinary|{r['id']}-helper" for r in load_results("ordinary-three-helper")], "fix": fix, "fixLanguages": fix_languages, "verbatim": verbatim, "issues": issues.build(), "agent": summarise_voice_agent(),
             "products": [{k: p[k] for k in ("name", "test", "good", "unit", "passed", "total", "misses")} for p in products],
             "questions": {"passed": sum(t["result"] == "pass" for t in tasks), "total": len(tasks), "mainPassed": sum(t["result"] == "pass" for t in main_tasks.values()),
@@ -276,7 +277,7 @@ def claims():
 def page(out):
     """The whole app as one HTML page."""
     text = (ROOT / "app_template.html").read_text(encoding="utf-8")
-    for mark, name in (("__NUMBERS__", "numbers.js"), ("__RECOUNT__", "recount.js"), ("__CHARACTERS__", "characters.js")):
+    for mark, name in (("__NUMBERS__", "numbers.js"), ("__RECOUNT__", "recount.js"), ("__SECOND_EAR__", "second_ear.js"), ("__CHARACTERS__", "characters.js")):
         text = text.replace(mark, (ROOT / name).read_text(encoding="utf-8"))
     return text.replace("__CLAIMS__", claims()).replace("__DATA__", json.dumps(page_data(out), ensure_ascii=False).replace("</", "<\\/"))
 

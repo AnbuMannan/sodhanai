@@ -32,8 +32,21 @@ to all 67 failures. The voice slipped in 37, Saaras in 14, and in 16 the listene
 [![Three phone screens: hear the problem, try a fix that does not help, then find the one that does](docs/fix.png)](https://anbumannan.github.io/sodhanai/fix/)
 
 [Be the developer for two minutes](https://anbumannan.github.io/sodhanai/fix/). A voice app says something wrong. Pick a fix, hear the real recording it gives, and
-see how many recordings came back right. Writing ¾ in Tamil words worked in 3 of 3, but writing 7777777 in words worked in 0 of 3. Our helper got that one
+see how many recordings came back right. Writing AM and PM as காலை and மதியம் worked in 3 of 3. For 1111 2222 3333 4444, writing it in words worked in 2 of 3. Our helper got that one
 right in 2 of 2, and ordinary numbers needed no fix at all. The counts come from Saaras transcripts of v4 Flash clips.
+
+## The second ear
+
+[![Three phone screens: a number Saaras wrote with two zeros missing, the second ear counting all ten, and how often each agrees with our listener](docs/ear.png)](https://anbumannan.github.io/sodhanai/ear/)
+
+Saaras can lose count when a digit repeats, so its transcript alone cannot always say whether Bulbul slipped. [The second ear](https://anbumannan.github.io/sodhanai/ear/)
+is a tiny listener that counts digits from the sound, live in your browser, with no AI model and no API call. It matches a recording against a few examples of each digit,
+a 1970s method called dynamic time warping. The code is one file, [second_ear.js](second_ear.js).
+
+We compared it with our listener on recordings it had never been given. On whether the voice slipped, it agreed on 17 of 17, and Saaras on 15. For 1000 0000 0001, it counted
+the zeros right in 3 of 3, and Saaras in none. It is a second opinion, not a better listener: each got every digit the same as our listener in 12 of 16, on different clips.
+It knows one voice, v4 Flash in Tamil, and only numbers read digit by digit. The settings were fixed before this comparison. The page plays MP3 copies, and on 9 of 78 it read
+some digits differently from the original recordings.
 
 ## Choose your Bulbul
 
@@ -41,7 +54,7 @@ right in 2 of 2, and ordinary numbers needed no fix at all. The counts come from
 
 [Which Bulbul fits your app?](https://anbumannan.github.io/sodhanai/pick/) Pick what your app says and how much it speaks. The page counts our saved results for those
 messages, works out the monthly cost and plays the same sentence on both models. For money, dates and ordinary numbers, v4 Flash and v3 both came back right in 67 of 70, and
-v4 Flash costs a third less. For hard numbers like 7777777, v3 was ahead, 22 of 25 against 17. Each sentence was spoken once, so treat these as a starting point.
+v4 Flash costs a third less. For numbers with repeated digits, v3 was ahead, 22 of 25 against 17. Each sentence was spoken once, so treat these as a starting point.
 
 ## Check our numbers
 
@@ -124,7 +137,7 @@ with no API call. A voice app can use the same idea for long account numbers. Th
 need safer text, and which need our helper. It spots blanks such as `{name}` and `{#var#}` too, and gives you a report and a file for the
 [automatic check](#check-every-push). It is free and nothing leaves your browser. The page also shows how well its advice matched our own results.
 
-[![The message checker: bank messages on the left, and a report that says what each one needs](docs/messages.png)](https://anbumannan.github.io/sodhanai/messages/)
+[![Three phone screens: paste your messages, see which need care, and copy safer text](docs/messages.png)](https://anbumannan.github.io/sodhanai/messages/)
 
 **In your own Python project:**
 
@@ -281,6 +294,7 @@ python test_js_helper.py
 python test_own.py
 python test_recheck.py
 python test_recount.py
+python test_second_ear.py
 python test_results.py
 ```
 

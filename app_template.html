@@ -174,6 +174,7 @@ a.btn { text-decoration:none; } .btn { display:inline-flex; gap:10px; align-item
 .all { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:26px; padding-top:18px; border-top:1px solid var(--line); } .all a { display:flex; align-items:center; min-height:44px; } @media (max-width:560px) { .all { grid-template-columns:1fr 1fr; } }
 .rules b { font-size:17px; } .rules > * { grid-template-columns:150px minmax(0,1fr) !important; }
 @media (max-width:760px) { .plan > .stack { display:contents; } .plan .plan-result { order:1; } .plan .hear-both { order:2; } .plan .last { order:3; } }
+.sounding i { background:var(--pen-soft); } .sounding i.now { background:var(--pen); color:#fff; } .heard-line { display:grid; gap:4px; } .heard-line p { margin:0; }
 .verdicts { grid-template-columns:1fr; } .verdicts button { min-height:58px; font-weight:600; font-size:17px; align-items:center; } .facts.wide > * { grid-template-columns:44px minmax(0,1fr) !important; }
 .fast { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 16px; padding:14px 20px; border-radius:16px; background:var(--pen-soft); color:var(--ink); text-decoration:none; } .fast strong { color:var(--pen); font-size:18px; } .fast span { grid-row:2; } .fast i { grid-row:1/3; grid-column:2; align-self:center; font:600 28px/1 sans-serif; color:var(--pen); }
 .game { max-width:920px; } .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; } .split .act .btn { width:100%; } .split .act small { width:100%; text-align:center; color:var(--muted); font-size:15px; }
@@ -233,6 +234,7 @@ textarea { border-radius:14px; } .panel { border-radius:20px; } #result:focus { 
 <script>
 __NUMBERS__
 __RECOUNT__
+__SECOND_EAR__
 let D = JSON.parse(document.getElementById("data").textContent);
 let loading = false;
 let local = null;  // filled in when the page runs from app.py on your own PC
@@ -300,8 +302,8 @@ const more = (title, body, extra = "") => `<details class="more" ${extra}><summa
 const hearButton = (key, name) => `<button class="btn" data-clip="${esc(key)}">${ICON.play}${name}</button>`;
 const shares = (text, link, extra = "") => `<div class="shares"><a class="btn line" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp</a><a class="btn line" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}">X</a><button class="btn line" data-link="${esc(link)}">${T("Copy link")}</button>${extra}</div>`;
 const gameTop = (title, side = "") => `<div class="top"><h1>${title}</h1>${side || languageSwitch()}<a href="#start" class="close" aria-label="${T("Close")}">✕</a></div>`;
-// Seven 7s, spoken once and with the helper. Our listener counted both.
-const difference = () => `<div class="pair">${[["flash|digits-23", "puzzled", "Before", "We heard 10 or 11 sevens"], ["safe|flash-digits-23-safe-run1", "happy", "With our helper", "We heard exactly 7"]].map(([key, mood, name, heard]) => `<div class="${mood}">${character("chittu", mood)}<button class="play" data-start="${key}" data-clip="${key}" aria-label="${T(name)}">${ICON.play}</button><strong>${T(name)}</strong><span>${T(heard)}</span></div>`).join("")}</div>`;
+// Order number 32226468, spoken once and with the helper. Our listener counted both.
+const difference = () => `<div class="pair">${[["ordinary|three-2", "puzzled", "Before", "We heard four 2s, not three"], ["ordinary|three-2-helper", "happy", "With our helper", "We heard exactly three"]].map(([key, mood, name, heard]) => `<div class="${mood}">${character("chittu", mood)}<button class="play" data-start="${key}" data-clip="${key}" aria-label="${T(name)}">${ICON.play}</button><strong>${T(name)}</strong><span>${T(heard)}</span></div>`).join("")}</div>`;
 
 // ---------- One clip: play it, and see what changed ----------
 const ICON = { play:'<svg viewBox="0 0 20 20"><path d="M4 1l15 9-15 9z"/></svg>', pause:'<svg viewBox="0 0 20 20"><path d="M3 1h5v18H3zM12 1h5v18h-5z"/></svg>' };
@@ -468,7 +470,7 @@ const SCRIPTS = [[/[\u0B80-\u0BFF]/, "ta-IN"], [/[\u0900-\u097F]/, "hi-IN"], [/[
 const SIGNS = { "¼":"கால்", "½":"அரை", "¾":"முக்கால்" };
 const LONG = /(?<![\p{Nd}.,:/-])\p{Nd}(?: ?\p{Nd}){6,}(?![\p{Nd},:/-]|\.\p{Nd})/gu;
 const asciiDigits = t => t.replace(/\p{Nd}/gu, c => { let n = c.codePointAt(0), i = 0; while (i < 9 && /\p{Nd}/u.test(String.fromCodePoint(n - i - 1))) i++; return i; });
-const EXAMPLES = [["Fraction and time", "¾ பங்கு வேண்டும். கூட்டம் 10:50 AM முதல் 1:20 PM வரை."], ["Account number", "உங்கள் கணக்கு எண் 1111 2222 3333 4444."], ["Hindi", "आपका खाता नंबर 7777777 है।"], ["English letters", "Bus la semma kootam da"]];
+const EXAMPLES = [["Fraction and time", "¾ பங்கு வேண்டும். கூட்டம் 10:50 AM முதல் 1:20 PM வரை."], ["Account number", "உங்கள் கணக்கு எண் 5500 0012 3456."], ["Hindi", "आपका खाता नंबर 9900 0011 है।"], ["English letters", "Bus la semma kootam da"]];
 
 function rewrite(text) {
   const part = (hour, half) => half === "AM" ? (hour === 12 ? "இரவு" : hour < 4 ? "அதிகாலை" : "காலை") : [12, 1, 2, 3].includes(hour) ? "மதியம்" : hour < 7 ? "மாலை" : "இரவு";
@@ -511,7 +513,7 @@ function checkResult() {
 }
 
 // ---------- What came back? Compare two texts from any voice tool ----------
-const BACK_EXAMPLES = [["Extra digits", "பதிவு எண் 7777777.", "பதிவு எண் 7777777777."], ["Amount in words", "கட்டணம் ₹5,00,000.", "கட்டணம் ஐந்து லட்சம் ரூபாய்."], ["AM missing", "கூட்டம் 9:30 AM.", "கூட்டம் 9 மணி 30 நிமிடம்."]];
+const BACK_EXAMPLES = [["Extra digits", "ஆர்டர் எண் 88800123.", "ஆர்டர் எண் 888800123."], ["Amount in words", "கட்டணம் ₹5,00,000.", "கட்டணம் ஐந்து லட்சம் ரூபாய்."], ["AM missing", "கூட்டம் 9:30 AM.", "கூட்டம் 9 மணி 30 நிமிடம்."]];
 let checker = null;
 function changedPart(a, b) {  // b as boxes, with the part that differs from a marked
   let start = 0, end = 0;
@@ -607,9 +609,9 @@ function secretKey(key) {
 
 // ---------- Message checker: every message an app speaks, checked at once in the browser ----------
 const MOST_MESSAGES = 200;
-const SETS = [["Bank", ["வணக்கம். உங்கள் கணக்கு எண் 1111 2222 3333 4444.", "உங்கள் கணக்கில் ₹2,350 வரவு வைக்கப்பட்டது.", "அன்புள்ள {#var#}, உங்கள் கடன் எண் {#var#}. கடைசி தேதி 15/01/2027.", "வங்கி 10:00 AM முதல் 4:00 PM வரை திறந்திருக்கும்.", "உதவிக்கு 7777777 என்ற எண்ணை அழைக்கவும்."]],
+const SETS = [["Bank", ["வணக்கம். உங்கள் கணக்கு எண் 6200 0008 1357.", "உங்கள் கணக்கில் ₹2,350 வரவு வைக்கப்பட்டது.", "அன்புள்ள {#var#}, உங்கள் கடன் எண் {#var#}. கடைசி தேதி 15/01/2027.", "வங்கி 10:00 AM முதல் 4:00 PM வரை திறந்திருக்கும்.", "உதவிக்கு 1800 0000 452 என்ற எண்ணை அழைக்கவும்."]],
   ["Delivery", ["உங்கள் ஆர்டர் எண் 45556660 இன்று வரும்.", "உங்கள் ஆர்டர் எண் 27184659 அனுப்பப்பட்டது.", "டெலிவரி நேரம் 2:30 PM.", "Unga order innaiku varum, please veetla irunga", "பெறும்போது ₹699 கொடுக்கவும்."]],
-  ["Clinic", ["{name}, உங்கள் சந்திப்பு 12/01/2027 அன்று 10:50 AM மணிக்கு.", "தினமும் ½ மாத்திரை சாப்பிடவும்.", "உங்கள் பதிவு எண் 1000 0000 0001.", "உங்கள் டோக்கன் எண் 417.", "மருத்துவமனை தூத்துக்குடி பேருந்து நிலையம் அருகில் உள்ளது."]]];
+  ["Clinic", ["{name}, உங்கள் சந்திப்பு 12/01/2027 அன்று 10:50 AM மணிக்கு.", "தினமும் ½ மாத்திரை சாப்பிடவும்.", "உங்கள் பதிவு எண் 9000 0042.", "உங்கள் டோக்கன் எண் 417.", "மருத்துவமனை தூத்துக்குடி பேருந்து நிலையம் அருகில் உள்ளது."]]];
 const KINDS = { helper:"Use the helper", rewrite:"Use the safer text", fill:"Check when filled in", listen:"Listen first", safe:"Looks fine" };
 const GAP = /\{\{?#?\s*[\w.]*\s*#?\}?\}|\$\{\w+\}|<\w+>|%[sd]/;  // {name}, {{name}}, {#var#}, ${name}, <name>, %s
 function checkMessage(text) {
@@ -666,8 +668,26 @@ function judgeGo(d) {
 }
 const slips = label => Object.values(D.clips).filter(c => c.k === "case" && c.r === "fail" && (!label || c.l === label)).length;
 
+// ---------- The second ear: count the digits from the sound, live in this browser ----------
+const EAR_CLIPS = ["repeat|flash-digits-09-take2", "ordinary|three-9", "flash|digits-13", "flash|digits-08"];
+const hear = { sounds:null, busy:false, done:{} };  // done: what was counted in this visit, by clip
+async function hearNow() {
+  const key = S.clip, c = clip(); if (hear.busy) return;
+  hear.busy = true; draw();
+  try {
+    const [examples, sound] = await Promise.all([hear.sounds || fetch("ear.json").then(r => r.json()).then(secondEar.unpack), fetch(c.a).then(r => r.arrayBuffer())]);
+    hear.sounds = examples;
+    const recording = await new OfflineAudioContext(1, 1, secondEar.RATE).decodeAudioData(sound);
+    await new Promise(done => setTimeout(done, 30));  // let the button change first
+    const began = performance.now(), digits = secondEar.decode(secondEar.features(recording.getChannelData(0)), examples);
+    hear.done[key] = { digits, seconds:(performance.now() - began) / 1000 };
+  } catch { notice(T("This clip could not be read. Check your connection, then try again.")); }
+  hear.busy = false; draw();
+  if (hear.done[key] && S.clip === key && S.page === "ear") { $("#live").textContent = T("The second ear counted {0} digits.", hear.done[key].digits.length); play(); }
+}
+
 // ---------- Choose your Bulbul: both models on the kinds of message an app speaks, and the monthly cost ----------
-const TOPICS = { Money:"Money", "Dates and times":"Dates and times", ordinary:"Account and phone numbers", "Place names":"Place names", Digits:"Hard numbers, like 7777777", Tanglish:"Tanglish", Thirukkural:"Poetry" };
+const TOPICS = { Money:"Money", "Dates and times":"Dates and times", ordinary:"Account and phone numbers", "Place names":"Place names", Digits:"Numbers with repeated digits", Tanglish:"Tanglish", Thirukkural:"Poetry" };
 const PRICE = { flash:2, v3:3 };  // list price in rupees for 1,000 characters, before GST, December 2026 (the same as in sarvam_api.py)
 const plan = { topics:["Money", "Dates and times", "ordinary"], day:1000, size:80, at:0 };
 // The same sentences on both models, as [v4 Flash, v3] pairs.
@@ -686,8 +706,8 @@ const ways = (fact, way, model) => D.workaround[fact][way].filter(k => k.include
 const FIXES = { again:"Record it again", v3:"Switch to Bulbul v3", spaces:"Put a space between the digits", words:"Write it in Tamil words", helper:"Use our number helper", leave:"Send it as it is" };
 // Each round: the clip to start from, the question, the recordings behind each choice, the best choice, and why.
 const FIX = () => [
-  ["flash|money-24", "The message has ¾ in it, and the voice skipped it.", { again:ways("¾", "digits", "flash"), v3:ways("¾", "digits", "v3"), words:ways("¾", "words", "flash") }, "words", "Written as முக்கால், the fraction came back right every time."],
-  ["flash|digits-23", "Seven 7s. The voice said 10 or 11.", { again:[2, 3, 4, 5, 6].map(n => `repeat|flash-digits-23-take${n}`).concat(ways("7777777", "digits", "flash")), spaces:ways("7777777", "spaced", "flash"), words:ways("7777777", "words", "flash"), helper:["safe|flash-digits-23-safe-run1", "safe|flash-digits-23-safe-run2"] }, "helper", "The helper speaks small groups, so no long run of 7s is left, and checks each one."],
+  ["flash|datetime-19", "The message says AM and PM. The voice left both out.", { again:ways("10:50 AM, 1:20 PM", "digits", "flash"), v3:ways("10:50 AM, 1:20 PM", "digits", "v3"), words:ways("10:50 AM, 1:20 PM", "words", "flash") }, "words", "Written as காலை and மதியம், both times came back right every time."],
+  ["flash|digits-08", "Four 1s, four 2s, four 3s, four 4s. The voice said five 1s.", { again:[2, 3, 4, 5, 6].map(n => `repeat|flash-digits-08-take${n}`).concat(ways("1111 2222 3333 4444", "digits", "flash")), spaces:ways("1111 2222 3333 4444", "spaced", "flash"), words:ways("1111 2222 3333 4444", "words", "flash"), helper:["safe|flash-digits-08-safe-run1", "safe|flash-digits-08-safe-run2"] }, "helper", "The helper speaks small groups and checks each one, so an extra digit is caught."],
   ["ordinary|account-1", "An ordinary account number. What does it need?", { leave:D.ordinary.map(x => x[0]), v3:D.ordinary.map(x => x[2]), helper:D.ordinary.map(x => x[1]) }, "leave", "Ordinary numbers came back right without help. Save the extra calls for numbers that repeat."]];
 const fix = { step:-1, picks:[] };  // picks: the choices tried in each round, in order
 function fixGo(d) {
@@ -739,6 +759,25 @@ const PAGES = {
   games: () => hub("games"),
   results: () => hub("results"),
   build: () => hub("build"),
+  ear() {
+    const c = clip(), given = c.e.replace(/\D/g, ""), wrote = c.h.replace(/\D/g, ""), mine = hear.done[S.clip], counted = mine && mine.digits.map(d => d.digit).join(""), sum = D.ear;
+    const line = (who, body, n) => `<div class="heard-line"><p class="who">${who} ${n ? `<span>${T("{0} digits", n)}</span>` : ""}</p>${body}</div>`;
+    return `<div class="stack">${banner("chittu", T("The second ear"), T("Saaras can lose count when a digit repeats. This tiny listener counts from the sound alone."), "", "")}
+      <div class="split"><div class="stack"><div class="row">${EAR_CLIPS.map(k => `<button class="chip" data-ear="${esc(k)}" aria-pressed="${k === S.clip}">${esc(D.clips[k].e.match(/\d[\d ]*\d/)[0])}</button>`).join("")}</div>
+        <div class="panel stack">${player(c)}
+          ${line(T("Bulbul was given"), `<span class="digits">${[...given].map(d => `<i>${d}</i>`).join("")}</span>`, given.length)}
+          ${line(T("Saaras wrote"), changedPart(given, wrote), wrote.length)}
+          ${mine ? line(T("The second ear counted"), `<span class="digits sounding">${mine.digits.map(d => `<i data-from="${d.from}" data-to="${d.to}">${d.digit}</i>`).join("")}</span>`, counted.length) : ""}
+          ${mine ? line(T("Our listener"), `<p><strong>${T(HEARD[c.l])}</strong>${c.n ? `<br><span class="small">${esc(c.n)}</span>` : ""}</p>`) : ""}</div>
+        ${act(`<button class="btn" data-hear ${hear.busy ? "disabled" : ""}>${T(hear.busy ? "Counting..." : mine ? "Count again" : "Count from the sound")}</button>`, mine ? T("Counted in {0} seconds, in your browser", mine.seconds.toFixed(1)) : T("No AI model, no API call"))}</div>
+      <div class="stack"><h2>${T("Can it be trusted?")}</h2><p class="text">${T("We compared it with what our listener heard, on recordings it had never been given.")}</p>
+        <table class="tidy model-table"><thead><tr><th>${T("Same as our listener")}</th><th>${T("Second ear")}</th><th>Saaras</th></tr></thead><tbody>
+          ${[["Did the voice slip?", sum.slip], ["Zeros in 1000 0000 0001", sum.zeros], ["Every digit the same", sum.exact]].map(([name, [a, b, n]]) => `<tr><td>${T(name)}</td><td><strong>${a}/${n}</strong></td><td><strong>${b}/${n}</strong></td></tr>`).join("")}</tbody></table>
+        <p class="text">${T("It is a second opinion, not a better listener. The two miss different digits, so checking both catches more.")}</p>
+        ${more(T("How it works"), `<p class="small">${T("It keeps a few short examples of each digit, cut from other Bulbul recordings, and finds the run of digits that fits the sound best. The method is called dynamic time warping and dates from the 1970s.")}</p><p class="small">${T("We chose its settings on {0} ordinary numbers, where it reads {1} exactly, and fixed them before the comparison above.", sum.ordinary[2], sum.ordinary[0])}</p>`)}
+        ${more(T("Limits"), `<p class="small">${T("The table was made from the original recordings. This page plays smaller MP3 copies, and on 9 of 78 it read some digits differently. The answers to the first question stayed the same.")}</p><p class="small">${T("It knows one voice, Bulbul v4 Flash in Tamil, and only numbers read digit by digit. It can miss or add digits too, as in 1111 2222 3333 4444 here. In one of the {0} recordings it lost most of the number. One person checked the recordings, and several are repeats of the same numbers.", sum.slip[2])}</p>`)}
+        <p><a href="https://github.com/AnbuMannan/sodhanai/blob/main/second_ear.js">${T("Read the code")}</a></p></div></div></div>`;
+  },
   pick() {
     const pairs = plan.topics.flatMap(planPairs), n = pairs.length, right = [rightOf(pairs, 0), rightOf(pairs, 1)], ahead = right[1] - right[0];
     const best = ahead > n / 10 ? "v3" : "flash", cost = m => plan.day * 30 * plan.size / 1000 * PRICE[m], pair = pairs[plan.at % n], same = D.clips[pair[0]];
@@ -771,7 +810,7 @@ const PAGES = {
     if (fix.step === rounds.length) {
       const first = rounds.filter((round, i) => fix.picks[i][0] === round[3]).length, link = `https://anbumannan.github.io/sodhanai/fix/${inTamil() ? "?ta" : ""}`;
       return `<div class="game stack">${gameTop(name)}<div class="split"><div class="stack">${receipt("meena", true, T("All three sound right now"), `<p>${T("{0} of {1} on the first try", first, rounds.length)}</p><p>${T("No single fix works for everything. Match the fix to the message.")}</p>`)}
-        <div class="facts rules"><div><b>¾, AM, PM</b><span>${T("Write it in Tamil words")}</span></div><div><b>7777777</b><span>${T("Use our number helper")}</span></div><div><b>2588 1399 8698</b><span>${T("Send it as it is")}</span></div></div>
+        <div class="facts rules"><div><b>AM, PM, ¾</b><span>${T("Write it in Tamil words")}</span></div><div><b>1111 2222</b><span>${T("Use our number helper")}</span></div><div><b>2588 1399 8698</b><span>${T("Send it as it is")}</span></div></div>
         ${act(`<a class="btn" href="#messages">${T("Check my messages")}</a>`, T("Our checker picks the fix for each one"))}</div>
       <div class="stack"><h2>${T("Use it in your app")}</h2><p><a href="#tips">${T("Tips with code to copy")}</a></p><p><a href="#compare-workaround">${T("Every recording behind this")}</a></p>
         <h2>${T("Share this")}</h2>${shares(`${T("A voice app says it wrong. Can you pick the right fix?")} ${link}`, link)}<p><button class="btn line" data-fix="start">${T("Start again")}</button></p>
@@ -845,7 +884,7 @@ const PAGES = {
       <p class="small muted text">${T("Nine sounds come from recordings our listener heard as right. The 8 comes from one that only Saaras checked. The joined result is new, so tell us if a digit sounds wrong to you.")} <a href="https://github.com/AnbuMannan/sodhanai/blob/main/digit_sounds.py">${T("See how the sounds were cut")}</a></p>`);
     if (!secret.from) return `<div class="game stack">${gameTop(T("Send a secret number"))}<div class="split"><div class="stack">
       <label class="who" for="number">${T("Make up a number")}</label><input type="text" class="number" id="number" inputmode="numeric" autocomplete="off" maxlength="22" placeholder="2701 4486" value="${esc(secret.typed)}">
-      <div class="row"><button class="chip" data-secret="random">${T("Surprise me")}</button>${["7777777", "1000 0000 0001"].map(n => `<button class="chip" data-number="${n}">${n}</button>`).join("")}</div>
+      <div class="row"><button class="chip" data-secret="random">${T("Surprise me")}</button>${["9999 0000", "1234 4321"].map(n => `<button class="chip" data-number="${n}">${n}</button>`).join("")}</div>
       <p class="small muted text">${T("Anyone with the link can hear it. Never use a real phone, account or card number.")}</p></div>
       <div class="stack" id="ready" aria-live="polite">${secretReady()}</div></div>${about}</div>`;
     const guess = secret.guess, right = guess === secret.number;
@@ -905,7 +944,7 @@ const PAGES = {
       <a class="fast" href="#judge"><strong>${T("Only have a minute? You be the judge")}</strong><span>${T("Hear three clips and decide who slipped, the voice or the listener.")}</span><i aria-hidden="true">›</i></a>
       <div class="two"><div class="stack"><h2>${T("Pick a game")}</h2><div class="tiles four">${[["call", "meena", "Answer the call"], ["secret", "chittu", "Secret number"], ["play", "saaras", "You vs Saaras"], ["guess", "selvi", "Name that language"]].map(([page, who, name]) => `<a class="scene tile ${who}" href="#${page}"><strong>${T(name)}</strong>${character(who)}</a>`).join("")}</div></div>
         <section class="panel dark"><h2>${T("Building a voice app?")}</h2><p>${T("Paste your messages and see which ones need care. Free, no key.")}</p><p><a class="btn" href="#messages">${T("Check my messages")}</a></p><p><a href="#fix">${T("Or fix a voice yourself, in two minutes")}</a></p><p><a href="#pick">${T("Which Bulbul fits your app?")}</a></p></section></div>
-      <div class="two"><div class="stack"><h2>${T("Hear the difference")}</h2><p>${T("Bulbul was given seven 7s. Count what you hear.")}</p>${difference()}</div>
+      <div class="two"><div class="stack"><h2>${T("Hear the difference")}</h2><p>${T("Order number 32226468 has three 2s in a row. Count the 2s.")}</p>${difference()}</div>
         <div class="stack"><h2>${T("What we found")}</h2><div class="facts">
           <a href="#sheet"><b>${T("{0} of {1}", passed, 150)}</b><span>${T("Tamil sentences came back right on v4 Flash")}</span></a>
           <a href="#compare-fix"><b>${T("{0} of {1}", ...D.blindResult.helper)}</b><span>${T("hard numbers right with our helper, and {0} without. One listener, blind", T("{0} of {1}", ...D.blindResult.plain))}</span></a>
@@ -1028,7 +1067,7 @@ const PAGES = {
 
   try() {
     return `${banner("chittu", T("Will it be spoken right?"), T("Paste one sentence. Free, in your browser."), `<button class="btn" data-show>${T("Check my sentence")}</button>`)}
-      <div class="two even"><div class="stack"><label class="who" for="mine">${T("Your sentence")}</label><textarea id="mine" maxlength="500" placeholder="உங்கள் கணக்கு எண் 1111 2222 3333 4444.">${esc(S.text)}</textarea>
+      <div class="two even"><div class="stack"><label class="who" for="mine">${T("Your sentence")}</label><textarea id="mine" maxlength="500" placeholder="உங்கள் கணக்கு எண் 5500 0012 3456.">${esc(S.text)}</textarea>
       <div class="row">${EXAMPLES.map(([name], i) => `<button class="chip" data-example="${i}">${T(name)}</button>`).join("")}</div>
       <p class="small muted text">${T("Your text is not sent or saved. We check the writing, not the sound.")}</p></div>
       <div class="panel" id="result" tabindex="-1" aria-live="polite">${checkResult()}</div></div>
@@ -1057,12 +1096,12 @@ const PAGES = {
       [T("Write fractions and times in Tamil words"), `${swap("¾ பங்கு", "முக்கால் பங்கு")}${swap("10:50 AM முதல் 1:20 PM", "காலை 10:50 முதல் மதியம் 1:20")}
         <p>${T("In words, {0} recordings came back right. With the signs, {1} did. Our helper makes this change for you.", score(spoken), score(signs))}</p>${listen(signs[0], spoken[0])}
         ${code("code-words", '# pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl\nfrom safe_numbers import rewrite\n\nprint(rewrite("கூட்டம் 10:50 AM முதல் 1:20 PM வரை."))\n# கூட்டம் காலை 10:50 முதல் மதியம் 1:20 வரை.')}`],
-      [T("Speak repeated digits in small groups"), `<p>${T("When a digit repeats, as in 7777777 or 1000 0000 0001, speak up to four digits at a time, check each group with Saaras, then join the audio. Whole clips that came back right went from {0} to {1}. By ear, the voice was right in all {3} helper clips, even where Saaras miscounted. Ordinary numbers need no help: {2} came back right.", score(plain), score(grouped), score(D.ordinary.map(pair => pair[0])), byEar())}</p><p>${T("It costs more, because each group is spoken and checked: about {0} paise a number on v4 Flash, against {1} paise spoken once and not checked.", paise(D.cost.flash.rupees), paise(D.cost.flash.plain_rupees))}</p>
-        ${listen(D.fix[0].before.flash[0], D.fix[0].flash[0])}
-        ${code("code-groups", '# pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl\nfrom safe_numbers import needs_care, speak_safely\n\ntext = "கணக்கு எண் 1111 2222 3333 4444."\nif needs_care(text):  # False for ordinary numbers, so speak those as usual\n    audio, groups = speak_safely(text)\n    print(audio, "ready" if all(g["ok"] for g in groups) else "needs a listener")')}
+      [T("Speak repeated digits in small groups"), `<p>${T("When a digit repeats, as in 3000 0005 1188, speak up to four digits at a time, check each group with Saaras, then join the audio. Whole clips that came back right went from {0} to {1}. By ear, the voice was right in all {3} helper clips, even where Saaras miscounted. Ordinary numbers need no help: {2} came back right.", score(plain), score(grouped), score(D.ordinary.map(pair => pair[0])), byEar())}</p><p>${T("It costs more, because each group is spoken and checked: about {0} paise a number on v4 Flash, against {1} paise spoken once and not checked.", paise(D.cost.flash.rupees), paise(D.cost.flash.plain_rupees))}</p>
+        ${listen("ordinary|three-9", "ordinary|three-9-helper")}
+        ${code("code-groups", '# pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl\nfrom safe_numbers import needs_care, speak_safely\n\ntext = "கணக்கு எண் 5500 0012 3456."\nif needs_care(text):  # False for ordinary numbers, so speak those as usual\n    audio, groups = speak_safely(text)\n    print(audio, "ready" if all(g["ok"] for g in groups) else "needs a listener")')}
         <p><a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">${T("Get safe_numbers.py")}</a> ${T("or")} <a href="#compare-fix">${T("see every result")}</a></p>
         <p>${T("Is your server in JavaScript? Use")} <a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.mjs">safe_numbers.mjs</a></p>
-        ${code("code-js", '// npm install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0.tgz\nimport { needsCare, speakSafely } from "sodhanai";\n\nconst text = "கணக்கு எண் 1111 2222 3333 4444.";\nif (needsCare(text)) {\n  const { audio, ok } = await speakSafely(text);  // a WAV file. Do not use it if ok is false\n}')}`],
+        ${code("code-js", '// npm install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0.tgz\nimport { needsCare, speakSafely } from "sodhanai";\n\nconst text = "கணக்கு எண் 5500 0012 3456.";\nif (needsCare(text)) {\n  const { audio, ok } = await speakSafely(text);  // a WAV file. Do not use it if ok is false\n}')}`],
       [T("Ask Saaras for the exact words when they matter"), `<p>${T("Saaras’s verbatim mode writes what was said without tidying it. The version number 4.10.2 went from {0} right to {1}. It also kept casual Tamil such as சாப்டியா, in the one human clip we tried. Numbers come back as words, so turn them into digits yourself.", T("{0} of {1}", D.verbatim.before, D.verbatim.total), T("{0} of {1}", D.verbatim.after, D.verbatim.total))}</p>
         ${code("code-verbatim", '# pip install requests\nimport requests\n\nreply = requests.post(\n    "https://api.sarvam.ai/speech-to-text",\n    headers={"api-subscription-key": key},\n    data={"model": "saaras:v4", "mode": "verbatim", "language_code": "ta-IN"},\n    files={"file": ("clip.wav", open("clip.wav", "rb"), "audio/wav")},\n)\nprint(reply.json()["transcript"])')}`],
       [T("Keep Tamil words in Tamil script"), `${swap(esc(D.clips["v3|tanglish-02-roman"].e), esc(D.clips["v3|tanglish-02-mixed"].e))}
@@ -1258,6 +1297,7 @@ const MENU = [["start", "Start"],
   ["results", "Results", "What we tested, and the proof behind it.", [
     ["sheet", "chittu", "Answer sheet", "150 Tamil sentences, each with its recording."],
     ["compare", "saaras", "Compare", "The fix, bug reports, products and ten languages."],
+    ["ear", "chittu", "The second ear", "Counts digits from the sound, with no AI."],
     ["check", "kumar", "Check our numbers", "Your browser counts our results again."],
     ["listen", "meena", "Listen", "Hear our clips and tell us what you hear."]]],
   ["build", "For developers", "Free checks and code for your voice app.", [
@@ -1351,6 +1391,7 @@ function tick() {
     button.ariaBusy = on && audio.readyState < 3;
   }
   if (!$("#play")) return;
+  for (const box of document.querySelectorAll(".sounding i")) box.classList.toggle("now", !audio.paused && audio.currentTime >= +box.dataset.from && audio.currentTime < +box.dataset.to + .12);
   const mine = audio.getAttribute("src") === clip().a, on = mine && !audio.paused;
   $("#play").innerHTML = on ? ICON.pause : ICON.play;
   $("#play").closest(".scene")?.classList.toggle("talking", on);
@@ -1359,6 +1400,7 @@ function tick() {
   const at = mine && audio.duration ? audio.currentTime / audio.duration : 0;
   [...$("#wave").children].forEach((bar, i, all) => bar.classList.toggle("on", i / all.length < at));
 }
+audio.addEventListener("play", function follow() { if (!$(".sounding") || audio.paused) return; tick(); requestAnimationFrame(follow); });
 for (const name of ["play", "pause", "ended", "timeupdate", "waiting", "canplay", "playing"]) audio.addEventListener(name, tick);
 
 function step(by) {
@@ -1418,6 +1460,8 @@ document.addEventListener("click", event => {
   });
   if (d.call) return callGo(d.call);
   if (d.judge) return judgeGo(d.judge);
+  if ("hear" in d) return hearNow();
+  if (d.ear) { audio.pause(); S.clip = d.ear; draw(); return; }
   if (d.plan) return planGo(d.plan);
   if (d.fix) return fixGo(d.fix);
   if (d.tongue) return tongueGo(d.tongue);
@@ -1520,6 +1564,8 @@ function route() {
     if (number && (number !== secret.number || !secret.from)) { Object.assign(secret, { from:true, phase:"ring", guess:"", show:false, tries:0 }); setSecret(number); }
     else if (!number && !secret.number) setSecret(randomNumber());
   }
+  if (S.page === "ear" && !(hear.open && EAR_CLIPS.includes(S.clip))) S.clip = EAR_CLIPS[0];
+  hear.open = S.page === "ear";
   if (S.page === "fix" && fix.step >= 0) { const round = FIX()[fix.step]; if (round) S.clip = fix.picks[fix.step].length ? round[2][fix.picks[fix.step].at(-1)][0] : round[0]; else fix.step = -1; }
   if (S.page === "guess" && tongue.rounds.length) { if (tongue.at === ROUNDS) tongue.rounds = []; else S.clip = tongue.rounds[tongue.at].clip; }
   if (S.page === "judge") { if (judge.step === JUDGE.length) judge.step = -1; else if (judge.step >= 0) S.clip = JUDGE[judge.step][0]; }
