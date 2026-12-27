@@ -536,8 +536,6 @@
  "Our free helper speaks small groups and checks each one.": "எங்கள் இலவச helper சிறிய குழுக்களாகப் பேசி, ஒவ்வொன்றையும் சரிபார்க்கிறது.",
  "Copy the code": "Code-ஐ நகலெடுங்கள்",
  "Does it hold up?": "இது நம்பகமானதா?",
- "{0} and {1}": "{0}, {1}",
- "times the voice slipped, and times Saaras did, in {0} failures checked by ear. {1} were unclear": "முறை குரலும் Saaras-உம் தவறின. {0} தவறுகளைக் காதால் கேட்டுச் சரிபார்த்தோம். {1} தெளிவாக இல்லை",
  "Sarvam products used, across {0} Indian languages": "Sarvam தயாரிப்புகள், {0} இந்திய மொழிகளில்",
  "Play a game": "விளையாடுங்கள்",
  "Bulbul v4 Flash, as digits or signs": "Bulbul v4 Flash, குறிகளுடன்",
@@ -567,5 +565,8 @@
  "A short number with repeated digits: {0}": "இலக்கங்கள் திரும்ப வரும் சிறிய எண்: {0}",
  "We tested numbers of 7 digits or more, and ones with repeats often changed. This one is shorter, so listen to it before you use it.": "7 அல்லது அதற்கு மேற்பட்ட இலக்க எண்களையே சோதித்தோம். இலக்கங்கள் திரும்ப வந்தவை அடிக்கடி மாறின. இது அதைவிடச் சிறியது. பயன்படுத்தும் முன் கேட்டுப் பாருங்கள்.",
  "Keep at least one selected.": "குறைந்தது ஒன்றாவது தேர்வில் இருக்கட்டும்.",
- "Every digit, on another try.": "மீண்டும் முயன்றதில் எல்லா இலக்கமும் சரி."
+ "Every digit, on another try.": "மீண்டும் முயன்றதில் எல்லா இலக்கமும் சரி.",
+ "You’re right": "சரியாகச் சொன்னீர்கள்",
+ "failures where the voice slipped": "தவறுகளில் குரல் தவறியது",
+ "failures where Saaras slipped. We checked all {0} by ear, and {1} were unclear": "தவறுகளில் Saaras தவறியது. மொத்தம் {0} தவறுகளையும் காதால் கேட்டோம். {1} தெளிவாக இல்லை"
 }

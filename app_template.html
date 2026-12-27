@@ -468,7 +468,14 @@ function callNumbers(key) {  // the number on the bill, and what our listener he
   const c = D.clips[key], bill = digitsOf(c.e.match(LONG)[0]);
   return { bill, said:c.l === "speech" ? digitsOf(c.h.match(/\d[\d ]{6,}\d/)[0]) : bill };
 }
-const withGap = (bill, number) => `<div class="digits" role="img" aria-label="${[...number].join(" ")}. ${T("{0} too few", bill.length - number.length)}">${[...number].map(d => `<i>${d}</i>`).join("")}${`<i class="gap"></i>`.repeat(bill.length - number.length)}</div>`;
+// b with empty boxes where digits of a are missing, or null if b is not just a with digits left out.
+function withGap(a, b) {
+  let start = 0;
+  while (start < b.length && a[start] === b[start]) start++;
+  if (b.length >= a.length || !a.endsWith(b.slice(start))) return null;
+  const box = d => `<i>${d}</i>`, digits = [...b].map(box);
+  return `<div class="digits" role="img" aria-label="${[...b].join(" ")}. ${T("{0} too few", a.length - b.length)}">${digits.slice(0, start).join("")}${`<i class="gap"></i>`.repeat(a.length - b.length)}${digits.slice(start).join("")}</div>`;
+}
 // Pay turns on once you have typed as many digits as the voice said. On one call that is one fewer than the bill has.
 const callLeast = () => { const { bill, said } = callNumbers(S.clip); return Math.min(bill.length, said.length); };
 function callKey(key) {
@@ -904,9 +911,9 @@ const PAGES = {
         <p class="small muted">${T("One person has checked these clips by ear so far. This is a stress test, not a benchmark.")}</p></div></div></div>`;
     }
     const [, answer, hint, title, why] = JUDGE[judge.step], pick = judge.picks[judge.step], given = digitsOf(clip().e), wrote = digitsOf(clip().h);
-    const row = (name, digits) => `<p><strong>${T(name)}</strong> <span class="muted">${digitCount(digits.length)}</span></p>${changedPart(given, digits)}`;
+    const row = (name, digits) => `<p><strong>${T(name)}</strong> <span class="muted">${digitCount(digits.length)}</span></p>${withGap(given, digits) || changedPart(given, digits)}`;
     return `<div class="game stack">${gameTop(T("Clip {0} of {1}", judge.step + 1, JUDGE.length))}<div class="split"><div class="stack">${talking("chittu", T("Listen"), T(hint), player(clip()))}${row("The voice should say", given)}${row("Saaras wrote", wrote)}${given === wrote ? "" : `<p class="small muted">${T("Red shows where the two differ. It does not show who slipped: Saaras writes down what it hears.")}</p>`}</div>
-      <div class="stack">${pick ? `${receipt(answer === "transcript" ? "saaras" : "chittu", answer === "none", T(title), `<p>${T(why)}</p>`)}<p><strong>${T("You chose: {0}.", T(VERDICT[pick]))}</strong> ${T(pick === answer ? "You agree with our listener." : "Our listener decided differently. Listen once more and count.")}</p>${act(`<button class="btn" data-judge="next">${T(judge.step === JUDGE.length - 1 ? "See the full picture" : "Next clip")}</button>`)}`
+      <div class="stack">${pick ? `${receipt(answer === "transcript" ? "saaras" : "chittu", pick === answer, T(pick === answer ? "You’re right" : "Not quite"), `<p><strong>${T(title)}.</strong> ${T(why)}</p>`)}<p><strong>${T("You chose: {0}.", T(VERDICT[pick]))}</strong> ${pick === answer ? "" : T("Our listener decided differently. Listen once more and count.")}</p>${act(`<button class="btn" data-judge="next">${T(judge.step === JUDGE.length - 1 ? "See the full picture" : "Next clip")}</button>`)}`
         : `<h2>${T("Who slipped?")}</h2><div class="choices verdicts">${Object.entries(VERDICT).map(([k, name]) => `<button data-judge="${k}">${T(name)}</button>`).join("")}</div>`}</div></div></div>`;
   },
   secret() {
@@ -965,7 +972,7 @@ const PAGES = {
     const hide = !paid && !heard && !call.show;  // a wrong answer keeps the number secret until the player asks for it
     const why = hide ? "That is not the number on the bill. Listen again and count." : said !== bill ? paid ? "You typed the full number, although the voice left out one 4." : heard ? "You typed exactly what you heard. The voice left out one 4, so no bill matches." : "The voice left out one 4, and you typed something else again."
       : paid ? helper ? "This time the voice said every digit." : "The voice said every digit, and so did you." : "The voice said every digit. Listen again and count.";
-    const rows = [["Number on the bill", bill], ["The voice said", said], ["You typed", typed]].map(([name, number]) => `<div class="stack eight" style="gap:6px"><p class="who">${T(name)} <span>${digitCount(number.length)}</span></p>${bill !== number && bill.startsWith(number) ? withGap(bill, number) : changedPart(bill, number)}</div>`);
+    const rows = [["Number on the bill", bill], ["The voice said", said], ["You typed", typed]].map(([name, number]) => `<div class="stack eight" style="gap:6px"><p class="who">${T(name)} <span>${digitCount(number.length)}</span></p>${withGap(bill, number) || changedPart(bill, number)}</div>`);
     return `<div class="game stack">${top}<div class="split"><div class="stack">${receipt(person, paid, T(paid ? "Payment sent" : "Payment failed"), `<b>${amount}</b><p>${T(why)}</p>`)}${player(clip())}</div>
       <div class="stack">${hide ? `<div class="stack eight" style="gap:6px"><p class="who">${T("You typed")} <span>${digitCount(typed.length)}</span></p>${changedPart(typed, typed)}</div>` : paid && said === bill ? rows[2] : rows.join("")}
       ${hide ? `<div class="row"><button class="btn line" data-call="again">${T("Listen and try again")}</button><button class="btn line" data-call="show">${T("Show me the number")}</button></div>` : ""}${act(`<button class="btn" data-call="next">${T(call.step + 1 < CALLS.length ? "Next call" : "See the result")}</button>`)}</div></div></div>`;
@@ -983,7 +990,8 @@ const PAGES = {
       </ol>
       <div class="two even"><div class="stack"><h2>${T("Does it hold up?")}</h2><div class="facts">
           <a href="#compare-fix"><b>${T("{0} of {1}", ...D.blindResult.helper)}</b><span>${T("hard numbers right with our helper, and {0} without. One listener, blind", T("{0} of {1}", ...D.blindResult.plain))}</span></a>
-          <a href="#sheet"><b>${T("{0} and {1}", slips("speech"), slips("transcript"))}</b><span>${T("times the voice slipped, and times Saaras did, in {0} failures checked by ear. {1} were unclear", slips(), slips("unsure"))}</span></a>
+          <a href="#sheet"><b>${slips("speech")}</b><span>${T("failures where the voice slipped")}</span></a>
+          <a href="#sheet"><b>${slips("transcript")}</b><span>${T("failures where Saaras slipped. We checked all {0} by ear, and {1} were unclear", slips(), slips("unsure"))}</span></a>
           <a href="#compare-products"><b>${proof().length}</b><span>${T("Sarvam products used, across {0} Indian languages", 10)}</span></a></div>
           <p><a href="#check">${T("Count our numbers yourself")}</a></p></div>
         <div class="stack"><h2>${T("What Sodhanai does")}</h2><p>${T("Bulbul speaks a sentence, Saaras writes down what it hears, and a person listens when the two differ. That shows which side slipped.")}</p>
