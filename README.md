@@ -27,6 +27,14 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 (Saaras), or nobody. That is how this whole test works: a wrong transcript alone does not say which side went wrong, so one Tamil speaker listened
 to all 67 failures. The voice slipped in 37, Saaras in 14, and in 16 the listener could not tell.
 
+## Fix the voice
+
+[![Three phone screens: hear the problem, try a fix that does not help, then find the one that does](docs/fix.png)](https://anbumannan.github.io/sodhanai/fix/)
+
+[Be the developer for two minutes](https://anbumannan.github.io/sodhanai/fix/). A voice app says something wrong. Pick a fix, hear the real recording it gives, and
+see how many recordings came back right. Writing ¾ in Tamil words worked in 3 of 3, but writing 7777777 in words worked in 0 of 3. Our helper got that one
+right in 2 of 2, and ordinary numbers needed no fix at all. The counts come from Saaras transcripts of v4 Flash clips.
+
 ## Check our numbers
 
 [![Three phone screens: before counting, all 11 numbers match, and the same page in Tamil](docs/check.png)](https://anbumannan.github.io/sodhanai/check/)

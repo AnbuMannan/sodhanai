@@ -171,6 +171,7 @@ a.btn { text-decoration:none; } .btn { display:inline-flex; gap:10px; align-item
 .hub span { align-self:center; padding:14px 0 14px 20px; display:grid; gap:4px; } .hub strong { font-size:21px; line-height:1.2; } .hub small { font-size:15px; line-height:1.4; } .hub .character { align-self:end; } .hub a:hover strong { text-decoration:underline; }
 @media (max-width:700px) { .hub { grid-template-columns:1fr; gap:10px; } .hub a { min-height:104px; grid-template-columns:minmax(0,1fr) 100px; } .hub span { padding:10px 0 10px 16px; } .hub strong { font-size:18px; } }
 .all { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:26px; padding-top:18px; border-top:1px solid var(--line); } .all a { display:flex; align-items:center; min-height:44px; } @media (max-width:560px) { .all { grid-template-columns:1fr 1fr; } }
+.rules b { font-size:17px; } .rules > * { grid-template-columns:150px minmax(0,1fr) !important; }
 .verdicts { grid-template-columns:1fr; } .verdicts button { min-height:58px; font-weight:600; font-size:17px; align-items:center; } .facts.wide > * { grid-template-columns:44px minmax(0,1fr) !important; }
 .fast { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 16px; padding:14px 20px; border-radius:16px; background:var(--pen-soft); color:var(--ink); text-decoration:none; } .fast strong { color:var(--pen); font-size:18px; } .fast span { grid-row:2; } .fast i { grid-row:1/3; grid-column:2; align-self:center; font:600 28px/1 sans-serif; color:var(--pen); }
 .game { max-width:920px; } .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; } .split .act .btn { width:100%; } .split .act small { width:100%; text-align:center; color:var(--muted); font-size:15px; }
@@ -663,6 +664,23 @@ function judgeGo(d) {
 }
 const slips = label => Object.values(D.clips).filter(c => c.k === "case" && c.r === "fail" && (!label || c.l === label)).length;
 
+// ---------- Fix the voice: the visitor picks a fix and hears what it really does ----------
+const ways = (fact, way, model) => D.workaround[fact][way].filter(k => k.includes(`|${model}-`));
+const FIXES = { again:"Record it again", v3:"Switch to Bulbul v3", spaces:"Put a space between the digits", words:"Write it in Tamil words", helper:"Use our number helper", leave:"Send it as it is" };
+// Each round: the clip to start from, the question, the recordings behind each choice, the best choice, and why.
+const FIX = () => [
+  ["flash|money-24", "The message has ¾ in it, and the voice skipped it.", { again:ways("¾", "digits", "flash"), v3:ways("¾", "digits", "v3"), words:ways("¾", "words", "flash") }, "words", "Written as முக்கால், the fraction came back right every time."],
+  ["flash|digits-23", "Seven 7s. The voice said 10 or 11.", { again:[2, 3, 4, 5, 6].map(n => `repeat|flash-digits-23-take${n}`).concat(ways("7777777", "digits", "flash")), spaces:ways("7777777", "spaced", "flash"), words:ways("7777777", "words", "flash"), helper:["safe|flash-digits-23-safe-run1", "safe|flash-digits-23-safe-run2"] }, "helper", "The helper speaks small groups, so no long run of 7s is left, and checks each one."],
+  ["ordinary|account-1", "An ordinary account number. What does it need?", { leave:D.ordinary.map(x => x[0]), v3:D.ordinary.map(x => x[2]), helper:D.ordinary.map(x => x[1]) }, "leave", "Ordinary numbers came back right without help. Save the extra calls for numbers that repeat."]];
+const fix = { step:-1, picks:[] };  // picks: the choices tried in each round, in order
+function fixGo(d) {
+  const rounds = FIX();
+  if (d === "start") Object.assign(fix, { step:0, picks:rounds.map(() => []) }); else if (d === "next") fix.step++; else fix.picks[fix.step].push(d);
+  const round = rounds[fix.step], pick = fix.picks[fix.step]?.at(-1);
+  audio.pause(); if (round) S.clip = pick ? round[2][pick][0] : round[0];
+  draw(); toRound(); if (pick) play(); ($("#paid") || $("#play")).focus({ preventScroll:true });
+}
+
 // ---------- Name that language: the same two sentences in ten languages ----------
 const TONGUES = { "ta-IN":"தமிழ்", "hi-IN":"हिन्दी", "bn-IN":"বাংলা", "te-IN":"తెలుగు", "kn-IN":"ಕನ್ನಡ", "ml-IN":"മലയാളം", "mr-IN":"मराठी", "gu-IN":"ગુજરાતી", "pa-IN":"ਪੰਜਾਬੀ", "od-IN":"ଓଡ଼ିଆ" };
 const MEANING = { date:"The next meeting is on 15/03/2026.", loan:"A loan of ₹25,50,000 came from the bank." };
@@ -704,6 +722,26 @@ const PAGES = {
   games: () => hub("games"),
   results: () => hub("results"),
   build: () => hub("build"),
+  fix() {
+    const rounds = FIX(), name = T("Fix the voice");
+    if (fix.step < 0) return `<div class="stack">${banner("meena", name, T("A voice app says it wrong. You are the developer. What do you change?"), `<button class="btn" data-fix="start">${ICON.play}${T("Begin")}</button>`, T("Three messages, about two minutes"))}
+      <p class="text">${T("Pick a fix and hear what it really does. Every sound is a saved recording of Sarvam’s Bulbul.")}</p></div>`;
+    if (fix.step === rounds.length) {
+      const first = rounds.filter((round, i) => fix.picks[i][0] === round[3]).length, link = `https://anbumannan.github.io/sodhanai/fix/${inTamil() ? "?ta" : ""}`;
+      return `<div class="game stack">${gameTop(name)}<div class="split"><div class="stack">${receipt("meena", true, T("All three sound right now"), `<p>${T("{0} of {1} on the first try", first, rounds.length)}</p><p>${T("No single fix works for everything. Match the fix to the message.")}</p>`)}
+        <div class="facts rules"><div><b>¾, AM, PM</b><span>${T("Write it in Tamil words")}</span></div><div><b>7777777</b><span>${T("Use our number helper")}</span></div><div><b>2588 1399 8698</b><span>${T("Send it as it is")}</span></div></div>
+        ${act(`<a class="btn" href="#messages">${T("Check my messages")}</a>`, T("Our checker picks the fix for each one"))}</div>
+      <div class="stack"><h2>${T("Use it in your app")}</h2><p><a href="#tips">${T("Tips with code to copy")}</a></p><p><a href="#compare-workaround">${T("Every recording behind this")}</a></p>
+        <h2>${T("Share this")}</h2>${shares(`${T("A voice app says it wrong. Can you pick the right fix?")} ${link}`, link)}<p><button class="btn line" data-fix="start">${T("Start again")}</button></p>
+        <p class="small muted">${T("Counts come from Saaras transcripts. Our listener confirmed the first two problems and the helper clips by ear.")}</p></div></div></div>`;
+    }
+    const [, problem, choices, best, why] = rounds[fix.step], picks = fix.picks[fix.step], pick = picks.at(-1), c = clip();
+    const passed = pick && choices[pick].filter(k => D.clips[k].r === "pass").length, total = pick && choices[pick].length, works = pick && passed === total;
+    const open = Object.keys(choices).filter(k => !picks.includes(k));
+    return `<div class="game stack">${gameTop(T("Message {0} of {1}", fix.step + 1, rounds.length))}<div class="split"><div class="stack">${talking("meena", pick ? T(FIXES[pick]) : T("Listen"), T(pick ? "This is how it sounds now." : problem), player(c))}<div class="stack given">${compareText(c)}</div></div>
+      <div class="stack">${pick ? receipt("meena", works, T(pick === "leave" ? "Right" : pick === best ? "Fixed" : works ? "Right, but not needed" : passed ? "Only sometimes" : "Still wrong"), `<p>${T("{0} of {1} recordings came back right.", passed, total)}</p>${works ? `<p>${T(why)}</p>` : ""}`) : ""}
+        ${works ? act(`<button class="btn" data-fix="next">${T(fix.step === rounds.length - 1 ? "See what you learned" : "Next message")}</button>`) : `<h2>${T(pick ? "Try another fix" : "What do you change?")}</h2><div class="choices verdicts">${open.map(k => `<button data-fix="${k}">${T(FIXES[k])}</button>`).join("")}</div>`}</div></div></div>`;
+  },
   guess() {
     const { rounds, picks, at } = tongue, name = T("Name that language");
     if (!rounds.length) return `<div class="stack">${banner("selvi", name, T("One voice AI, ten Indian languages. Which one do you hear?"), `<button class="btn" data-tongue="new">${ICON.play}${T("Begin")}</button>`, T("Five clips, about a minute"))}
@@ -747,6 +785,7 @@ const PAGES = {
           <a href="#compare-products"><b>${proof().length}</b><span>${T("Sarvam products, each with code and saved results")}</span></a>
           <a href="#compare-languages"><b>10</b><span>${T("Indian languages tested")}</span></a></div>
         <p><a class="btn line" href="#check">${T("Count our numbers yourself")}</a></p>
+        <p><a class="btn line" href="#fix">${T("Now fix the voice yourself")}</a></p>
         <p><a href="https://github.com/AnbuMannan/sodhanai">${T("Code and every result")}</a></p><p><a href="https://youtu.be/fN8yQPFSFpA">${T("Watch the two-minute video")}</a></p>
         <h2>${T("Share this")}</h2>${shares(`${T("Who slipped, the voice or the listener? Judge three Tamil number clips in about a minute.")} ${link}`, link)}
         <p><button class="btn line" data-judge="start">${T("Start again")}</button></p>
@@ -823,7 +862,7 @@ const PAGES = {
         ${act(`<a class="btn" href="#call">${ICON.play}${T("Play now")}</a>`, T("About 3 minutes. No login."))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi", "chittu"].map(name => character(name)).join("")}</div></div>
       <a class="fast" href="#judge"><strong>${T("Only have a minute? You be the judge")}</strong><span>${T("Hear three clips and decide who slipped, the voice or the listener.")}</span><i aria-hidden="true">›</i></a>
       <div class="two"><div class="stack"><h2>${T("Pick a game")}</h2><div class="tiles four">${[["call", "meena", "Answer the call"], ["secret", "chittu", "Secret number"], ["play", "saaras", "You vs Saaras"], ["guess", "selvi", "Name that language"]].map(([page, who, name]) => `<a class="scene tile ${who}" href="#${page}"><strong>${T(name)}</strong>${character(who)}</a>`).join("")}</div></div>
-        <section class="panel dark"><h2>${T("Building a voice app?")}</h2><p>${T("Paste your messages and see which ones need care. Free, no key.")}</p><p><a class="btn" href="#messages">${T("Check my messages")}</a></p><p><a href="#try">${T("Or just one sentence")}</a></p></section></div>
+        <section class="panel dark"><h2>${T("Building a voice app?")}</h2><p>${T("Paste your messages and see which ones need care. Free, no key.")}</p><p><a class="btn" href="#messages">${T("Check my messages")}</a></p><p><a href="#fix">${T("Or fix a voice yourself, in two minutes")}</a></p></section></div>
       <div class="two"><div class="stack"><h2>${T("Hear the difference")}</h2><p>${T("Bulbul was given seven 7s. Count what you hear.")}</p>${difference()}</div>
         <div class="stack"><h2>${T("What we found")}</h2><div class="facts">
           <a href="#sheet"><b>${T("{0} of {1}", passed, 150)}</b><span>${T("Tamil sentences came back right on v4 Flash")}</span></a>
@@ -1180,6 +1219,7 @@ const MENU = [["start", "Start"],
     ["check", "kumar", "Check our numbers", "Your browser counts our results again."],
     ["listen", "meena", "Listen", "Hear our clips and tell us what you hear."]]],
   ["build", "For developers", "Free checks and code for your voice app.", [
+    ["fix", "saaras", "Fix the voice", "Pick a fix and hear what it really does."],
     ["messages", "meena", "Message checker", "Paste your app’s messages and see which need care."],
     ["try", "chittu", "Try it", "Check one sentence before your app speaks it."],
     ["tips", "selvi", "Tips", "What to do, with code to copy."],
@@ -1335,6 +1375,7 @@ document.addEventListener("click", event => {
   });
   if (d.call) return callGo(d.call);
   if (d.judge) return judgeGo(d.judge);
+  if (d.fix) return fixGo(d.fix);
   if (d.tongue) return tongueGo(d.tongue);
   if ("recount" in d) return countAgain();
   if (d.game === "new") { if (game.answers.length) game.friend = null; newGame(); draw(); toRound(); return $("#play").focus({ preventScroll:true }); }
@@ -1435,6 +1476,7 @@ function route() {
     if (number && (number !== secret.number || !secret.from)) { Object.assign(secret, { from:true, phase:"ring", guess:"", show:false, tries:0 }); setSecret(number); }
     else if (!number && !secret.number) setSecret(randomNumber());
   }
+  if (S.page === "fix" && fix.step >= 0) { const round = FIX()[fix.step]; if (round) S.clip = fix.picks[fix.step].length ? round[2][fix.picks[fix.step].at(-1)][0] : round[0]; else fix.step = -1; }
   if (S.page === "guess" && tongue.rounds.length) { if (tongue.at === ROUNDS) tongue.rounds = []; else S.clip = tongue.rounds[tongue.at].clip; }
   if (S.page === "judge") { if (judge.step === JUDGE.length) judge.step = -1; else if (judge.step >= 0) S.clip = JUDGE[judge.step][0]; }
   S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
