@@ -529,9 +529,7 @@
  "Three steps. No Tamil needed.": "மூன்று படிகள். தமிழ் தெரியாவிட்டாலும் சரி.",
  "Bulbul was given this order number. Count the 2s. In Tamil, 2 sounds like “irandu”.": "இந்த ஆர்டர் எண்ணை Bulbul-இடம் கொடுத்தோம். எத்தனை “இரண்டு” கேட்கிறது என்று எண்ணுங்கள்.",
  "See who slipped": "தவறியது யார் என்று பாருங்கள்",
- "Saaras wrote this down:": "Saaras எழுதியது:",
  "The voice slipped.": "குரல் தவறியது.",
- "Our listener also heard four 2s, not three. So Saaras heard it right.": "எங்களில் கேட்டவருக்கும் மூன்று 2-க்குப் பதில் நான்கு கேட்டது. அதனால் Saaras சரியாகவே கேட்டது.",
  "Judge three clips yourself": "நீங்களே தீர்ப்பு சொல்லுங்கள்",
  "Our free helper speaks small groups and checks each one.": "எங்கள் இலவச helper சிறிய குழுக்களாகப் பேசி, ஒவ்வொன்றையும் சரிபார்க்கிறது.",
  "Copy the code": "Code-ஐ நகலெடுங்கள்",
@@ -568,5 +566,10 @@
  "Every digit, on another try.": "மீண்டும் முயன்றதில் எல்லா இலக்கமும் சரி.",
  "You’re right": "சரியாகச் சொன்னீர்கள்",
  "failures where the voice slipped": "தவறுகளில் குரல் தவறியது",
- "failures where Saaras slipped. We checked all {0} by ear, and {1} were unclear": "தவறுகளில் Saaras தவறியது. மொத்தம் {0} தவறுகளையும் காதால் கேட்டோம். {1} தெளிவாக இல்லை"
+ "failures where Saaras slipped. We checked all {0} by ear, and {1} were unclear": "தவறுகளில் Saaras தவறியது. மொத்தம் {0} தவறுகளையும் காதால் கேட்டோம். {1} தெளிவாக இல்லை",
+ "It said the 2 marked in blue as well. Our listener heard four 2s, not three.": "நீல நிறத்தில் உள்ள 2-ஐயும் சொன்னது. எங்களில் கேட்டவருக்கு மூன்று 2-க்குப் பதில் நான்கு கேட்டது.",
+ "Saaras wrote down what the voice said, so Saaras is right:": "குரல் சொன்னதை Saaras அப்படியே எழுதியது. அதனால் Saaras சரி:",
+ "So the voice slipped here.": "அதனால் இங்கே தவறியது குரல்.",
+ "So the voice said every digit, and Saaras slipped here.": "குரல் எல்லா இலக்கங்களையும் சொன்னது. இங்கே தவறியது Saaras.",
+ "The ten languages": "பத்து மொழிகள்"
 }

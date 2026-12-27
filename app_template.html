@@ -78,6 +78,7 @@ input[type=text] { width:100%; font-size:16px; }
 .digits { display:flex; flex-wrap:wrap; gap:5px; font-size:clamp(19px,1.7vw,22px); font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
 .digits i { font-style:normal; width:1.3em; height:1.6em; display:grid; place-items:center; background:#fff; border-radius:5px; box-shadow:inset 0 0 0 1px var(--line); }
 .digits i.x { background:var(--fail-soft); color:var(--fail); box-shadow:inset 0 0 0 2px var(--fail); text-decoration:underline 3px; text-underline-offset:3px; }
+.heard .digits i.x { background:var(--pen); color:#fff; box-shadow:none; }  /* extra, but not Saaras’s mistake */
 .said { font-size:18px; overflow-wrap:anywhere; } .said.x { color:var(--fail); }
 .choices { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .choices button { box-shadow:inset 0 0 0 1px var(--line); border-radius:12px; padding:9px 14px; text-align:left; min-height:48px; background:#fff; display:flex; gap:8px; justify-content:space-between; }
@@ -166,7 +167,7 @@ a.btn { text-decoration:none; } .btn { display:inline-flex; gap:10px; align-item
 @media (max-width:360px) { table:not(.cards) th, table:not(.cards) td { font-size:13px; padding-inline:3px; } }
 .four { grid-template-columns:repeat(4,minmax(0,1fr)); } @media (max-width:900px) { .four { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .tongues { display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:9px; } .tongues > * { min-height:62px; padding:9px 14px; border-radius:14px; background:var(--pen-soft); color:var(--ink); text-align:left; display:grid; align-content:center; line-height:1.3; }
-.tongues b { font-size:20px; } .tongues span { font-size:14px; } .tongues button { background:#fff; box-shadow:inset 0 0 0 1.5px var(--pen); } .tongues button[aria-pressed=true] { background:var(--pen); color:#fff; } .tongues.pick { grid-template-columns:1fr 1fr; } .tongues.pick > * { min-height:78px; } .script { font-size:19px; line-height:1.5; }
+.tongues > div { min-height:0; padding:5px 0; background:none; } .tongues b { font-size:20px; } .tongues span { font-size:14px; } .tongues button { background:#fff; box-shadow:inset 0 0 0 1.5px var(--pen); } .tongues button[aria-pressed=true] { background:var(--pen); color:#fff; } .tongues.pick { grid-template-columns:1fr 1fr; } .tongues.pick > * { min-height:78px; } .script { font-size:19px; line-height:1.5; }
 .receipt .bit { z-index:0; } .receipt .lines, .receipt .character { position:relative; z-index:1; }
 .hub { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .hub a { display:grid; grid-template-columns:minmax(0,1fr) 128px; gap:10px; min-height:142px; border-radius:22px; color:#fff; text-decoration:none; } .hub .kumar { --tone:#8f3a0d; } .hub .meena { --tone:#2b3aa6; }
 .hub span { align-self:center; padding:14px 0 14px 20px; display:grid; gap:4px; } .hub strong { font-size:21px; line-height:1.2; } .hub small { font-size:15px; line-height:1.4; } .hub .character { align-self:end; } .hub a:hover strong { text-decoration:underline; }
@@ -806,7 +807,7 @@ const PAGES = {
           ${line(T("Bulbul was given"), `<span class="digits">${[...given].map(d => `<i>${d}</i>`).join("")}</span>`, given.length)}
           ${line(T("Saaras wrote"), changedPart(given, wrote), wrote.length)}
           ${mine ? line(T("The second ear counted"), `<span class="digits sounding">${mine.digits.map(d => `<i data-from="${d.from}" data-to="${d.to}">${d.digit}</i>`).join("")}</span>`, counted.length) : ""}
-          ${mine ? line(T("Our listener"), `<p><strong>${T(HEARD[c.l])}</strong>${c.n ? `<br><span class="small">${esc(c.n)}</span>` : ""}</p>`) : ""}</div>
+          ${mine ? line(T("Our listener"), `<p><strong>${T(HEARD[c.l])}</strong>${c.n ? `<br><span class="small">${esc(c.n)}</span>` : ""}</p><p>${T(c.l === "speech" ? "So the voice slipped here." : "So the voice said every digit, and Saaras slipped here.")}</p>`) : ""}</div>
         ${act(`<button class="btn" data-hear ${hear.busy ? "disabled" : ""}>${T(hear.busy ? "Counting..." : mine ? "Count again" : "Count from the sound")}</button>`, mine ? T("Counted in {0} seconds, in your browser", mine.seconds.toFixed(1)) : T("No AI model, no API call"))}</div>
       <div class="stack"><h2>${T("Can it be trusted?")}</h2><p class="text">${T("We compared it with what our listener heard, on recordings it had never been given.")}</p>
         <table class="tidy model-table"><thead><tr><th>${T("Same as our listener")}</th><th>${T("Second ear")}</th><th>Saaras</th></tr></thead><tbody>
@@ -864,7 +865,7 @@ const PAGES = {
   guess() {
     const { rounds, picks, at } = tongue, name = T("Name that language");
     if (!rounds.length) return `<div class="stack">${banner("selvi", name, T("One voice AI, ten Indian languages. Which one do you hear?"), `<button class="btn" data-tongue="new">${ICON.play}${T("Begin")}</button>`, T("Five clips, about a minute"))}
-      <div class="tongues">${Object.keys(TONGUES).map(code => `<div>${tongueLabel(code)}</div>`).join("")}</div>
+      <h2>${T("The ten languages")}</h2><div class="tongues">${Object.keys(TONGUES).map(code => `<div>${tongueLabel(code)}</div>`).join("")}</div>
       <p class="text">${T("Sarvam’s Bulbul speaks a date or an amount in each language. You only have to name the language.")}</p></div>`;
     if (at === ROUNDS) {
       const right = picks.filter((pick, i) => pick === rounds[i].code).length, link = `https://anbumannan.github.io/sodhanai/guess/${inTamil() ? "?ta" : ""}`;
@@ -985,7 +986,7 @@ const PAGES = {
         ${act(storyButton(), storyAt === 3 ? T("About a minute. No Tamil needed.") : T("Three steps. No Tamil needed."))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi", "chittu"].map(name => character(name)).join("")}</div></div>
       <ol class="story">
         ${card(1, "Hear the mistake", `<p>${T("Bulbul was given this order number. Count the 2s. In Tamil, 2 sounds like “irandu”.")}</p>${boxesOf(given)}<div class="row">${sound(STORY[0], "Hear the mistake")}<span>${T("Bulbul v4 Flash")}</span></div>`)}
-        ${card(2, "See who slipped", storyHeard ? `<p>${T("Saaras wrote this down:")}</p>${changedPart(given, wrote)}<p><strong>${T("The voice slipped.")}</strong> ${T("Our listener also heard four 2s, not three. So Saaras heard it right.")}</p><p><a href="#judge">${T("Judge three clips yourself")}</a></p>` : `<p>${T("Play step 1 and count first. Then the answer opens here.")}</p>`, storyHeard ? "slip" : "")}
+        ${card(2, "See who slipped", storyHeard ? `<p><strong>${T("The voice slipped.")}</strong> ${T("It said the 2 marked in blue as well. Our listener heard four 2s, not three.")}</p><p>${T("Saaras wrote down what the voice said, so Saaras is right:")}</p><div class="heard">${changedPart(given, wrote)}</div><p><a href="#judge">${T("Judge three clips yourself")}</a></p>` : `<p>${T("Play step 1 and count first. Then the answer opens here.")}</p>`, storyHeard ? "slip" : "")}
         ${card(3, "Hear the fix", `<p>${T("Our free helper speaks small groups and checks each one.")}</p>${boxesOf(digitsOf(after.h))}<div class="row">${sound(STORY[1], "Hear the fix")}<span>${T("We heard exactly three")}</span></div><p><a href="#tips">${T("Copy the code")}</a></p>`, "fixed")}
       </ol>
       <div class="two even"><div class="stack"><h2>${T("Does it hold up?")}</h2><div class="facts">
