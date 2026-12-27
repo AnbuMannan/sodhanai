@@ -2,24 +2,92 @@
 
 [![Checks](https://github.com/AnbuMannan/sodhanai/actions/workflows/check.yml/badge.svg)](https://github.com/AnbuMannan/sodhanai/actions/workflows/check.yml)
 
-**Does a Tamil voice app say the right number?** Sodhanai (Tamil for "test") makes Sarvam's Bulbul speak, lets Saaras listen, and
-compares the two. A Tamil speaker listened to all 67 failures of the main test to find which side went wrong.
+**One wrong digit can stop a payment or send a parcel to the wrong place. When a voice app gets a number wrong, who slipped: the voice or the listener?**
 
+Sodhanai (Tamil for "test") makes Sarvam's Bulbul speak, lets Saaras listen, and compares the two. A person then listens to find which side slipped,
+and a free helper speaks hard numbers more safely. It is a stress test, **not a benchmark**.
+
+**[Be the judge, 1 minute](https://anbumannan.github.io/sodhanai/judge/)** |
 **[Open the app](https://anbumannan.github.io/sodhanai/app/)** |
-**[Answer the call](https://anbumannan.github.io/sodhanai/call/)** |
-**[You be the judge, in one minute](https://anbumannan.github.io/sodhanai/judge/)** |
-**[Play: You vs Saaras](https://anbumannan.github.io/sodhanai/play/)** |
-**[Check all your messages](https://anbumannan.github.io/sodhanai/messages/)** |
-**[Tips for developers](https://anbumannan.github.io/sodhanai/app/#tips)** |
-**[Read the report](https://anbumannan.github.io/sodhanai/)** |
-**[Watch the two-minute video](https://youtu.be/fN8yQPFSFpA)**
+**[Watch the video, 2 minutes](https://youtu.be/fN8yQPFSFpA)** |
+**[Set it up](#run-it)**
 
 [![One wrong digit. Who slipped? Three phone screens: hear the mistake, see who slipped, hear the fix](docs/start.png)](https://anbumannan.github.io/sodhanai/app/)
 
-A wrong digit in a spoken account number or loan amount is a real problem for a bank, clinic or helpline.
-Sodhanai is for the Sarvam team, and for developers who need spoken numbers to be right. It is a stress test, **not a benchmark**.
+| What we found | |
+|---|---|
+| **109 of 150** | Tamil sentences came back right on Bulbul v4 Flash, and 116 of 150 on v3 |
+| **67 failures** | all checked by ear: the voice slipped in **37**, Saaras in **14**, and in 16 the listener could not tell |
+| **20 of 20** | hard numbers right with our helper, and 14 of 20 without it, in a [blind test](RESULTS.md#blind-listening-test) with one listener |
+| **20 of 20** | ordinary account, phone and order numbers right on both models, with no helper |
 
-## You be the judge
+## What is new here
+
+- **It finds who slipped.** A wrong transcript does not say whether the voice or the listener made the mistake. We listened to every failure to find out.
+  [Try it yourself](https://anbumannan.github.io/sodhanai/judge/).
+- **It has a second ear.** [A tiny listener](https://anbumannan.github.io/sodhanai/ear/) counts Tamil digits from the sound alone, in your browser, with no AI model.
+  On whether the voice slipped, it agreed with our listener on 17 of 17 recordings, and Saaras on 15.
+- **It goes on to a fix.** [Fix the voice](https://anbumannan.github.io/sodhanai/fix/) lets you choose a fix and hear what it really does.
+
+## Does it work?
+
+Everything below runs in your browser, with no login and no key.
+
+| Try this | Time | What you see |
+|---|---|---|
+| [You be the judge](https://anbumannan.github.io/sodhanai/judge/) | 1 minute | Three real clips. Count the digits and decide who slipped |
+| [Answer the call](https://anbumannan.github.io/sodhanai/call/) | 3 minutes | A voice reads your bill. Type the number and see if the payment goes through |
+| [Check our numbers](https://anbumannan.github.io/sodhanai/check/) | One button | Your own browser counts 11 of our main results again from the raw files |
+
+To run it on your own computer, follow [five steps](#run-it). The first tests are free and need no key.
+
+## Who is it useful to?
+
+**Developers of voice apps for banks, clinics and deliveries**
+
+- [Check every message your app speaks](https://anbumannan.github.io/sodhanai/messages/), and copy safer text. Nothing leaves your browser.
+- [Choose your Bulbul](https://anbumannan.github.io/sodhanai/pick/): hear v4 Flash and v3 on your kind of message, with our results and the monthly cost.
+- [Install the helper](#what-you-can-use-today) in Python or JavaScript, or [test your sentences on every push](#check-every-push).
+
+**The Sarvam team**
+
+- [Nine bug reports](ISSUES.md), each with the exact request to repeat it. After a model update, `python recheck.py` tries all nine again.
+- [122 Tamil clips judged by a person](ear_set/README.md), ready for testing speech to text.
+
+## Eleven Sarvam products
+
+Bulbul and Saaras are the heart of the test. The other nine work on the same kind of Tamil facts, or help us check them.
+[See them all in the app](https://anbumannan.github.io/sodhanai/app/#compare-products).
+
+| Product | What it does here | What we found | Proof |
+|---|---|---|---|
+| **Bulbul** `v4-flash`, `v3` | Speaks every test sentence, in ten languages | 109 and 116 of 150 Tamil sentences came back right | [code](runner.py), [v4 Flash](results/flash.jsonl), [v3](results/v3.jsonl), [languages](results/languages.jsonl) |
+| **Saaras** `v4` | Writes down what Bulbul said, and checks each group for our helper | Loses count in long runs, but hears the same digits right in small groups | [code](runner.py), [human voice](results/human.jsonl), [verbatim mode](results/settings-listen.jsonl) |
+| **Sarvam 105B** main and conversational | Answers 30 exact questions about Tamil messages | 29 of 30 and 26 of 30 | [code](text_tasks.py), [main](results/text_tasks_main.jsonl), [conversational](results/text_tasks.jsonl) |
+| **Token Factory** `/v2` | The [API](https://docs.sarvam.ai/api/token-factory) we call Sarvam 105B and Prism through | Worked for all 60 questions and 200 decisions | [code](token_factory.py), [105B](results/text_tasks_main.jsonl), [Prism](results/prism.jsonl) |
+| **Sarvam Prism** | Decides whether a transcript means the same as the original | 185 of 200 decisions right | [code](product_tests.py), [results](results/prism.jsonl) |
+| **Translation** Mayura, Sarvam Translate, Transliteration, Language Identification | Carries amounts, dates and places into English, and Tanglish into Tamil script | 91 and 93 of 100 translations kept every fact. Tanglish was recognised 25 of 25 times | [code](product_tests.py), [Mayura](results/mayura.jsonl), [Translate](results/sarvam-translate.jsonl), [script](results/transliterate.jsonl), [language](results/language-id.jsonl) |
+| **Dictate** | Listens to clips Saaras had already heard | 40 of 55. Its tidy-up step dropped one digit | [code](product_tests.py), [results](results/dictate.jsonl) |
+| **Document AI** | Reads our sentences from printed pages, half of them blurred | 243 of 250 lines exact, every long number right | [code](product_tests.py), [results](results/document-ai.jsonl) |
+| **Content Studio** | Dubs six Tamil clips into English | The value survived in 2 of 6 voices and 4 of 6 subtitles | [code](product_tests.py), [results](results/dubbing.jsonl) |
+| **Voice Agents** | A Tamil helpdesk agent that must give the right number | 7 of 10 simulated conversations right. Every number it gave was right | [code](voice_agent_test.py), [results](results/voice-agent.jsonl) |
+| **Cowork** | Counts and explains our 150 results | 5 of 5 counts right, but its summary was wrong | [code](cowork_test.py), [questions](cowork/questions.txt), [results](results/cowork.jsonl) |
+
+The ten languages are Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia.
+
+## Is it easy to use, and can you trust it?
+
+- **Every page is in Tamil and English**, on phone and computer. One switch at the top remembers your choice.
+- **A friend tried it without help.** A right answer showed a red X, so we changed the card to say "You're right" the same evening.
+- **Every result can be checked.** The sentences, saved answers and listening labels are in this repo, and GitHub tests them on every push.
+- **We say what we do not know.** One person did all the listening. Most other tests are scored from transcripts. Native speakers have not checked
+  the nine other languages. [All limits](#limits).
+- **Early access:** a summary of our Beta Testers work was shared privately with the Sarvam team on 25 December. Those results are not published here.
+
+## More about each page
+
+<details>
+<summary><b>You be the judge</b></summary>
 
 [![Three phone screens: hear a Tamil number, see that the voice slipped, then see all the results](docs/judge.png)](https://anbumannan.github.io/sodhanai/judge/)
 
@@ -27,7 +95,10 @@ Sodhanai is for the Sarvam team, and for developers who need spoken numbers to b
 (Saaras), or nobody. That is how this whole test works: a wrong transcript alone does not say which side went wrong, so one Tamil speaker listened
 to all 67 failures. The voice slipped in 37, Saaras in 14, and in 16 the listener could not tell.
 
-## Fix the voice
+</details>
+
+<details>
+<summary><b>Fix the voice</b></summary>
 
 [![Three phone screens: hear the problem, try a fix that does not help, then find the one that does](docs/fix.png)](https://anbumannan.github.io/sodhanai/fix/)
 
@@ -35,7 +106,10 @@ to all 67 failures. The voice slipped in 37, Saaras in 14, and in 16 the listene
 see how many recordings came back right. Writing AM and PM as காலை and மதியம் worked in 3 of 3. For 1111 2222 3333 4444, writing it in words worked in 2 of 3. Our helper got that one
 right in 2 of 2, and ordinary numbers needed no fix at all. The counts come from Saaras transcripts of v4 Flash clips.
 
-## The second ear
+</details>
+
+<details>
+<summary><b>The second ear</b></summary>
 
 [![Three phone screens: a number Saaras wrote with two zeros missing, the second ear counting all ten, and how often each agrees with our listener](docs/ear.png)](https://anbumannan.github.io/sodhanai/ear/)
 
@@ -48,7 +122,10 @@ the zeros right in 3 of 3, and Saaras in none. It is a second opinion, not a bet
 It knows one voice, v4 Flash in Tamil, and only numbers read digit by digit. The settings were fixed before this comparison. The page plays MP3 copies, and on 9 of 78 it read
 some digits differently from the original recordings.
 
-## Choose your Bulbul
+</details>
+
+<details>
+<summary><b>Choose your Bulbul</b></summary>
 
 [![Three phone screens: choose what your app says, compare cost and hear both models, then see a different answer for hard numbers](docs/pick.png)](https://anbumannan.github.io/sodhanai/pick/)
 
@@ -56,7 +133,10 @@ some digits differently from the original recordings.
 messages, works out the monthly cost and plays the same sentence on both models. For money, dates and ordinary numbers, v4 Flash and v3 both came back right in 67 of 70, and
 v4 Flash costs a third less. For numbers with repeated digits, v3 was ahead, 22 of 25 against 17. Each sentence was spoken once, so treat these as a starting point.
 
-## Check our numbers
+</details>
+
+<details>
+<summary><b>Check our numbers</b></summary>
 
 [![Three phone screens: before counting, all 11 numbers match, and the same page in Tamil](docs/check.png)](https://anbumannan.github.io/sodhanai/check/)
 
@@ -64,7 +144,10 @@ v4 Flash costs a third less. For numbers with repeated digits, v3 was ahead, 22 
 counts 11 of our main numbers again. For the 40 ordinary numbers it also scores the saved texts again. GitHub runs [the same code](recount.js) on every
 push. This shows that our pages match our files. It does not show that our listener heard right, so press any result and listen yourself.
 
-## Name that language
+</details>
+
+<details>
+<summary><b>Name that language</b></summary>
 
 [![Three phone screens: hear a clip, name the language, then hear all ten](docs/guess.png)](https://anbumannan.github.io/sodhanai/guess/)
 
@@ -72,7 +155,10 @@ push. This shows that our pages match our files. It does not show that our liste
 hear it. The clips say a date or an amount, and all 40 of those came back right, in ten languages on two Bulbul models. The very hard 1000 0000 0001 came
 back wrong in all ten. This is scored from Saaras transcripts, not by ear. AI wrote the nine other languages' sentences, and native speakers have not checked them.
 
-## Answer the call
+</details>
+
+<details>
+<summary><b>Answer the call</b></summary>
 
 [![Three phone screens: Kumar calls about a bill, you type the number you hear, and the payment goes through](docs/call.png)](https://anbumannan.github.io/sodhanai/call/)
 
@@ -81,7 +167,10 @@ goes through. On one call the voice leaves out a 4, so a customer who types exac
 again with our helper. The recordings are real and checked by ear. The companies, bills and payments are made up, and nothing is called.
 Plain Bulbul said the long number right in two of our three reminders ([results](RESULTS.md#in-a-real-message)).
 
-## Play: You vs Saaras
+</details>
+
+<details>
+<summary><b>Play: You vs Saaras</b></summary>
 
 [![You vs Saaras: Chittu reads a Tamil number, you type the digits, and you see both scores](docs/play.png)](https://anbumannan.github.io/sodhanai/play/)
 
@@ -89,19 +178,7 @@ Plain Bulbul said the long number right in two of our three reminders ([results]
 Every key shows how its digit sounds, so you do not need to know Tamil. The numbers are hard on purpose, and our listener confirmed that the
 voice says every digit. Saaras's answers were saved earlier. At the end, challenge a friend: they get the same five clips and your score to beat.
 
-## At a glance
-
-| | |
-|---|---|
-| **Tamil test** | 150 sentences: money, dates and times, long numbers, place names, Tanglish and Thirukkural |
-| **Checked by ear** | All 67 failures from Bulbul v4 Flash and v3, and a [blind test](#what-you-can-use-today) of 40 clips with and without our helper |
-| **10 languages** | Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia |
-| **11 Sarvam products** | Bulbul, Saaras, Sarvam 105B, Token Factory, Sarvam Prism, Translation (Mayura, Sarvam Translate, Transliteration, Language Identification), Dictate, Document AI, Content Studio, Voice Agents, Cowork ([where each is used](#eleven-sarvam-products)) |
-| **Test your own sentences** | [One command, or the Run page](#test-your-own-sentences): see the cost, then hear each one and see what changed. [A GitHub Action](#check-every-push) can do it on every push |
-| **For the Sarvam team** | [Nine bug reports](ISSUES.md), each with the exact request to reproduce it. After a model update, `python recheck.py` tries all nine again and says which look fixed. None did on Dec 26. Also [122 Tamil clips judged by a person](ear_set/README.md), to test speech to text |
-| **For developers** | [Check a sentence](https://anbumannan.github.io/sodhanai/app/#try) or [compare what came back](https://anbumannan.github.io/sodhanai/app/#try-back), free in the browser. [Five tips](https://anbumannan.github.io/sodhanai/app/#tips) and an [installable helper](#what-you-can-use-today) |
-| **In Tamil too** | [Every page of the app](https://anbumannan.github.io/sodhanai/app/#start-ta) can be read in Tamil or English. Switch at the top, and your choice stays |
-| **Every result** | [Results in detail](RESULTS.md) |
+</details>
 
 ## How it works
 
@@ -247,30 +324,6 @@ only without a key.
 - **Nine other languages:** add `--language hi-IN`, for example. Plain numbers are compared, and anything else is marked "Check yourself".
 - **Tried with real calls:** three new Tamil sentences and two in Hindi all came back right.
 - "Changed" does not say who made the mistake. It can be Bulbul or Saaras, so listen first.
-
-## Eleven Sarvam products
-
-[See all eleven in the app](https://anbumannan.github.io/sodhanai/app/#compare-products), each with its result, code and saved results.
-
-Mayura, Sarvam Translate, Transliteration and Language Identification count as one product here, Translation, although each has
-its own test.
-
-| Product | Model or endpoint | Code | Saved results |
-|---|---|---|---|
-| Bulbul | `bulbul:v4-flash`, `bulbul:v3` | [runner.py](runner.py) | [flash](results/flash.jsonl), [v3](results/v3.jsonl), [languages](results/languages.jsonl) |
-| Saaras | `saaras:v4` | [runner.py](runner.py), [language_test.py](language_test.py), [voice_check.py](voice_check.py) | [flash](results/flash.jsonl), [human voice](results/human.jsonl), [verbatim](results/settings-listen.jsonl) |
-| Sarvam 105B | `sarvam-105b`, `sarvam-105b-conversations` | [text_tasks.py](text_tasks.py) | [main](results/text_tasks_main.jsonl), [conversational](results/text_tasks.jsonl) |
-| Translation: Mayura | `mayura:v1` | [product_tests.py](product_tests.py) | [mayura](results/mayura.jsonl) |
-| Translation: Sarvam Translate | `sarvam-translate:v1` | [product_tests.py](product_tests.py) | [sarvam-translate](results/sarvam-translate.jsonl) |
-| Translation: Transliteration | `/transliterate` | [product_tests.py](product_tests.py) | [transliterate](results/transliterate.jsonl) |
-| Translation: Language Identification | `/text-lid` | [product_tests.py](product_tests.py) | [language-id](results/language-id.jsonl) |
-| Dictate | `/v2/dictate` | [product_tests.py](product_tests.py) | [dictate](results/dictate.jsonl) |
-| Document AI | `/doc-ai/v1/job/parse` (Sarvam Vision) | [product_tests.py](product_tests.py) | [document-ai](results/document-ai.jsonl) |
-| Sarvam Prism | `sarvam-prism` | [product_tests.py](product_tests.py) | [prism](results/prism.jsonl) |
-| Content Studio | Dubbing API, `/dubbing/jobs` | [product_tests.py](product_tests.py) | [dubbing](results/dubbing.jsonl) |
-| Voice Agents | Test Suites API, simulated callers | [voice_agent_test.py](voice_agent_test.py) | [voice-agent](results/voice-agent.jsonl) |
-| Token Factory | [`/v2` model API](https://docs.sarvam.ai/api/token-factory), used to call Sarvam 105B and Sarvam Prism | [token_factory.py](token_factory.py) | [main](results/text_tasks_main.jsonl), [conversational](results/text_tasks.jsonl), [prism](results/prism.jsonl) |
-| Cowork | The Cowork app, run by hand with [this file](cowork/sodhanai_v4_flash.csv) and [these questions](cowork/questions.txt). [Every count was right, the summary was not](RESULTS.md#cowork-every-count-right-but-the-summary-was-wrong) | [cowork_test.py](cowork_test.py) | [cowork](results/cowork.jsonl) |
 
 ## Run it
 
