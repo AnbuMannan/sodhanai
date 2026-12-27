@@ -42,7 +42,7 @@ html { scrollbar-gutter:stable; } header > * { flex:none; } html[lang=ta] header
 #menu { display:none; padding-inline:14px; } #menu i { font-style:normal; } #mode { font-size:14px; padding:3px 11px; border-radius:99px; background:var(--soft); }
 .langs { display:flex; flex:none; border:1.5px solid var(--line); border-radius:12px; padding:2px; background:#fff; color:var(--ink); } .langs button { min-width:44px; min-height:38px; padding:0 10px; border-radius:9px; font-size:15px; font-weight:600; } .langs [aria-pressed=true] { background:var(--ink); color:#fff; } .top .langs { display:none; }
 .compact { flex-wrap:wrap; } .compact #menu { display:inline-flex; } .sub { display:none; } .compact #nav { order:9; width:100%; display:none; gap:2px 28px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); align-items:start; } .compact .menu-group > a { font-weight:700; font-size:16px; } .compact .sub { display:grid; grid-template-columns:1fr 1fr; gap:0 6px; padding:0 0 6px 10px; } .compact #nav .sub a { padding:4px 8px; white-space:normal; line-height:1.25; } .compact:has(#menu[aria-expanded=true]) #nav { display:grid; }
-@media (max-width:480px) { header strong span { display:none; } header { padding-inline:14px; gap:6px 8px; } #menu { padding-inline:9px; } .langs button { padding:0 7px; } html[lang=ta] #menu { font-size:14px; } } @media (max-width:430px) { header strong { font-size:17px; } .brand { gap:7px; } #logo { width:30px; height:30px; } #menu { min-width:44px; justify-content:center; } #menu span { display:none; } }
+@media (max-width:620px) { header strong span { display:none; } header { padding-inline:14px; gap:6px 8px; } #menu { padding-inline:9px; } .langs button { padding:0 7px; } html[lang=ta] #menu { font-size:14px; } } @media (max-width:430px) { header strong { font-size:17px; } .brand { gap:7px; } #logo { width:30px; height:30px; } #menu { min-width:44px; justify-content:center; } #menu span { display:none; } }
 main { max-width:1280px; margin:auto; padding:20px max(16px,3vw) 64px; display:grid; gap:24px; }
 .two { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr); gap:40px; align-items:start; }
 .two.even { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
@@ -309,10 +309,12 @@ const gameTop = (title, side = "") => `<div class="top"><h1>${title}</h1>${side 
 const STORY = ["ordinary|three-2", "ordinary|three-2-helper"];
 // The same two clips side by side, for the Compare page.
 const difference = () => `<div class="pair">${[["ordinary|three-2", "puzzled", "Before", "We heard four 2s, not three"], ["ordinary|three-2-helper", "happy", "With our helper", "We heard exactly three"]].map(([key, mood, name, heard]) => `<div class="${mood}">${character("chittu", mood)}<button class="play" data-start="${key}" data-clip="${key}" aria-label="${T(name)}">${ICON.play}</button><strong>${T(name)}</strong><span>${T(heard)}</span></div>`).join("")}</div>`;
+let storyHeard = false;  // step 2 keeps its answer hidden until the first clip has played
 let storyAt = 0;  // how far the visitor has come. The main button always offers the next step
 const storyButton = () => storyAt === 3 ? `<a class="btn" href="#judge">${T("Judge three clips yourself")}</a>` : `<button class="btn" data-story="${storyAt + 1}">${storyAt === 1 ? "" : ICON.play}${T(["Hear the mistake", "See who slipped", "Hear the fix"][storyAt])}</button>`;
 function storyGo(n) {
   storyAt = n; audio.pause();
+  if (n > 1) storyHeard = true;
   if (n !== 2) S.clip = STORY[n === 1 ? 0 : 1];
   draw(); if (n !== 2) play();
   const card = $(`#story${n}`); card.focus({ preventScroll:true });
@@ -359,8 +361,8 @@ function compareText(c, hideHeard = false) {
   while (end < Math.min(a.length, b.length) - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
   const boxes = (t, mark) => `<div class="digits" role="img" aria-label="${[...t].join(" ")}">${[...t].map((d, i) => `<i class="${mark && i >= start && i < t.length - end ? "x" : ""}">${d}</i>`).join("")}</div>`;
   const gap = b.length - a.length;
-  return `<p class="who">${speaker} <span>${T("{0} digits", a.length)}</span></p>${boxes(a)}
-    <p class="who">${hearing} <span>${T("{0} digits", b.length)}</span>${gap ? `, <strong style="color:var(--fail)">${T(gap > 0 ? "{0} too many" : "{0} too few", Math.abs(gap))}</strong>` : ""}</p>${boxes(b, a !== b)}`;
+  return `<p class="who">${speaker} <span>${digitCount(a.length)}</span></p>${boxes(a)}
+    <p class="who">${hearing} <span>${digitCount(b.length)}</span>${gap ? `, <strong style="color:var(--fail)">${T(gap > 0 ? "{0} too many" : "{0} too few", Math.abs(gap))}</strong>` : ""}</p>${boxes(b, a !== b)}`;
 }
 
 function clipPanel(other = "") {
@@ -374,10 +376,12 @@ function clipPanel(other = "") {
 // ---------- Play: type the digits you hear, and compare with Saaras ----------
 const KEYS = [["1", "ஒன்று", "ondru"], ["2", "இரண்டு", "irandu"], ["3", "மூன்று", "moondru"], ["4", "நான்கு", "naangu"], ["5", "ஐந்து", "aindhu"],
   ["6", "ஆறு", "aaru"], ["7", "ஏழு", "ezhu"], ["8", "எட்டு", "ettu"], ["9", "ஒன்பது", "onbadhu"], ["0", "பூஜ்ஜியம்", "poojjiyam"]];
-const keypad = (typed, enter) => `<div class="stack"><div class="typed ${typed.length > 17 ? "long" : ""}" role="img" aria-label="${T("You typed")}: ${[...typed].join(" ") || "-"}">${[...typed].map(d => `<i>${d}</i>`).join("")}<i class="next"></i></div>
+// total: how many boxes to show, when the page may say so. least: how many digits before the button turns on.
+const keypad = (typed, enter, least, total = 0) => `<div class="stack"><div class="typed ${typed.length > 17 ? "long" : ""}" role="img" aria-label="${T("You typed")}: ${[...typed].join(" ") || "-"}${total ? `. ${T("{0} of {1}", typed.length, total)}` : ""}">${[...typed].map(d => `<i>${d}</i>`).join("")}${total && typed.length >= total ? "" : `<i class="next"></i>`}${"<i></i>".repeat(Math.max(0, total - typed.length - 1))}</div>
       <div class="keypad">${KEYS.map(([d, tamil, sound]) => `${d === "0" ? `<button class="plain" data-key="again"><b>↻</b><span>${T("Again")}</span></button>` : ""}<button data-key="${d}" aria-label="${d}, ${tamil}, ${sound}"><b>${d}</b><span lang="ta">${tamil}</span><small>${sound}</small></button>`).join("")}
-        <button class="plain" data-key="back" ${typed ? "" : "disabled"}><b>⌫</b><span>${T("Delete")}</span></button></div>${act(`<button class="btn" data-key="check" ${typed ? "" : "disabled"}>${enter}</button>`)}</div>`;
+        <button class="plain" data-key="back" ${typed ? "" : "disabled"}><b>⌫</b><span>${T("Delete")}</span></button></div>${act(`<button class="btn" data-key="check" ${typed.length >= least ? "" : "disabled"}>${enter}</button>`)}</div>`;
 const ROUNDS = 5;
+const GAME_LEAST = 7;  // the shortest number in the game. The page never says the length, because counting is the game and Saaras was not told it either
 const game = { clips:[], answers:[], typed:"", checked:false, friend:null };  // friend: a challenge from a link, { code, clips, score }
 const shuffled = list => { list = [...list]; for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
 // A challenge link names its five clips by short codes, so it still finds them if other clips are added, and ends with the score to beat.
@@ -390,6 +394,7 @@ function newGame() {  // the friend's five clips, or five different numbers and 
   Object.assign(game, { clips:game.friend ? game.friend.clips : shuffled(D.game).slice(0, ROUNDS).map(clips => shuffled(clips)[0]), answers:[], typed:"", checked:false });
   S.clip = game.clips[0];
 }
+const digitCount = n => n === 1 ? T("1 digit") : T("{0} digits", n);
 const digitsOf = text => text.replace(/\D/g, "");
 const gameScore = () => game.answers.filter((typed, i) => typed === digitsOf(D.clips[game.clips[i]].e)).length;
 const saarasScore = () => game.answers.filter((_, i) => D.clips[game.clips[i]].r === "pass").length;
@@ -397,7 +402,7 @@ function gameKey(key) {
   if (game.checked || !game.clips.length) return;
   if (key === "back") game.typed = game.typed.slice(0, -1);
   else if (key !== "check") { if (game.typed.length < 30) game.typed += key; }
-  else if (game.typed) {
+  else if (game.typed.length >= GAME_LEAST) {
     game.answers.push(game.typed); game.checked = true; audio.pause(); draw();
     const right = game.typed === digitsOf(clip().e);
     $("#live").textContent = `${T(right ? "You got it right" : "Not quite")}. ${T(clip().r === "pass" ? "Saaras got it right" : "Saaras missed it")}`;
@@ -459,11 +464,13 @@ function callNumbers(key) {  // the number on the bill, and what our listener he
   return { bill, said:c.l === "speech" ? digitsOf(c.h.match(/\d[\d ]{6,}\d/)[0]) : bill };
 }
 const withGap = (bill, number) => `<div class="digits" role="img" aria-label="${[...number].join(" ")}. ${T("{0} too few", bill.length - number.length)}">${[...number].map(d => `<i>${d}</i>`).join("")}${`<i class="gap"></i>`.repeat(bill.length - number.length)}</div>`;
+// Pay turns on once you have typed as many digits as the voice said. On one call that is one fewer than the bill has.
+const callLeast = () => { const { bill, said } = callNumbers(S.clip); return Math.min(bill.length, said.length); };
 function callKey(key) {
   if (call.phase !== "talk") return;
   if (key === "back") call.typed = call.typed.slice(0, -1);
   else if (key !== "check") { if (call.typed.length < 30) call.typed += key; }
-  else if (call.typed) {
+  else if (call.typed.length >= callLeast()) {
     const paid = call.typed === callNumbers(S.clip).bill;
     call.sent[call.step] = paid; call.phase = "done"; audio.pause(); draw(); toRound();
     $("#live").textContent = T(paid ? "Payment sent" : "Payment failed");
@@ -603,7 +610,7 @@ function readSecret(code) {
 const SECRET_PAGE = "https://anbumannan.github.io/sodhanai/secret/";
 const secretLink = () => `https://anbumannan.github.io/sodhanai/secret/?n=${secretCode(secret.number)}${inTamil() ? "&ta" : ""}`;
 async function setSecret(text) {  // called on every change, so the sound is ready before Play is pressed
-  secret.typed = text; const number = secret.number = digitsOf(text).slice(0, SECRET_MOST), old = secret.clip.a;
+  secret.typed = text; secret.copied = false; const number = secret.number = digitsOf(text).slice(0, SECRET_MOST), old = secret.clip.a;
   audio.pause(); secret.clip = { a:"", w:"0".repeat(56), e:number, h:number };
   if (old) URL.revokeObjectURL(old);
   if (number.length >= 4) try { const made = await speakNumber(number); if (secret.number === number) secret.clip = made; else URL.revokeObjectURL(made.a); }
@@ -612,13 +619,14 @@ async function setSecret(text) {  // called on every change, so the sound is rea
 }
 const secretReady = () => { const ready = secret.number.length >= 4 && secret.clip.a;
   return `${talking("chittu", T("Chittu"), T(ready ? "Hear it first. Then I will call your friend." : secret.number.length < 4 ? "Type 4 to 16 digits." : "Getting the voice ready..."), player(secret.clip))}
-   ${act(`<button class="btn" data-secret="share" ${ready ? "" : "disabled"}>${T("Send it to a friend")}</button>`, T("Your friend gets a call, not the number."))}`; };
+   ${act(`<button class="btn" data-secret="share" ${ready ? "" : "disabled"}>${T(secret.copied ? "Copy the link again" : "Send it to a friend")}</button>`, T("Your friend opens a link with a pretend call. No real phone rings."))}
+   ${secret.copied ? `<p class="panel"><strong>${T("Copied. Now paste it to a friend")}</strong><span class="small" style="overflow-wrap:anywhere">${secretLink()}</span></p>` : ""}`; };
 const randomNumber = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), n => n % 10).join("");
 function secretKey(key) {
   if (secret.phase !== "talk") return;
   if (key === "back") secret.guess = secret.guess.slice(0, -1);
   else if (key !== "check") { if (secret.guess.length < 20) secret.guess += key; }
-  else if (secret.guess) { secret.phase = "done"; secret.tries++; audio.pause(); draw(); toRound(); $("#live").textContent = T(secret.guess === secret.number ? "You got it" : "Not quite"); return $("#paid").focus({ preventScroll:true }); }
+  else if (secret.guess.length >= 4) { secret.phase = "done"; secret.tries++; audio.pause(); draw(); toRound(); $("#live").textContent = T(secret.guess === secret.number ? "You got it" : "Not quite"); return $("#paid").focus({ preventScroll:true }); }
   draw();
 }
 
@@ -669,7 +677,7 @@ const saveMany = {
 };
 
 // ---------- You be the judge: three clips, each with a verdict from our own listener ----------
-const JUDGE = [["flash|digits-23", "speech", "Count the 7s. In Tamil, 7 sounds like “ezhu”.", "The voice slipped", "It was given seven 7s. Our listener heard 10 or 11."],
+const JUDGE = [["flash|digits-23", "speech", "Count the 7s. In Tamil, 7 sounds like “ezhu”.", "The voice slipped", "The voice really said extra 7s: our listener heard 10 or 11. Saaras only wrote down what it heard."],
   ["v3|digits-09", "transcript", "Count the zeros. In Tamil, 0 sounds like “poojyam”.", "Saaras slipped", "The voice said all ten zeros. Saaras wrote eight."],
   ["safe|flash-digits-23-safe-run1", "none", "The first number again, spoken with our helper.", "Nobody slipped", "Our open source helper speaks small groups and checks each one, so all seven 7s are there."]];
 const VERDICT = { speech:"The voice", transcript:"Saaras", none:"Nobody" };
@@ -776,7 +784,7 @@ const PAGES = {
   build: () => hub("build"),
   ear() {
     const c = clip(), given = c.e.replace(/\D/g, ""), wrote = c.h.replace(/\D/g, ""), mine = hear.done[S.clip], counted = mine && mine.digits.map(d => d.digit).join(""), sum = D.ear;
-    const line = (who, body, n) => `<div class="heard-line"><p class="who">${who} ${n ? `<span>${T("{0} digits", n)}</span>` : ""}</p>${body}</div>`;
+    const line = (who, body, n) => `<div class="heard-line"><p class="who">${who} ${n ? `<span>${digitCount(n)}</span>` : ""}</p>${body}</div>`;
     return `<div class="stack">${banner("chittu", T("The second ear"), T("Saaras can lose count when a digit repeats. This tiny listener counts from the sound alone."), "", "")}
       <div class="split"><div class="stack"><div class="row">${EAR_CLIPS.map(k => `<button class="chip" data-ear="${esc(k)}" aria-pressed="${k === S.clip}">${esc(D.clips[k].e.match(/\d[\d ]*\d/)[0])}</button>`).join("")}</div>
         <div class="panel stack">${player(c)}
@@ -856,7 +864,7 @@ const PAGES = {
     }
     const { code, kind, choices } = rounds[at], pick = picks[at], c = clip();
     return `<div class="game stack">${gameTop(T("Clip {0} of {1}", at + 1, ROUNDS))}<div class="split"><div class="stack">${talking("selvi", T("Listen"), T("Which language is this?"), player(c))}</div>
-      <div class="stack">${pick ? `${receipt("selvi", pick === code, T(pick === code ? "Yes, it is {0}" : "It was {0}", T(tongueName(code))), `<p class="script" lang="${tongueCode(code)}">${esc(c.e)}</p><p>${T(MEANING[kind])}</p>`)}<p>${T(c.r === "pass" ? "Saaras wrote the number down correctly." : "Saaras wrote a different number.")}</p>${act(`<button class="btn" data-tongue="next">${T(at === ROUNDS - 1 ? "See your score" : "Next clip")}</button>`)}`
+      <div class="stack">${pick ? `${receipt("selvi", pick === code, T(pick === code ? "Yes, it is {0}" : "It was {0}", T(tongueName(code))), `<p class="script" lang="${tongueCode(code)}">${esc(c.e)}</p><p>${T(MEANING[kind])}</p>`)}${act(`<button class="btn" data-tongue="next">${T(at === ROUNDS - 1 ? "See your score" : "Next clip")}</button>`)}`
         : `<h2>${T("Which language is this?")}</h2><div class="tongues pick">${choices.map(x => `<button data-tongue="${x}">${tongueLabel(x)}</button>`).join("")}</div>`}</div></div></div>`;
   },
   check() {
@@ -888,9 +896,9 @@ const PAGES = {
         <p class="small muted">${T("One person has checked these clips by ear so far. This is a stress test, not a benchmark.")}</p></div></div></div>`;
     }
     const [, answer, hint, title, why] = JUDGE[judge.step], pick = judge.picks[judge.step], given = digitsOf(clip().e), wrote = digitsOf(clip().h);
-    const row = (name, digits) => `<p><strong>${T(name)}</strong> <span class="muted">${T("{0} digits", digits.length)}</span></p>${changedPart(given, digits)}`;
-    return `<div class="game stack">${gameTop(T("Clip {0} of {1}", judge.step + 1, JUDGE.length))}<div class="split"><div class="stack">${talking("chittu", T("Listen"), T(hint), player(clip()))}${row("The voice should say", given)}${row("Saaras wrote", wrote)}</div>
-      <div class="stack">${pick ? `${receipt(answer === "transcript" ? "saaras" : "chittu", answer === "none", T(title), `<p>${T(why)}</p>`)}<p>${T(pick === answer ? "You agree with our listener." : "Our listener decided differently. Listen once more and count.")}</p>${act(`<button class="btn" data-judge="next">${T(judge.step === JUDGE.length - 1 ? "See the full picture" : "Next clip")}</button>`)}`
+    const row = (name, digits) => `<p><strong>${T(name)}</strong> <span class="muted">${digitCount(digits.length)}</span></p>${changedPart(given, digits)}`;
+    return `<div class="game stack">${gameTop(T("Clip {0} of {1}", judge.step + 1, JUDGE.length))}<div class="split"><div class="stack">${talking("chittu", T("Listen"), T(hint), player(clip()))}${row("The voice should say", given)}${row("Saaras wrote", wrote)}${given === wrote ? "" : `<p class="small muted">${T("Red shows where the two differ. It does not show who slipped: Saaras writes down what it hears.")}</p>`}</div>
+      <div class="stack">${pick ? `${receipt(answer === "transcript" ? "saaras" : "chittu", answer === "none", T(title), `<p>${T(why)}</p>`)}<p><strong>${T("You chose: {0}.", T(VERDICT[pick]))}</strong> ${T(pick === answer ? "You agree with our listener." : "Our listener decided differently. Listen once more and count.")}</p>${act(`<button class="btn" data-judge="next">${T(judge.step === JUDGE.length - 1 ? "See the full picture" : "Next clip")}</button>`)}`
         : `<h2>${T("Who slipped?")}</h2><div class="choices verdicts">${Object.entries(VERDICT).map(([k, name]) => `<button data-judge="${k}">${T(name)}</button>`).join("")}</div>`}</div></div></div>`;
   },
   secret() {
@@ -898,17 +906,18 @@ const PAGES = {
       <p class="text">${T("A voice app can use the same idea for long account numbers, and let Bulbul speak the rest of the sentence. The digits sound less natural than a full sentence, so use it only for the number.")}</p>
       <p class="small muted text">${T("Nine sounds come from recordings our listener heard as right. The 8 comes from one that only Saaras checked. The joined result is new, so tell us if a digit sounds wrong to you.")} <a href="https://github.com/AnbuMannan/sodhanai/blob/main/digit_sounds.py">${T("See how the sounds were cut")}</a></p>`);
     if (!secret.from) return `<div class="game stack">${gameTop(T("Send a secret number"))}<div class="split"><div class="stack">
-      <label class="who" for="number">${T("Make up a number")}</label><input type="text" class="number" id="number" inputmode="numeric" autocomplete="off" maxlength="22" placeholder="2701 4486" value="${esc(secret.typed)}">
+      <label class="who" for="number">${T("Make up a number")}</label><input type="text" class="number" id="number" inputmode="numeric" autocomplete="off" maxlength="22" placeholder="2701 4486" value="${esc(secret.typed)}" aria-describedby="rule">
+      <p class="small" id="rule">${T("Numbers only, 4 to 16 digits.")}</p>
       <div class="row"><button class="chip" data-secret="random">${T("Surprise me")}</button>${["9999 0000", "1234 4321"].map(n => `<button class="chip" data-number="${n}">${n}</button>`).join("")}</div>
       <p class="small muted text">${T("Anyone with the link can hear it. Never use a real phone, account or card number.")}</p></div>
       <div class="stack" id="ready" aria-live="polite">${secretReady()}</div></div>${about}</div>`;
     const guess = secret.guess, right = guess === secret.number;
     if (secret.phase === "ring") return `<div class="game stack">${ringing("chittu", `<h1>${T("A secret number for you")}</h1>`, [T("Chittu is calling"), T("A friend sent this. Listen, then type every digit.")], "", 'data-secret="answer"')}</div>`;
-    if (secret.phase === "talk") return `<div class="game stack">${gameTop(T("What is the number?"))}<div class="split">${talking("chittu", T("Chittu"), T("Type every digit you hear."), player(secret.clip))}${keypad(guess, T("Check"))}</div></div>`;
+    if (secret.phase === "talk") return `<div class="game stack">${gameTop(T("What is the number?"))}<div class="split">${talking("chittu", T("Chittu"), T("Type every digit you hear."), player(secret.clip))}${keypad(guess, T("Check"), 4)}</div></div>`;
     const send = act(`<button class="btn" data-secret="new">${T("Send one back")}</button>`);
     return `<div class="game stack">${gameTop(T("What is the number?"))}<div class="split"><div class="stack">${receipt("chittu", right, T(right ? "You got it" : "Not quite"), `<p>${right ? T(secret.tries === 1 ? "Every digit, on the first try." : "Every digit is right.") : slip(secret.number, guess)}</p>`)}${player(secret.clip)}</div>
-      <div class="stack"><div class="stack eight" style="gap:6px"><p class="who">${T("You typed")} <span>${T("{0} digits", guess.length)}</span></p>${changedPart(right || secret.show ? secret.number : guess, guess)}</div>
-      ${secret.show && !right ? `<div class="stack eight" style="gap:6px"><p class="who">${T("The secret number")} <span>${T("{0} digits", secret.number.length)}</span></p>${changedPart(secret.number, secret.number)}</div>` : ""}
+      <div class="stack"><div class="stack eight" style="gap:6px"><p class="who">${T("You typed")} <span>${digitCount(guess.length)}</span></p>${changedPart(right || secret.show ? secret.number : guess, guess)}</div>
+      ${secret.show && !right ? `<div class="stack eight" style="gap:6px"><p class="who">${T("The secret number")} <span>${digitCount(secret.number.length)}</span></p>${changedPart(secret.number, secret.number)}</div>` : ""}
       ${right ? `<h2>${T("Tell your friend")}</h2>${shares(`${T("I heard every digit of your secret number! Make one yourself:")} ${SECRET_PAGE}`, SECRET_PAGE)}` : ""}
       ${right || secret.show ? send : `<div class="row"><button class="btn line" data-secret="show">${T("Show me the number")}</button><button class="btn line" data-secret="new">${T("Send one back")}</button></div>${act(`<button class="btn" data-secret="again">${T("Listen and try again")}</button>`)}`}</div></div>${about}</div>`;
   },
@@ -943,11 +952,11 @@ const PAGES = {
     const { bill, said } = callNumbers(key), paid = typed === bill, heard = typed === said;
     const top = gameTop(T("Call {0} of {1}", call.step + 1, CALLS.length));
     if (call.phase === "ring") return `<div class="game stack">${top}${ringing(person, `<h2>${T(name)}</h2>`, [T(who), T(helper ? "The same bill again. This time the app uses our helper." : "It is about your bill.")], helper ? `<div class="buddy">${character("chittu", "happy")}</div>` : "", 'data-call="answer"')}</div>`;
-    if (call.phase === "talk") return `<div class="game stack">${top}<div class="split"><div class="stack">${talking(person, T(name), T("Type the long number"), player(clip()))}
-      <p class="bill"><span><span class="small muted">${T("Amount")}</span><b>${amount}</b></span><span><span class="small muted">${T("Pay by")}</span><b>${due}</b></span></p></div>${keypad(typed, `${T("Pay")} ${amount}`)}</div></div>`;
+    if (call.phase === "talk") return `<div class="game stack">${top}<div class="split"><div class="stack">${talking(person, T(name), T("Type the long number. The bill has {0} digits.", bill.length), player(clip()))}
+      <p class="bill"><span><span class="small muted">${T("Amount")}</span><b>${amount}</b></span><span><span class="small muted">${T("Pay by")}</span><b>${due}</b></span></p></div>${keypad(typed, `${T("Pay")} ${amount}`, callLeast(), bill.length)}</div></div>`;
     const why = said !== bill ? paid ? "You typed the full number, although the voice left out one 4." : heard ? "You typed exactly what you heard. The voice left out one 4, so no bill matches." : "The voice left out one 4, and you typed something else again."
       : paid ? helper ? "This time the voice said every digit." : "The voice said every digit, and so did you." : "The voice said every digit. Listen again and count.";
-    const rows = [["Number on the bill", bill], ["The voice said", said], ["You typed", typed]].map(([name, number]) => `<div class="stack eight" style="gap:6px"><p class="who">${T(name)} <span>${T("{0} digits", number.length)}</span></p>${bill !== number && bill.startsWith(number) ? withGap(bill, number) : changedPart(bill, number)}</div>`);
+    const rows = [["Number on the bill", bill], ["The voice said", said], ["You typed", typed]].map(([name, number]) => `<div class="stack eight" style="gap:6px"><p class="who">${T(name)} <span>${digitCount(number.length)}</span></p>${bill !== number && bill.startsWith(number) ? withGap(bill, number) : changedPart(bill, number)}</div>`);
     return `<div class="game stack">${top}<div class="split"><div class="stack">${receipt(person, paid, T(paid ? "Payment sent" : "Payment failed"), `<b>${amount}</b><p>${T(why)}</p>`)}${player(clip())}</div>
       <div class="stack">${paid && said === bill ? rows[2] : rows.join("")}
       ${paid || heard ? "" : `<button class="btn line" data-call="again">${T("Listen and try again")}</button>`}${act(`<button class="btn" data-call="next">${T(call.step + 1 < CALLS.length ? "Next call" : "See the result")}</button>`)}</div></div></div>`;
@@ -960,7 +969,7 @@ const PAGES = {
         ${act(storyButton(), storyAt === 3 ? T("About a minute. No Tamil needed.") : T("Three steps. No Tamil needed."))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi", "chittu"].map(name => character(name)).join("")}</div></div>
       <ol class="story">
         ${card(1, "Hear the mistake", `<p>${T("Bulbul was given this order number. Count the 2s. In Tamil, 2 sounds like “irandu”.")}</p>${boxesOf(given)}<div class="row">${sound(STORY[0], "Hear the mistake")}<span>${T("Bulbul v4 Flash")}</span></div>`)}
-        ${card(2, "See who slipped", `<p>${T("Saaras wrote this down:")}</p>${changedPart(given, wrote)}<p><strong>${T("The voice slipped.")}</strong> ${T("Our listener also heard four 2s, not three. So Saaras heard it right.")}</p><p><a href="#judge">${T("Judge three clips yourself")}</a></p>`, "slip")}
+        ${card(2, "See who slipped", storyHeard ? `<p>${T("Saaras wrote this down:")}</p>${changedPart(given, wrote)}<p><strong>${T("The voice slipped.")}</strong> ${T("Our listener also heard four 2s, not three. So Saaras heard it right.")}</p><p><a href="#judge">${T("Judge three clips yourself")}</a></p>` : `<p>${T("Play step 1 and count first. Then the answer opens here.")}</p>`, storyHeard ? "slip" : "")}
         ${card(3, "Hear the fix", `<p>${T("Our free helper speaks small groups and checks each one.")}</p>${boxesOf(digitsOf(after.h))}<div class="row">${sound(STORY[1], "Hear the fix")}<span>${T("We heard exactly three")}</span></div><p><a href="#tips">${T("Copy the code")}</a></p>`, "fixed")}
       </ol>
       <div class="two even"><div class="stack"><h2>${T("Does it hold up?")}</h2><div class="facts">
@@ -1001,13 +1010,13 @@ const PAGES = {
     const top = gameTop(T("Clip {0} of {1}", round + 1, ROUNDS), `<p class="score"><span>${T("You")} <b>${gameScore()}</b></span><span>Saaras <b>${saarasScore()}</b></span></p>`);
     const dots = `<div class="dots" aria-hidden="true">${game.clips.map((_, i) => `<i class="${i < round ? "done" : i === round ? "now" : ""}"></i>`).join("")}</div>`;
     if (game.checked) return `<div class="game stack">${top}<div class="split"><div class="stack">${receipt("chittu", typed === right, T(typed === right ? "You got it" : "Not quite"), `<p>${T(typed === right ? wrote === right ? "Saaras got it too." : "Saaras slipped, so this point is yours." : wrote === right ? "Saaras got this one." : "Saaras slipped too.")}</p>`)}${player(c)}</div>
-      <div class="stack"><div class="stack eight" style="gap:6px"><p class="who">${T("The voice said")} <span>${T("{0} digits", right.length)}</span></p>${changedPart(right, right)}</div>
+      <div class="stack"><div class="stack eight" style="gap:6px"><p class="who">${T("The voice said")} <span>${digitCount(right.length)}</span></p>${changedPart(right, right)}</div>
       <div class="stack eight" style="gap:6px">${verdict(T("You typed"), typed === right)}${changedPart(right, typed)}</div>
       <div class="stack eight" style="gap:6px">${verdict(T("Saaras wrote"), wrote === right)}${changedPart(right, wrote)}</div>
       ${typed === right ? "" : `<p class="small muted">${T("Play it again and count. Long rows of the same digit are hard for people too.")}</p>`}
       ${act(`<button class="btn" data-game="next">${T(round + 1 < ROUNDS ? "Next clip" : "See the result")}</button>`)}</div></div></div>`;
-    return `<div class="game stack">${top}<div class="split"><div class="stack">${talking("chittu", T("Chittu"), T("Type every digit you hear."), player(c))}${dots}</div>
-      ${keypad(typed, T("Check"))}</div></div>`;
+    return `<div class="game stack">${top}<div class="split"><div class="stack">${talking("chittu", T("Chittu"), T("Type every digit you hear. Check turns on after {0}.", GAME_LEAST), player(c))}${dots}</div>
+      ${keypad(typed, T("Check"), GAME_LEAST)}</div></div>`;
   },
 
   sheet() {
@@ -1049,13 +1058,13 @@ const PAGES = {
     const result = all && `<section class="panel"><h2>${T("Your result")}</h2><table><thead><tr><th scope="col">${T("Clips")}</th><th scope="col">${T("Right")}</th><th scope="col">${T("Wrong")}</th><th scope="col">${T("Unsure")}</th></tr></thead><tbody>
       ${[["Spoken as usual", "repeat"], ["With our helper", "safe"]].map(([name, kind]) => `<tr><th scope="row">${T(name)}</th>${count(kind).map(n => `<td>${n}</td>`).join("")}</tr>`).join("")}</tbody></table>
       <p>${T("This is what you heard, not what Saaras wrote. Please send it to us.")}</p></section>`;
-    return `${banner("chittu", T("Lend us your ears"), T(short ? "10 clips, about 4 minutes" : "All 40, about 15 minutes"), all ? `<button class="btn" data-answers="copy">${T("Copy my answers")}</button>` : `<button class="btn" data-step="1">${T("Next clip")}</button>`)}<div class="two"><div class="stack" style="gap:18px">
+    return `${banner("chittu", T("Lend us your ears"), T(short ? "10 clips, about 4 minutes" : "All 40, about 15 minutes"), all ? `<button class="btn" data-answers="copy">${T("Copy my answers")}</button>` : mine.choice ? `<button class="btn" data-step="1">${T("Next clip")}</button>` : `<button class="btn" data-listen="play">${ICON.play}${T(S.clip === keys[0] ? "Begin" : "Play clip")}</button>`)}<div class="two"><div class="stack" style="gap:18px">
       <p class="who">${T("Clip {0} of {1}", keys.indexOf(S.clip) + 1, keys.length)}</p>
       <div class="hear">${player({ w:"5".repeat(c.w.length) })}</div>
       <p class="who">${T("The voice should say")}</p><p class="said" lang="ta">${esc(c.e)}</p>
       <h2 class="h3">${T("Did you hear every digit, no more and no less?")}</h2><div class="choices ears">${Object.entries(BLIND).map(([k, t], i) => `<button data-guess="${k}" aria-pressed="${mine.choice === k}">${T(t)}<kbd>${i + 1}</kbd></button>`).join("")}</div>
       ${mine.choice && mine.choice !== "right" ? `<input type="text" id="heard" maxlength="120" aria-label="${T("What did you hear?")}" placeholder="${T("What did you hear? For example: nine zeros")}" value="${esc(mine.note || "")}">` : ""}
-      <div class="row"><button class="btn line" data-step="-1">${T("Previous")}</button></div>${result || ""}
+      <div class="row"><button class="btn line" data-step="-1" ${S.clip === keys[0] ? "disabled" : ""}>${T("Previous")}</button>${mine.choice && !all ? `<button class="btn line" data-step="1">${T("Next clip")}</button>` : ""}</div>${result || ""}
       ${blind.finished ? "" : `<div class="row" role="group" aria-label="${T("Length")}">${[[true, "10 clips, about 4 minutes"], [false, "All 40, about 15 minutes"]].map(([q, t]) => `<button class="chip" data-quick="${q ? 1 : ""}" aria-pressed="${short === q}">${T(t)}</button>`).join("")}</div>`}
       <div class="row"><select id="queue" aria-label="${T("Choose clips")}">${Object.entries(QUEUES).map(([k, t]) => `<option value="${k}" ${S.queue === k ? "selected" : ""}>${T(t)}</option>`).join("")}</select></div></div>
       <div class="panel"><div><span class="big">${T("{0} of {1}", done, keys.length)}</span><p>${T("answered")}</p></div><div class="bar" style="background:var(--line)"><i style="width:${100 * done / keys.length}%"></i></div>
@@ -1071,12 +1080,12 @@ const PAGES = {
     if (!keys.includes(S.clip)) S.clip = keys[0];
     const c = clip(), at = keys.indexOf(S.clip), done = keys.filter(k => D.clips[k].l).length, mine = answers[S.clip] || {}, chosen = S.guess || (local ? c.l : mine.choice || "");
     const answer = !local && chosen && (c.l ? `<p class="panel"><span>${chosen === c.l ? "You agree with our listener." : "Our listener chose differently."} They marked it: <strong>${HEARD[c.l]}</strong></span>${c.n ? `<span class="small">${esc(c.n)}</span>` : ""}</p>` : `<p class="panel">Nobody has checked this clip by ear yet.</p>`);
-    return `${banner("chittu", "Listen, then decide", S.queue === "human" ? "A person reads. Did Saaras hear it?" : "Did the voice slip, or did Saaras?", local && S.queue !== "human" ? `<button class="btn" data-save ${chosen ? "" : "disabled"}>Save and next</button>` : `<button class="btn" data-step="1">Next clip</button>`)}<div class="two"><div class="stack" style="gap:18px">
+    return `${banner("chittu", "Listen, then decide", S.queue === "human" ? "A person reads. Did Saaras hear it?" : "Did the voice slip, or did Saaras?", local && S.queue !== "human" ? `<button class="btn" data-save ${chosen ? "" : "disabled"}>Save and next</button>` : S.queue === "human" || chosen ? `<button class="btn" data-step="1">Next clip</button>` : `<button class="btn" data-listen="play">${ICON.play}${at ? "Play clip" : "Begin"}</button>`)}<div class="two"><div class="stack" style="gap:18px">
       <div class="row"><select id="queue" aria-label="Choose clips">${Object.entries(QUEUES).map(([k, t]) => `<option value="${k}" ${S.queue === k ? "selected" : ""}>${t}</option>`).join("")}</select><span class="muted">${T("{0} of {1}", at + 1, keys.length)}. ${[esc(about(c)), esc(voice(c)), chosen || S.queue === "human" ? T(RESULT[c.r]) : ""].filter(Boolean).join(", ")}</span></div>
       <div class="hear">${player(c)}</div>${compareText(c, S.queue !== "human" && !chosen)}
       ${S.queue === "human" ? `<p>${esc(c.n)}</p>` : `<h2 class="h3">${S.queue === "safe" ? "Did the voice say every digit?" : "Who made the mistake?"}</h2><div class="choices">${Object.entries(CHOICES()).map(([k, t], i) => `<button data-guess="${k}" aria-pressed="${chosen === k}">${t}<kbd>${i + 1}</kbd></button>`).join("")}</div>`}
       ${local && S.queue !== "human" ? `<input type="text" id="note" aria-label="Note" placeholder="Note, such as: ten sevens" value="${esc(c.m === "dubbing" && !c.l ? "" : c.n)}">` : `${S.queue !== "human" && chosen ? `<input type="text" id="heard" maxlength="120" aria-label="What did you hear?" placeholder="What did you hear? For example: nine zeros" value="${esc(mine.note || "")}">` : ""}${answer || ""}`}
-      <div class="row"><button class="btn line" data-step="-1">Previous</button></div></div>
+      <div class="row"><button class="btn line" data-step="-1" ${at ? "" : "disabled"}>Previous</button></div></div>
       <div class="panel"><div><span class="big">${done} of ${keys.length}</span><p>checked by ear</p></div><div class="bar"><i style="width:${100 * done / keys.length}%"></i></div>
       ${more("How to judge", `<p>Count the digits before you look at the text. If the voice is right and the text is wrong, Saaras made the mistake.</p><p class="small muted">Space plays, 1 to 4 choose, left and right arrows move.</p>`)}${local ? "" : `<h3>Send your answers</h3><p>${answerLines().length ? `You have answered ${answerLines().length}. They stay in this browser until you send them.` : "Speak Tamil? Your ears can help. Answers stay in this browser until you send them."}</p>
         <div class="row"><button class="btn" data-answers="copy" ${answerLines().length ? "" : "disabled"}>Copy my answers</button>${answerLines().length ? `<button class="btn line" data-answers="clear">Start again</button>` : ""}</div>
@@ -1362,7 +1371,7 @@ function draw() {
   if (open) for (const d of document.querySelectorAll("#page details")) d.open = open.get(name(d)) ?? d.open;
   document.body.classList.toggle("playing", Boolean($(".close")));  // on phones a game hides the menu row
   document.body.classList.toggle("has-act", Boolean($(".act")));
-  document.documentElement.lang = inTamil() ? "ta" : "en";
+  document.documentElement.lang = inTamil() ? "ta" : "en"; document.title = T("Sodhanai: Tamil stress test for Sarvam AI");
   for (const group of document.querySelectorAll(".cells")) {  // one Tab stop per row, arrows move inside it
     const all = [...group.children], on = all.find(b => b.ariaPressed === "true") || all[0];
     all.forEach(b => b.tabIndex = b === on ? 0 : -1);
@@ -1418,6 +1427,7 @@ function tick() {
   const at = mine && audio.duration ? audio.currentTime / audio.duration : 0;
   [...$("#wave").children].forEach((bar, i, all) => bar.classList.toggle("on", i / all.length < at));
 }
+audio.addEventListener("ended", () => { if (S.page === "start" && S.clip === STORY[0] && !storyHeard) { storyHeard = true; draw(); } });
 audio.addEventListener("play", function follow() { if (!$(".sounding") || audio.paused) return; tick(); requestAnimationFrame(follow); });
 for (const name of ["play", "pause", "ended", "timeupdate", "waiting", "canplay", "playing"]) audio.addEventListener(name, tick);
 
@@ -1466,7 +1476,7 @@ document.addEventListener("click", event => {
   if (d.secret === "share") return attempt(async () => {
     const text = `${T("A secret number for you. Answer the call and type what you hear:")} ${secretLink()}`;
     if (navigator.share && matchMedia("(pointer:coarse)").matches) return navigator.share({ text }).catch(() => {});
-    await navigator.clipboard.writeText(text); el.textContent = T("Copied. Now paste it to a friend");
+    await navigator.clipboard.writeText(text); secret.copied = true; $("#ready").innerHTML = secretReady(); tick(); $("[data-secret=share]").focus({ preventScroll:true });
   });
   if (d.secret === "show") { secret.show = true; draw(); return $("#paid").focus({ preventScroll:true }); }
   if (d.secret === "new") { Object.assign(secret, { from:false, phase:"send", show:false }); location.hash = "secret"; setSecret(randomNumber()); draw(); return toRound(); }
@@ -1513,9 +1523,15 @@ document.addEventListener("click", event => {
   if (d.answers === "copy") return attempt(async () => { await navigator.clipboard.writeText(answerLines().join("\n")); el.textContent = T("Copied"); });
   if (d.answers === "clear") return ask(T("Start again?"), T("This removes your answers from this browser."), T("Remove them"), async () => { const name = S.queue === "blind" ? "blind" : "answers"; if (name === "blind") { blind = {}; S.clip = blindKeys()[0]; } else answers = {}; try { localStorage.removeItem(`sodhanai-${name}`); } catch {} S.guess = ""; draw(); });
   if ("quick" in d) { S.quick = Boolean(d.quick); S.clip = ""; audio.pause(); return draw(); }
-  if (d.guess && S.queue === "blind") { keepBlind({ choice:d.guess, ...(d.guess === "right" ? { note:"" } : {}) }); return draw(); }
+  if (d.guess && S.queue === "blind") { 
+    keepBlind({ choice:d.guess, ...(d.guess === "right" ? { note:"" } : {}) });
+    const keys = blindKeys(), at = keys.indexOf(S.clip), next = [...keys.slice(at + 1), ...keys.slice(0, at)].find(k => !blind[k]?.choice);
+    if (d.guess !== "right" || !next) return draw();  // stay, so the listener can write what they heard
+    choose(next); toRound(); return $("#play").focus({ preventScroll:true });
+  }
   if (d.guess && !local) keepAnswer({ choice:d.guess });
   if (d.guess) { S.note = $("#note")?.value; S.guess = d.guess; draw(); if (S.note !== undefined && $("#note")) $("#note").value = S.note; return; }
+  if (d.listen) return play();
   if (d.step) return step(+d.step);
   if ("csv" in d) return downloadCsv();
   if ("print" in d) return print();
@@ -1541,7 +1557,11 @@ document.addEventListener("click", event => {
 document.addEventListener("input", event => { if (event.target.id === "heard") (S.queue === "blind" ? keepBlind : keepAnswer)({ note:event.target.value.trim() });
   const box = { sent:"sent", came:"back" }[event.target.id]; if (box) { S[box] = event.target.value; $("#compared").innerHTML = backResult(); }
   if (event.target.id === "own") { S.own = event.target.value; S.ownCost = null; const run = $("[data-own=run]"); if (run) run.disabled = true; }
-  if (event.target.id === "number") setSecret(event.target.value);
+  if (event.target.id === "number") {
+    const box = event.target, clean = box.value.replace(/[^\d ]/g, "");
+    if (clean !== box.value) { const at = box.selectionStart - (box.value.length - clean.length); box.value = clean; box.setSelectionRange(at, at); }
+    setSecret(clean);
+  }
   if (event.target.id === "many") { S.many = event.target.value; $("#report").innerHTML = manyResult(); }
   if (event.target.id === "mine") { S.text = event.target.value; $("#result").innerHTML = checkResult(); } });
 document.addEventListener("change", event => {
@@ -1563,7 +1583,7 @@ document.addEventListener("keydown", event => {
   if (press) {
     if (/^\d$/.test(event.key)) return press(event.key);
     if (event.key === "Backspace") { event.preventDefault(); return press("back"); }
-    if (event.key === "Enter" && el.tagName !== "BUTTON" && el.tagName !== "A") return press("check");
+    if (event.key === "Enter" && el.tagName !== "A" && (el.tagName !== "BUTTON" || el.id === "play") && !$("[data-key=check]").disabled) { event.preventDefault(); return press("check"); }
   }
   if (S.page !== "listen") return;
   if (event.key === " " && (el.tagName !== "BUTTON" || el.id === "play")) { event.preventDefault(); $("#play").click(); }
@@ -1588,7 +1608,8 @@ function route() {
   if (S.page === "fix" && fix.step >= 0) { const round = FIX()[fix.step]; if (round) S.clip = fix.picks[fix.step].length ? round[2][fix.picks[fix.step].at(-1)][0] : round[0]; else fix.step = -1; }
   if (S.page === "guess" && tongue.rounds.length) { if (tongue.at === ROUNDS) tongue.rounds = []; else S.clip = tongue.rounds[tongue.at].clip; }
   if (S.page === "judge") { if (judge.step === JUDGE.length) judge.step = -1; else if (judge.step >= 0) S.clip = JUDGE[judge.step][0]; }
-  S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
+  if (S.page === "start") storyAt = 0;
+  $("#live").textContent = ""; S.guess = ""; audio.pause(); draw(); scrollTo(0, 0);
   if (tab === "back" && $("#back")) { $("#back").open = true; $("#back").scrollIntoView(); }
 }
 const openMenu = open => $("#menu").setAttribute("aria-expanded", open);  // phones only: wider screens always show the links
