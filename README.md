@@ -35,6 +35,14 @@ to all 67 failures. The voice slipped in 37, Saaras in 14, and in 16 the listene
 see how many recordings came back right. Writing ¾ in Tamil words worked in 3 of 3, but writing 7777777 in words worked in 0 of 3. Our helper got that one
 right in 2 of 2, and ordinary numbers needed no fix at all. The counts come from Saaras transcripts of v4 Flash clips.
 
+## Choose your Bulbul
+
+[![Three phone screens: choose what your app says, compare cost and hear both models, then see a different answer for hard numbers](docs/pick.png)](https://anbumannan.github.io/sodhanai/pick/)
+
+[Which Bulbul fits your app?](https://anbumannan.github.io/sodhanai/pick/) Pick what your app says and how much it speaks. The page counts our saved results for those
+messages, works out the monthly cost and plays the same sentence on both models. For money, dates and ordinary numbers, v4 Flash and v3 both came back right in 67 of 70, and
+v4 Flash costs a third less. For hard numbers like 7777777, v3 was ahead, 22 of 25 against 17. Each sentence was spoken once, so treat these as a starting point.
+
 ## Check our numbers
 
 [![Three phone screens: before counting, all 11 numbers match, and the same page in Tamil](docs/check.png)](https://anbumannan.github.io/sodhanai/check/)

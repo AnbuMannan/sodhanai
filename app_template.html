@@ -87,7 +87,8 @@ input[type=text] { width:100%; font-size:16px; }
 table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
 th, td { text-align:left; padding:9px 12px 9px 0; border-bottom:1px solid var(--line); vertical-align:middle; } tbody th { font-weight:500; } thead th { font-weight:500; color:var(--muted); font-size:15px; }
 .takes { display:flex; gap:5px; } .takes .mark { width:40px; height:40px; font-size:16px; }
-.tidy td, .example { white-space:nowrap; } .top-row td { vertical-align:top; } .three { display:grid; grid-template-columns:repeat(3,max-content); } .matrix td { padding:3px; } .matrix thead th { text-align:center; padding:6px; } .matrix .mark { width:100%; height:42px; font-size:16px; }
+.tidy td, .example { white-space:nowrap; } .model-table { margin-top:10px; } .model-table th, .model-table td { text-align:right; padding:8px 0 8px 10px; } .model-table tr > :first-child { text-align:left; white-space:normal; padding-left:0; } .model-table strong { font-size:18px; }
+.top-row td { vertical-align:top; } .three { display:grid; grid-template-columns:repeat(3,max-content); } .matrix td { padding:3px; } .matrix thead th { text-align:center; padding:6px; } .matrix .mark { width:100%; height:42px; font-size:16px; }
 .bar { height:14px; background:repeating-linear-gradient(135deg,var(--fail) 0 6px,#c9524c 6px 9px); border-radius:3px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--pass); }
 details { border-bottom:1px solid var(--line); padding:12px 0; } summary { cursor:pointer; display:grid; grid-template-columns:minmax(0,1fr) minmax(90px,38%) 96px; gap:14px; align-items:center; min-height:32px; }
 .miss { display:grid; grid-template-columns:86px minmax(0,1fr); gap:3px 10px; padding-top:12px; } .miss dt { color:var(--muted); } .miss dd { overflow-wrap:anywhere; }
@@ -172,6 +173,7 @@ a.btn { text-decoration:none; } .btn { display:inline-flex; gap:10px; align-item
 @media (max-width:700px) { .hub { grid-template-columns:1fr; gap:10px; } .hub a { min-height:104px; grid-template-columns:minmax(0,1fr) 100px; } .hub span { padding:10px 0 10px 16px; } .hub strong { font-size:18px; } }
 .all { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:26px; padding-top:18px; border-top:1px solid var(--line); } .all a { display:flex; align-items:center; min-height:44px; } @media (max-width:560px) { .all { grid-template-columns:1fr 1fr; } }
 .rules b { font-size:17px; } .rules > * { grid-template-columns:150px minmax(0,1fr) !important; }
+@media (max-width:760px) { .plan > .stack { display:contents; } .plan .plan-result { order:1; } .plan .hear-both { order:2; } .plan .last { order:3; } }
 .verdicts { grid-template-columns:1fr; } .verdicts button { min-height:58px; font-weight:600; font-size:17px; align-items:center; } .facts.wide > * { grid-template-columns:44px minmax(0,1fr) !important; }
 .fast { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 16px; padding:14px 20px; border-radius:16px; background:var(--pen-soft); color:var(--ink); text-decoration:none; } .fast strong { color:var(--pen); font-size:18px; } .fast span { grid-row:2; } .fast i { grid-row:1/3; grid-column:2; align-self:center; font:600 28px/1 sans-serif; color:var(--pen); }
 .game { max-width:920px; } .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; } .split .act .btn { width:100%; } .split .act small { width:100%; text-align:center; color:var(--muted); font-size:15px; }
@@ -664,6 +666,21 @@ function judgeGo(d) {
 }
 const slips = label => Object.values(D.clips).filter(c => c.k === "case" && c.r === "fail" && (!label || c.l === label)).length;
 
+// ---------- Choose your Bulbul: both models on the kinds of message an app speaks, and the monthly cost ----------
+const TOPICS = { Money:"Money", "Dates and times":"Dates and times", ordinary:"Account and phone numbers", "Place names":"Place names", Digits:"Hard numbers, like 7777777", Tanglish:"Tanglish", Thirukkural:"Poetry" };
+const PRICE = { flash:2, v3:3 };  // list price in rupees for 1,000 characters, before GST, December 2026 (the same as in sarvam_api.py)
+const plan = { topics:["Money", "Dates and times", "ordinary"], day:1000, size:80, at:0 };
+// The same sentences on both models, as [v4 Flash, v3] pairs.
+const planPairs = topic => topic === "ordinary" ? D.ordinary.map(x => [x[0], x[2]]) : Object.keys(D.clips).filter(k => k.startsWith("flash|") && D.clips[k].k === "case" && D.clips[k].c === topic).map(k => [k, k.replace("flash|", "v3|")]);
+const rightOf = (pairs, i) => pairs.filter(x => D.clips[x[i]].r === "pass").length;
+const rupees = n => "₹" + Math.round(n).toLocaleString("en-IN");
+function planGo(value) {
+  const [what, x] = value.split(":");
+  if (what === "topic") { const has = plan.topics.includes(x); if (has && plan.topics.length === 1) return; plan.topics = Object.keys(TOPICS).filter(k => k === x ? !has : plan.topics.includes(k)); plan.at = 0; }
+  else if (what === "next") plan.at++; else plan[what] = +x;
+  audio.pause(); draw(); $(`[data-plan="${value}"]`)?.focus({ preventScroll:true }); $("#live").textContent = $("#advice").textContent;
+}
+
 // ---------- Fix the voice: the visitor picks a fix and hears what it really does ----------
 const ways = (fact, way, model) => D.workaround[fact][way].filter(k => k.includes(`|${model}-`));
 const FIXES = { again:"Record it again", v3:"Switch to Bulbul v3", spaces:"Put a space between the digits", words:"Write it in Tamil words", helper:"Use our number helper", leave:"Send it as it is" };
@@ -722,6 +739,31 @@ const PAGES = {
   games: () => hub("games"),
   results: () => hub("results"),
   build: () => hub("build"),
+  pick() {
+    const pairs = plan.topics.flatMap(planPairs), n = pairs.length, right = [rightOf(pairs, 0), rightOf(pairs, 1)], ahead = right[1] - right[0];
+    const best = ahead > n / 10 ? "v3" : "flash", cost = m => plan.day * 30 * plan.size / 1000 * PRICE[m], pair = pairs[plan.at % n], same = D.clips[pair[0]];
+    const chips = (what, values, label) => values.map(v => `<button class="chip" data-plan="${what}:${v}" aria-pressed="${what === "topic" ? plan.topics.includes(v) : plan[what] === v}">${label(v)}</button>`).join("");
+    const advice = best === "v3" ? "It came back right more often on these, but costs half as much again." : ahead > 0 ? "v3 was only slightly ahead, too close to call, and this one costs a third less." : ahead === 0 ? "Both models came back right equally often, and this one costs a third less." : "It came back right slightly more often, and costs a third less.";
+    const care = [["Digits", "Use our number helper for repeated digits, on either model.", "#compare-fix"], ["Money", "Write ¾ as முக்கால். Both models skipped the sign.", "#tips"], ["Dates and times", "Write காலை or மாலை instead of AM or PM.", "#tips"], ["Tanglish", "Listen to Tanglish messages before you use them.", "#tips"], ["Thirukkural", "Poetry is hard for both. Have a person listen first.", "#compare-human"]].filter(x => plan.topics.includes(x[0]));
+    return `<div class="stack">${banner("meena", T("Choose your Bulbul"), T("Two voice models, one app. Which one fits what you say?"), "", "")}
+      <div class="split plan"><div class="stack"><div class="stack">
+        <h2>${T("What does your app say?")}</h2><div class="row">${chips("topic", Object.keys(TOPICS), k => T(TOPICS[k]))}</div></div>
+      <div class="stack hear-both"><h2>${T("Hear the same sentence on both")}</h2><p class="said" lang="ta">${esc(same.e)}</p>
+        <div class="pair">${["v4 Flash", "v3"].map((name, i) => { const c = D.clips[pair[i]]; return `<div class="${c.r === "fail" ? "puzzled" : "happy"}">${character("chittu", c.r === "fail" ? "puzzled" : "happy")}<button class="play" data-start="${esc(pair[i])}" data-clip="${esc(pair[i])}" aria-label="${T("Play clip")}: ${name}">${ICON.play}</button><strong>${name}</strong><span>${T(RESULT[c.r])}</span></div>`; }).join("")}</div>
+        <p><button class="btn line" data-plan="next">${T("Another sentence")}</button> <span class="small muted">${plan.at % n + 1} / ${n}</span></p></div></div>
+      <div class="stack"><div class="stack plan-result"><div class="panel"><p class="small muted">${T("Start with")}</p><h2 id="advice"><strong>Bulbul ${best === "v3" ? "v3" : "v4 Flash"}.</strong> ${T(advice)}</h2>
+        <table class="tidy model-table"><thead><tr><th>${T("For your messages")}</th><th>v4 Flash</th><th>v3</th></tr></thead><tbody>
+          <tr><td>${T("Came back right")}</td><td><strong>${right[0]}/${n}</strong></td><td><strong>${right[1]}/${n}</strong></td></tr>
+          <tr><td>${T("Cost in 30 days")}</td><td><strong>${rupees(cost("flash"))}</strong></td><td><strong>${rupees(cost("v3"))}</strong></td></tr></tbody></table></div>
+        <h2>${T("Messages a day")}</h2><div class="row">${chips("day", [100, 1000, 10000], v => v.toLocaleString("en-IN"))}</div>
+        <h2>${T("Characters in each message")}</h2><div class="row">${chips("size", [40, 80, 160], v => v)}</div>
+        ${act(`<a class="btn" href="#tips">${T("Get the code")}</a>`)}</div>
+      <div class="stack last">${care.length ? `<h2>${T("Before you launch")}</h2>${care.map(x => `<p><a href="${x[2]}">${T(x[1])}</a></p>`).join("")}` : ""}
+        <details><summary>${T("How we worked this out")}</summary><p class="small">${T("Each sentence was spoken once on each model and scored from what Saaras wrote, so a mistake can come from either side. Sentences that only sound alike are not counted as right.")}</p>
+          <p class="small">${T("We suggest v3 only when it is ahead by more than 1 sentence in 10. These are small tests, so try your own messages too.")}</p>
+          <p class="small">${T("Cost uses list prices of ₹2 and ₹3 for 1,000 characters, before GST, in December 2026. Check the current price. The helper costs extra.")}</p></details>
+        <p><a href="#run">${T("Test your own sentences")}</a></p></div></div></div>`;
+  },
   fix() {
     const rounds = FIX(), name = T("Fix the voice");
     if (fix.step < 0) return `<div class="stack">${banner("meena", name, T("A voice app says it wrong. You are the developer. What do you change?"), `<button class="btn" data-fix="start">${ICON.play}${T("Begin")}</button>`, T("Three messages, about two minutes"))}
@@ -862,7 +904,7 @@ const PAGES = {
         ${act(`<a class="btn" href="#call">${ICON.play}${T("Play now")}</a>`, T("About 3 minutes. No login."))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi", "chittu"].map(name => character(name)).join("")}</div></div>
       <a class="fast" href="#judge"><strong>${T("Only have a minute? You be the judge")}</strong><span>${T("Hear three clips and decide who slipped, the voice or the listener.")}</span><i aria-hidden="true">›</i></a>
       <div class="two"><div class="stack"><h2>${T("Pick a game")}</h2><div class="tiles four">${[["call", "meena", "Answer the call"], ["secret", "chittu", "Secret number"], ["play", "saaras", "You vs Saaras"], ["guess", "selvi", "Name that language"]].map(([page, who, name]) => `<a class="scene tile ${who}" href="#${page}"><strong>${T(name)}</strong>${character(who)}</a>`).join("")}</div></div>
-        <section class="panel dark"><h2>${T("Building a voice app?")}</h2><p>${T("Paste your messages and see which ones need care. Free, no key.")}</p><p><a class="btn" href="#messages">${T("Check my messages")}</a></p><p><a href="#fix">${T("Or fix a voice yourself, in two minutes")}</a></p></section></div>
+        <section class="panel dark"><h2>${T("Building a voice app?")}</h2><p>${T("Paste your messages and see which ones need care. Free, no key.")}</p><p><a class="btn" href="#messages">${T("Check my messages")}</a></p><p><a href="#fix">${T("Or fix a voice yourself, in two minutes")}</a></p><p><a href="#pick">${T("Which Bulbul fits your app?")}</a></p></section></div>
       <div class="two"><div class="stack"><h2>${T("Hear the difference")}</h2><p>${T("Bulbul was given seven 7s. Count what you hear.")}</p>${difference()}</div>
         <div class="stack"><h2>${T("What we found")}</h2><div class="facts">
           <a href="#sheet"><b>${T("{0} of {1}", passed, 150)}</b><span>${T("Tamil sentences came back right on v4 Flash")}</span></a>
@@ -1219,6 +1261,7 @@ const MENU = [["start", "Start"],
     ["check", "kumar", "Check our numbers", "Your browser counts our results again."],
     ["listen", "meena", "Listen", "Hear our clips and tell us what you hear."]]],
   ["build", "For developers", "Free checks and code for your voice app.", [
+    ["pick", "kumar", "Choose your Bulbul", "v4 Flash or v3? Compare results and cost."],
     ["fix", "saaras", "Fix the voice", "Pick a fix and hear what it really does."],
     ["messages", "meena", "Message checker", "Paste your app’s messages and see which need care."],
     ["try", "chittu", "Try it", "Check one sentence before your app speaks it."],
@@ -1375,6 +1418,7 @@ document.addEventListener("click", event => {
   });
   if (d.call) return callGo(d.call);
   if (d.judge) return judgeGo(d.judge);
+  if (d.plan) return planGo(d.plan);
   if (d.fix) return fixGo(d.fix);
   if (d.tongue) return tongueGo(d.tongue);
   if ("recount" in d) return countAgain();
