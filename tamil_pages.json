@@ -351,7 +351,6 @@
  "Run it on your computer": "உங்கள் கணினியில் இயக்குங்கள்",
  "Your Sarvam key stays with you.": "உங்கள் Sarvam key உங்களிடமே இருக்கும்.",
  "Put your Sarvam key in the .env file": "உங்கள் Sarvam key-ஐ .env கோப்பில் வையுங்கள்",
- "It never enters the browser": "அது browser-க்குள் வராது",
  "Start the app": "App-ஐத் தொடங்குங்கள்",
  "You see the cost first, then hear each one": "முதலில் செலவைப் பாருங்கள், பிறகு ஒவ்வொன்றையும் கேளுங்கள்",
  "Is your project on GitHub?": "உங்கள் project GitHub-இல் உள்ளதா?",
@@ -438,5 +437,15 @@
  "Tamil questions Sarvam 105B answered exactly": "Sarvam 105B சரியாகப் பதிலளித்த தமிழ்க் கேள்விகள்",
  "Clips in our open test set, checked by ear": "எங்கள் பொதுச் சோதனைத் தொகுப்பில், காதால் கேட்ட பதிவுகள்",
  "Each way was recorded three times on each model. In each box, the top row is v4 Flash and the bottom row is v3.": "ஒவ்வொரு வழியையும் ஒவ்வொரு மாடலிலும் மூன்று முறை பதிவு செய்தோம். ஒவ்வொரு பெட்டியிலும் மேல் வரிசை v4 Flash, கீழ் வரிசை v3.",
- "Average (seconds)": "சராசரி (நொடி)"
+ "Average (seconds)": "சராசரி (நொடி)",
+ "Install what it needs": "தேவையானவற்றை நிறுவுங்கள்",
+ "Get a Sarvam key": "Sarvam key பெறுங்கள்",
+ "Copy .env.example to .env and paste the key. It never enters the browser.": ".env.example-ஐ .env என்று நகலெடுத்து, key-ஐ அதில் ஒட்டுங்கள். அது browser-க்குள் வராது.",
+ "What are Bulbul and Saaras?": "Bulbul, Saaras என்றால் என்ன?",
+ "Both are AI models from Sarvam. Bulbul reads text aloud. Saaras listens and writes down what it hears. Sodhanai checks one against the other, and a person listens when they differ.": "இரண்டும் Sarvam-இன் AI மாதிரிகள். Bulbul எழுத்தை வாசிக்கும். Saaras கேட்டதை எழுதும். சோதனை இரண்டையும் ஒப்பிடும். வேறுபட்டால் ஒருவர் கேட்டுப் பார்ப்பார்.",
+ "I can’t hear anything": "எதுவும் கேட்கவில்லை",
+ "Turn up the media volume, and switch off silent mode.": "Media volume-ஐக் கூட்டுங்கள். Silent mode-ஐ அணையுங்கள்.",
+ "Check whether the sound is going to Bluetooth earphones or a speaker.": "ஒலி Bluetooth earphone அல்லது speaker-க்குப் போகிறதா என்று பாருங்கள்.",
+ "Press play again. The first time can take a few seconds on a slow connection.": "மீண்டும் play அழுத்துங்கள். இணைப்பு மெதுவாக இருந்தால் முதல் முறை சில நொடிகள் ஆகலாம்.",
+ "If you opened the link inside another app, open it in Chrome or Safari.": "வேறு app-க்குள் இணைப்பைத் திறந்திருந்தால், Chrome அல்லது Safari-இல் திறங்கள்."
 }
