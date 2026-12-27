@@ -14,7 +14,7 @@ compares the two. A Tamil speaker listened to all 67 failures of the main test t
 **[Read the report](https://anbumannan.github.io/sodhanai/)** |
 **[Watch the two-minute video](https://youtu.be/fN8yQPFSFpA)**
 
-[![Kumar, Meena, Selvi and Chittu the bird ask: does your Tamil voice app say the right number?](docs/start.png)](https://anbumannan.github.io/sodhanai/app/)
+[![One wrong digit. Who slipped? Three phone screens: hear the mistake, see who slipped, hear the fix](docs/start.png)](https://anbumannan.github.io/sodhanai/app/)
 
 A wrong digit in a spoken account number or loan amount is a real problem for a bank, clinic or helpline.
 Sodhanai is for the Sarvam team, and for developers who need spoken numbers to be right. It is a stress test, **not a benchmark**.

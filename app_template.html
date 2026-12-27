@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sodhanai: Tamil stress test for Sarvam AI</title>
 <meta name="description" content="150 Tamil sentences spoken by Bulbul and written down by Saaras. One square per sentence: press one and hear what went wrong.">
-<meta property="og:title" content="Does your Tamil voice app say the right number?">
-<meta property="og:description" content="Hear a mistake, hear the fix, then try your own sentence. Free, in Tamil and English.">
+<meta property="og:title" content="One wrong digit. Who slipped?">
+<meta property="og:description" content="Hear the mistake, see whether the voice or the transcript slipped, then hear the fix. Free, in Tamil and English.">
 <meta property="og:image" content="https://anbumannan.github.io/sodhanai/start.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -175,6 +175,9 @@ a.btn { text-decoration:none; } .btn { display:inline-flex; gap:10px; align-item
 .rules b { font-size:17px; } .rules > * { grid-template-columns:150px minmax(0,1fr) !important; }
 @media (max-width:760px) { .plan > .stack { display:contents; } .plan .plan-result { order:1; } .plan .hear-both { order:2; } .plan .last { order:3; } }
 .sounding i { background:var(--pen-soft); } .sounding i.now { background:var(--pen); color:#fff; } .heard-line { display:grid; gap:4px; } .heard-line p { margin:0; }
+.story { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; } .story li { border-radius:22px; padding:20px; background:var(--pen-soft); display:flex; flex-direction:column; gap:12px; scroll-margin-top:84px; } .story li:focus { outline:none; } .story li > * { margin:0; } .story .slip { background:var(--fail-soft); } .story .fixed { background:var(--pass); }
+.story h2 { display:flex; gap:10px; align-items:center; } .story h2 b { width:34px; height:34px; flex:none; display:grid; place-items:center; border-radius:50%; background:var(--ink); color:#fff; font-size:17px; } .story .play { width:68px; height:68px; } .story .play svg { width:28px; } .story .row { gap:14px; align-items:center; flex-wrap:nowrap; font-weight:600; } .story li > p:last-child { margin-top:auto; }
+@media (max-width:900px) { .story { grid-template-columns:minmax(0,1fr); } }
 .verdicts { grid-template-columns:1fr; } .verdicts button { min-height:58px; font-weight:600; font-size:17px; align-items:center; } .facts.wide > * { grid-template-columns:44px minmax(0,1fr) !important; }
 .fast { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 16px; padding:14px 20px; border-radius:16px; background:var(--pen-soft); color:var(--ink); text-decoration:none; } .fast strong { color:var(--pen); font-size:18px; } .fast span { grid-row:2; } .fast i { grid-row:1/3; grid-column:2; align-self:center; font:600 28px/1 sans-serif; color:var(--pen); }
 .game { max-width:920px; } .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start; } .split .act .btn { width:100%; } .split .act small { width:100%; text-align:center; color:var(--muted); font-size:15px; }
@@ -302,8 +305,20 @@ const more = (title, body, extra = "") => `<details class="more" ${extra}><summa
 const hearButton = (key, name) => `<button class="btn" data-clip="${esc(key)}">${ICON.play}${name}</button>`;
 const shares = (text, link, extra = "") => `<div class="shares"><a class="btn line" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp</a><a class="btn line" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}">X</a><button class="btn line" data-link="${esc(link)}">${T("Copy link")}</button>${extra}</div>`;
 const gameTop = (title, side = "") => `<div class="top"><h1>${title}</h1>${side || languageSwitch()}<a href="#start" class="close" aria-label="${T("Close")}">✕</a></div>`;
-// Order number 32226468, spoken once and with the helper. Our listener counted both.
+// The story on the Start page: order number 32226468, spoken once and with the helper. Our listener counted both.
+const STORY = ["ordinary|three-2", "ordinary|three-2-helper"];
+// The same two clips side by side, for the Compare page.
 const difference = () => `<div class="pair">${[["ordinary|three-2", "puzzled", "Before", "We heard four 2s, not three"], ["ordinary|three-2-helper", "happy", "With our helper", "We heard exactly three"]].map(([key, mood, name, heard]) => `<div class="${mood}">${character("chittu", mood)}<button class="play" data-start="${key}" data-clip="${key}" aria-label="${T(name)}">${ICON.play}</button><strong>${T(name)}</strong><span>${T(heard)}</span></div>`).join("")}</div>`;
+let storyAt = 0;  // how far the visitor has come. The main button always offers the next step
+const storyButton = () => storyAt === 3 ? `<a class="btn" href="#judge">${T("Judge three clips yourself")}</a>` : `<button class="btn" data-story="${storyAt + 1}">${storyAt === 1 ? "" : ICON.play}${T(["Hear the mistake", "See who slipped", "Hear the fix"][storyAt])}</button>`;
+function storyGo(n) {
+  storyAt = n; audio.pause();
+  if (n !== 2) S.clip = STORY[n === 1 ? 0 : 1];
+  draw(); if (n !== 2) play();
+  const card = $(`#story${n}`); card.focus({ preventScroll:true });
+  card.scrollIntoView({ block:"center", behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+}
+const boxesOf = digits => `<div class="digits" role="img" aria-label="${[...digits].join(" ")}">${[...digits].map(d => `<i>${d}</i>`).join("")}</div>`;
 
 // ---------- One clip: play it, and see what changed ----------
 const ICON = { play:'<svg viewBox="0 0 20 20"><path d="M4 1l15 9-15 9z"/></svg>', pause:'<svg viewBox="0 0 20 20"><path d="M3 1h5v18H3zM12 1h5v18h-5z"/></svg>' };
@@ -938,20 +953,23 @@ const PAGES = {
       ${paid || heard ? "" : `<button class="btn line" data-call="again">${T("Listen and try again")}</button>`}${act(`<button class="btn" data-call="next">${T(call.step + 1 < CALLS.length ? "Next call" : "See the result")}</button>`)}</div></div></div>`;
   },
   start() {
-    const passed = cases("flash").filter(([, c]) => c.r === "pass").length;
-    return `<div class="scene banner hero"><div class="stack"><h1>${T("Can you hear every digit?")}</h1><p>${T("Four quick listening games.")}</p>
-        ${act(`<a class="btn" href="#call">${ICON.play}${T("Play now")}</a>`, T("About 3 minutes. No login."))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi", "chittu"].map(name => character(name)).join("")}</div></div>
-      <a class="fast" href="#judge"><strong>${T("Only have a minute? You be the judge")}</strong><span>${T("Hear three clips and decide who slipped, the voice or the listener.")}</span><i aria-hidden="true">›</i></a>
-      <div class="two"><div class="stack"><h2>${T("Pick a game")}</h2><div class="tiles four">${[["call", "meena", "Answer the call"], ["secret", "chittu", "Secret number"], ["play", "saaras", "You vs Saaras"], ["guess", "selvi", "Name that language"]].map(([page, who, name]) => `<a class="scene tile ${who}" href="#${page}"><strong>${T(name)}</strong>${character(who)}</a>`).join("")}</div></div>
-        <section class="panel dark"><h2>${T("Building a voice app?")}</h2><p>${T("Paste your messages and see which ones need care. Free, no key.")}</p><p><a class="btn" href="#messages">${T("Check my messages")}</a></p><p><a href="#fix">${T("Or fix a voice yourself, in two minutes")}</a></p><p><a href="#pick">${T("Which Bulbul fits your app?")}</a></p></section></div>
-      <div class="two"><div class="stack"><h2>${T("Hear the difference")}</h2><p>${T("Order number 32226468 has three 2s in a row. Count the 2s.")}</p>${difference()}</div>
-        <div class="stack"><h2>${T("What we found")}</h2><div class="facts">
-          <a href="#sheet"><b>${T("{0} of {1}", passed, 150)}</b><span>${T("Tamil sentences came back right on v4 Flash")}</span></a>
+    const [before, after] = STORY.map(key => D.clips[key]), given = digitsOf(before.e), wrote = digitsOf(before.h);
+    const card = (n, title, body, tone = "") => `<li id="story${n}" class="${tone}" tabindex="-1"><h2><b>${n}</b>${T(title)}</h2>${body}</li>`;
+    const sound = (key, name) => `<button class="play" data-start="${key}" data-clip="${key}" aria-label="${T(name)}">${ICON.play}</button>`;
+    return `<div class="scene banner hero"><div class="stack"><h1>${T("One wrong digit. Who slipped?")}</h1><p>${T("Sodhanai tests how Sarvam’s AI speaks and hears Tamil numbers, finds which side slipped, and gives developers a fix.")}</p>
+        ${act(storyButton(), storyAt === 3 ? T("About a minute. No Tamil needed.") : T("Three steps. No Tamil needed."))}</div><div class="group" aria-hidden="true">${["kumar", "meena", "selvi", "chittu"].map(name => character(name)).join("")}</div></div>
+      <ol class="story">
+        ${card(1, "Hear the mistake", `<p>${T("Bulbul was given this order number. Count the 2s. In Tamil, 2 sounds like “irandu”.")}</p>${boxesOf(given)}<div class="row">${sound(STORY[0], "Hear the mistake")}<span>${T("Bulbul v4 Flash")}</span></div>`)}
+        ${card(2, "See who slipped", `<p>${T("Saaras wrote this down:")}</p>${changedPart(given, wrote)}<p><strong>${T("The voice slipped.")}</strong> ${T("Our listener also heard four 2s, not three. So Saaras heard it right.")}</p><p><a href="#judge">${T("Judge three clips yourself")}</a></p>`, "slip")}
+        ${card(3, "Hear the fix", `<p>${T("Our free helper speaks small groups and checks each one.")}</p>${boxesOf(digitsOf(after.h))}<div class="row">${sound(STORY[1], "Hear the fix")}<span>${T("We heard exactly three")}</span></div><p><a href="#tips">${T("Copy the code")}</a></p>`, "fixed")}
+      </ol>
+      <div class="two even"><div class="stack"><h2>${T("Does it hold up?")}</h2><div class="facts">
           <a href="#compare-fix"><b>${T("{0} of {1}", ...D.blindResult.helper)}</b><span>${T("hard numbers right with our helper, and {0} without. One listener, blind", T("{0} of {1}", ...D.blindResult.plain))}</span></a>
-          <a href="#compare-languages"><b>10</b><span>${T("Indian languages tested")}</span></a>
-          <a href="#compare-products"><b>${proof().length}</b><span>${T("Sarvam products used")}</span></a></div><p><a href="#check">${T("Count our numbers yourself")}</a></p></div></div>
-      <div>${more(T("What Sodhanai does"), `<p class="text">${T("Sodhanai makes Sarvam’s Bulbul speak, lets Saaras write down what it hears, and shows what changed. One wrong digit in an account number matters.")}</p>`)}
-        <p class="small muted" style="padding-top:12px">${T("This is a stress test, not a benchmark.")} <a href="https://youtu.be/fN8yQPFSFpA">${T("Watch the two-minute video")}</a></p></div>
+          <a href="#sheet"><b>${T("{0} and {1}", slips("speech"), slips("transcript"))}</b><span>${T("times the voice slipped, and times Saaras did, in {0} failures checked by ear. {1} were unclear", slips(), slips("unsure"))}</span></a>
+          <a href="#compare-products"><b>${proof().length}</b><span>${T("Sarvam products used, across {0} Indian languages", 10)}</span></a></div>
+          <p><a href="#check">${T("Count our numbers yourself")}</a></p></div>
+        <div class="stack"><h2>${T("What Sodhanai does")}</h2><p>${T("Bulbul speaks a sentence, Saaras writes down what it hears, and a person listens when the two differ. That shows which side slipped.")}</p>
+          <p><a href="https://youtu.be/fN8yQPFSFpA">${T("Watch the two-minute video")}</a></p><p class="small muted">${T("This is a stress test, not a benchmark.")}</p></div></div>
       ${allPages()}`;
   },
 
@@ -1459,6 +1477,7 @@ document.addEventListener("click", event => {
     await navigator.clipboard.writeText(text); el.textContent = T("Copied");
   });
   if (d.call) return callGo(d.call);
+  if (d.story) return storyGo(+d.story);
   if (d.judge) return judgeGo(d.judge);
   if ("hear" in d) return hearNow();
   if (d.ear) { audio.pause(); S.clip = d.ear; draw(); return; }
