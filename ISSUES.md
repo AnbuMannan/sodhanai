@@ -121,11 +121,11 @@ curl https://api.sarvam.ai/text-to-speech \
 | **Product** | Bulbul v4 Flash and v3 |
 | **Given** | வங்கியில் ₹25,50,000 வீட்டுக் கடன் கிடைத்தது. |
 | **Got back** | வங்கியில் 25,50,000 ருபீஸ் வீட்டுக் கடன் கிடைத்தது. |
-| **How often** | In 29 of 38 clips with a ₹ sign, on both models. When the sentence had ரூபாய் in words, 4 of 4 came back as ரூபாய். The amounts themselves were mostly right. |
+| **How often** | In 29 of 38 clips with a ₹ sign, on both models. When the sentence had ரூபாய் in words, 4 of 4 came back as ரூபாய். The amounts themselves were mostly right. We then spoke one more sentence both ways on each model: the sign became "rupees" and the word stayed ரூபாய், both times. |
 | **How we know** | By transcript only. Nobody has checked this one by ear yet. |
 | **Checked again** | Dec 26: 0 of 1 right on Bulbul v4 Flash; 0 of 1 right on Bulbul v3. |
 | **Why it matters** | An English word in the middle of a Tamil sentence sounds less natural. |
-| **Until it is fixed** | Try writing ரூபாய் after the amount instead of ₹ before it. |
+| **Until it is fixed** | Write ரூபாய் after the amount instead of ₹ before it. |
 
 ```bash
 curl https://api.sarvam.ai/text-to-speech \

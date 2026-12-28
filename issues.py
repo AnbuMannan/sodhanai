@@ -72,6 +72,8 @@ def reports():
     written_out = [r for model in ("flash", "v3") for r in load_results(model) if "ரூபாய்" in r["spoken_text"]]
     kept = sum("ரூபாய்" in r["heard"] for r in written_out)
     rupees = find("flash", id="money-02")
+    both_ways = load_results("rupee")  # one sentence with the sign and with the word, transcribed word for word
+    assert all(("ருபீ" in r["heard_verbatim"], "ரூபாய்" in r["heard_verbatim"]) == (r["way"] == "sign", r["way"] == "word") for r in both_ways)
 
     def takes(case, model="flash"):
         return right([r for r in repeat if r["case_id"] == case and r["model"] == model])
@@ -133,10 +135,11 @@ def reports():
         {"id": "rupee-sign", "title": "₹ comes back as the English word \"rupees\"", "product": "Bulbul v4 Flash and v3",
          "given": rupees["spoken_text"], "got": rupees["heard"],
          "seen": f"In {in_english} of {len(signs_of_money)} clips with a ₹ sign, on both models. When the sentence had ரூபாய் in words, "
-                 f"{kept} of {len(written_out)} came back as ரூபாய். The amounts themselves were mostly right.",
+                 f"{kept} of {len(written_out)} came back as ரூபாய். The amounts themselves were mostly right. "
+                 "We then spoke one more sentence both ways on each model: the sign became \"rupees\" and the word stayed ரூபாய், both times.",
          "checked": "By transcript only. Nobody has checked this one by ear yet.",
          "impact": "An English word in the middle of a Tamil sentence sounds less natural.",
-         "until": "Try writing ரூபாய் after the amount instead of ₹ before it.",
+         "until": "Write ரூபாய் after the amount instead of ₹ before it.",
          "request": speech(rupees["spoken_text"]), "clips": ["flash|money-02", "v3|money-02"]},
         {"id": "tidy-up", "title": "The tidy-up step drops a digit", "product": "Dictate",
          "given": tidied[0]["input"], "got": tidied[0]["output"],
