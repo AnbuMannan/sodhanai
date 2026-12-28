@@ -9,7 +9,7 @@ and a free helper speaks hard numbers more safely. It is a stress test, **not a 
 
 **[Be the judge, 1 minute](https://anbumannan.github.io/sodhanai/judge/)** |
 **[Open the app](https://anbumannan.github.io/sodhanai/app/)** |
-**[Watch the video, 2 minutes](https://youtu.be/fN8yQPFSFpA)** |
+**[Watch the video, 3 minutes](https://youtu.be/vfEgDuffL_Y)** |
 **[Set it up](#run-it)**
 
 **Try it in 30 seconds:** open [Your own number](https://anbumannan.github.io/sodhanai/app/#yours) ([in Tamil](https://anbumannan.github.io/sodhanai/app/#yours-ta)), type any 6 digits, then type what you hear:

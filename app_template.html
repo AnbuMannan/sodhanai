@@ -960,7 +960,7 @@ const PAGES = {
           <a href="#compare-languages"><b>10</b><span>${T("Indian languages tested")}</span></a></div>
         <p><a class="btn line" href="#check">${T("Count our numbers yourself")}</a></p>
         <p><a class="btn line" href="#fix">${T("Now fix the voice yourself")}</a></p>
-        <p><a href="https://github.com/AnbuMannan/sodhanai">${T("Code and every result")}</a></p><p><a href="https://youtu.be/fN8yQPFSFpA">${T("Watch the two-minute video")}</a></p>
+        <p><a href="https://github.com/AnbuMannan/sodhanai">${T("Code and every result")}</a></p><p><a href="https://youtu.be/vfEgDuffL_Y">${T("Watch the three-minute video")}</a></p>
         <h2>${T("Share this")}</h2>${shares(`${T("Who slipped, the voice or the listener? Judge three Tamil number clips in about a minute.")} ${link}`, link)}
         <p><button class="btn line" data-judge="start">${T("Start again")}</button></p>
         <p class="small muted">${T("One person has checked these clips by ear so far. This is a stress test, not a benchmark.")}</p></div></div></div>`;
@@ -1067,7 +1067,7 @@ const PAGES = {
           <a href="#compare-products"><b>${proof().length}</b><span>${T("Sarvam products used, across {0} Indian languages", 10)}</span></a></div>
           <p><a href="#check">${T("Count our numbers yourself")}</a></p></div>
         <div class="stack"><h2>${T("What Sodhanai does")}</h2><p>${T("Bulbul speaks a sentence, Saaras writes down what it hears, and a person listens when the two differ. That shows which side slipped.")}</p>
-          <p><a href="https://youtu.be/fN8yQPFSFpA">${T("Watch the two-minute video")}</a></p><p class="small muted">${T("This is a stress test, not a benchmark.")}</p></div></div>
+          <p><a href="https://youtu.be/vfEgDuffL_Y">${T("Watch the three-minute video")}</a></p><p class="small muted">${T("This is a stress test, not a benchmark.")}</p></div></div>
       ${allPages()}`;
   },
 
@@ -1124,7 +1124,7 @@ const PAGES = {
           ${open ? `<div class="cells" role="group" aria-label="${name}">${group.map(([k, c]) => mark(k, S.cause && c.l !== S.cause ? "dim" : "")).join("")}</div><select id="cause" aria-label="Show one cause"><option value="">Any cause</option>${Object.keys(LABELS).filter(k => k !== "checker").map(k => `<option value="${k}" ${S.cause === k ? "selected" : ""}>${LABELS[k]}</option>`).join("")}</select>` : ""}</div>`; }).join("")}</div>
       <p class="muted">Press a group, then a square, to hear any sentence.</p>
       <p class="row small"><i class="mark key"></i>Right <i class="mark key alike"></i>Sounds alike, ${count("alike")} <i class="mark key fail"></i>Changed, ${count("fail")}</p>
-      <p class="small muted">A stress test, not a benchmark. <a href="https://youtu.be/fN8yQPFSFpA">Two-minute video</a></p></div>
+      <p class="small muted">A stress test, not a benchmark. <a href="https://youtu.be/vfEgDuffL_Y">Three-minute video</a></p></div>
       ${clipPanel(`<button class="btn line" data-clip="${otherModel}|${esc(clip().id)}">Hear it on ${D.models[otherModel]}</button>`)}</div>
     <div>${more("What we tested", `<div class="cover">
       <div class="panel"><h3>10 languages</h3><p>${D.languages.map(l => l.n).join(", ")}</p><a href="#compare-languages">See the languages</a></div>
@@ -1403,7 +1403,7 @@ print(audio if all(g["ok"] for g in groups) else "Listen before you send this on
     ${more("What are Bulbul and Saaras?", `<p>Both are AI models from Sarvam. Bulbul reads text aloud. Saaras listens and writes down what it hears. Sodhanai checks one against the other, and a person listens when they differ.</p>`)}
     ${more("I can’t hear anything", `<ol class="stack"><li>Turn up the media volume, and switch off silent mode.</li><li>Check whether the sound is going to Bluetooth earphones or a speaker.</li><li>Press play again. The first time can take a few seconds on a slow connection.</li><li>If you opened the link inside another app, open it in Chrome or Safari.</li></ol>`)}
     ${more("Limits of this test", `<p>A right mark does not prove perfect audio, because Saaras may correct a small slip.</p><p>One clip per sentence, so small gaps mean little. The two Bulbul models use different voices. Clips here are MP3, but Saaras heard the original WAV.</p><p>Sarvam 105B and Sarvam Prism were called through Sarvam’s Token Factory API.</p>`)}
-    <p><a href="https://youtu.be/fN8yQPFSFpA">Watch the two-minute video</a></p><p><a href="https://github.com/AnbuMannan/sodhanai">Code, sentences and every result</a></p><p class="small">Built by Anbalagan Mannan (<a href="https://x.com/AnbalaganMannan">X</a>, <a href="https://www.linkedin.com/in/anbalagan-mannan/">LinkedIn</a>) with help from Claude Code.</p></div></div>`,
+    <p><a href="https://youtu.be/vfEgDuffL_Y">Watch the three-minute video</a></p><p><a href="https://github.com/AnbuMannan/sodhanai">Code, sentences and every result</a></p><p class="small">Built by Anbalagan Mannan (<a href="https://x.com/AnbalaganMannan">X</a>, <a href="https://www.linkedin.com/in/anbalagan-mannan/">LinkedIn</a>) with help from Claude Code.</p></div></div>`,
 };
 
 // ---------- Drawing ----------
