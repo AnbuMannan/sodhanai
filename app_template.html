@@ -285,7 +285,7 @@ function localise(el) {
   }
   for (const child of inside) if (!child.matches("pre, code, svg, textarea, [lang], .digits, .typed")) localise(child);
 }
-const clip = () => S.page === "secret" ? secret.clip : D.clips[S.clip];
+const clip = () => S.page === "secret" ? secret.clip : S.page === "yours" ? yoursClip() : D.clips[S.clip];
 const cases = model => Object.entries(D.clips).filter(([, c]) => c.k === "case" && c.m === model);
 const paise = rupees => Math.round(rupees * 100);
 const byEar = () => Object.values(D.clips).filter(c => c.k === "safe" && c.l === "right").length;
@@ -603,9 +603,10 @@ const loadSounds = () => secret.sounds ??= Promise.all([..."0123456789", "intro"
   if (!reply.ok) throw new Error(name);
   return (await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await reply.arrayBuffer())).getChannelData(0);
 })).catch(error => { secret.sounds = null; throw error; });
-async function speakNumber(number) {  // the greeting, then every digit in groups of four, as a WAV file made in the browser
+const fours = number => number.match(/\d{1,4}/g) || [];
+async function speakNumber(number, groups = fours(number)) {  // the greeting, then every digit, with a longer pause after each group, as a WAV file made in the browser
   const sounds = await loadSounds(), quiet = seconds => new Float32Array(Math.round(seconds * RATE));
-  const parts = [sounds[10], quiet(.25), ...[...number].flatMap((d, i) => [sounds[+d], quiet(i % 4 === 3 ? .42 : .1)])];
+  const parts = [sounds[10], quiet(.25), ...groups.flatMap(group => [...group].flatMap((d, i) => [sounds[+d], quiet(i === group.length - 1 && groups.length > 1 ? .42 : .1)]))];
   const all = new Float32Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0;
   for (const part of parts) { all.set(part, at); at += part.length; }
   const file = new DataView(new ArrayBuffer(44 + all.length * 2)), word = (at, text) => [...text].forEach((c, i) => file.setUint8(at + i, c.charCodeAt(0)));
@@ -644,6 +645,59 @@ function secretKey(key) {
   else if (key !== "check") { if (secret.guess.length < 20) secret.guess += key; }
   else if (secret.guess.length >= 4) { secret.phase = "done"; secret.tries++; audio.pause(); draw(); toRound(); $("#live").textContent = T(secret.guess === secret.number ? "You got it" : "Not quite"); return $("#paid").focus({ preventScroll:true }); }
   draw();
+}
+
+// ---------- Try your own number: the same digit sounds, all together and in the helper's groups ----------
+const YOURS_LEAST = 6, silent = { a:"", w:"0".repeat(56), e:"", h:"" };
+const yours = { typed:"", random:false, phase:"setup", ways:[], numbers:[], clips:[], guesses:[], guess:"", busy:false };  // ways: which of "plain" and "groups" plays first
+const yoursClip = () => yours.clips[yours.guesses.length] || yours.clips.at(-1) || silent;
+function helperGroups(number) {  // the same split as digit_groups() in safe_numbers.py
+  const groups = [];
+  while (number.length > 4) { const size = number.length >= 8 ? 4 : Math.floor(number.length / 2); groups.push(number.slice(0, size)); number = number.slice(size); }
+  return [...groups, number];
+}
+const randomDigits = length => Array.from(crypto.getRandomValues(new Uint8Array(length)), n => n % 10).join("");
+function digitsRight(number, guess) {  // the longest run of your digits that appears in the number in order
+  let row = Array(guess.length + 1).fill(0);
+  for (const d of number) { let above = 0; for (let j = 1; j <= guess.length; j++) { const keep = row[j]; row[j] = d === guess[j - 1] ? above + 1 : Math.max(row[j], row[j - 1]); above = keep; } }
+  return row[guess.length];
+}
+const wayName = way => T(way === "plain" ? "All together" : "In the helper’s groups");
+async function startYours(random) {
+  if (yours.busy) return;
+  const own = digitsOf(yours.typed);
+  if (!random && (own.length < YOURS_LEAST || own.length > SECRET_MOST)) { $("#number").focus(); return notice(T("Type 6 to 16 digits.")); }
+  const ways = crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? ["plain", "groups"] : ["groups", "plain"];
+  const numbers = random ? [randomDigits(12), randomDigits(12)] : [own, own];  // a hidden number is new each time, so memory cannot help
+  yours.busy = true;
+  try {
+    const clips = await Promise.all(ways.map((way, i) => speakNumber(numbers[i], way === "plain" ? [numbers[i]] : helperGroups(numbers[i]))));
+    yours.clips.forEach(c => URL.revokeObjectURL(c.a));
+    Object.assign(yours, { random, ways, numbers, clips, guesses:[], guess:"", phase:"listen" });
+  } catch { return notice(T("The digit sounds could not be loaded. Check your connection, then try again.")); }
+  finally { yours.busy = false; }
+  if (S.page !== "yours") return;
+  audio.pause(); draw(); toRound(); audio.currentTime = 0; play(); $("#play").focus({ preventScroll:true });
+}
+function yoursKey(key) {
+  if (yours.phase !== "listen") return;
+  if (key === "back") yours.guess = yours.guess.slice(0, -1);
+  else if (key !== "check") { if (yours.guess.length < 20) yours.guess += key; }
+  else if (yours.guess.length >= 4) {
+    yours.guesses.push(yours.guess); yours.guess = ""; audio.pause();
+    if (yours.guesses.length === 2) yours.phase = "done";
+    draw(); toRound();
+    if (yours.phase === "done") { $("#live").textContent = T("Your score"); return $("#final").focus({ preventScroll:true }); }
+    $("#live").textContent = T("Clip {0} of {1}", 2, 2); play(); return $("#play").focus({ preventScroll:true });
+  }
+  draw();
+}
+function yoursResult(way) {
+  const i = yours.ways.indexOf(way), number = yours.numbers[i], guess = yours.guesses[i], right = digitsRight(number, guess);
+  return `<div class="panel"><h2>${wayName(way)}</h2><p><strong class="big">${T("{0} of {1}", right, number.length)}</strong> ${T("digits right")}</p><p>${T(guess === number ? "Every digit is right." : "Not every digit matched.")}</p>
+    <div class="stack eight" style="gap:6px"><p class="who">${T("You typed")} <span>${digitCount(guess.length)}</span></p>${changedPart(number, guess)}</div>
+    <div class="stack eight" style="gap:6px"><p class="who">${T("The number")} <span>${digitCount(number.length)}</span></p>${changedPart(number, number)}</div>
+    <p class="small muted">${T(i === 0 ? "You heard this one first." : "You heard this one second.")}</p></div>`;
 }
 
 // ---------- Message checker: every message an app speaks, checked at once in the browser ----------
@@ -936,6 +990,23 @@ const PAGES = {
       ${secret.show && !right ? `<div class="stack eight" style="gap:6px"><p class="who">${T("The secret number")} <span>${digitCount(secret.number.length)}</span></p>${changedPart(secret.number, secret.number)}</div>` : ""}
       ${right ? `<h2>${T("Tell your friend")}</h2>${shares(`${T("I heard every digit of your secret number! Make one yourself:")} ${SECRET_PAGE}`, SECRET_PAGE)}` : ""}
       ${right || secret.show ? send : `<div class="row"><button class="btn line" data-secret="show">${T("Show me the number")}</button><button class="btn line" data-secret="new">${T("Send one back")}</button></div>${act(`<button class="btn" data-secret="again">${T("Listen and try again")}</button>`)}`}</div></div>${about}</div>`;
+  },
+  yours() {
+    const honest = `<p class="small muted text">${T("Both use the same saved digit sounds, so no digit can be added or dropped here. Only the pauses differ: this tests your ears, not Bulbul. Real Bulbul can drop or add digits.")} <a href="#fix">${T("Hear that on Fix the voice")}</a></p>`;
+    if (yours.phase === "setup") return `<div class="game stack">${gameTop(T("Try your own number"))}<div class="split"><div class="stack">
+      <label class="who" for="number">${T("Make up a number")}</label><input type="text" class="number" id="number" inputmode="numeric" autocomplete="off" maxlength="22" placeholder="2701 4486 9005" value="${esc(yours.typed)}" aria-describedby="rule">
+      <p class="small" id="rule">${T("6 to 16 digits. It stays in your browser. Never use a real account or card number.")}</p>
+      ${act(`<button class="btn" data-yours="own">${T("Hear my number")}</button>`)}
+      <button class="btn line" data-yours="random">${T("Or hear a hidden number (a fairer score)")}</button></div>
+      <div class="stack"><p class="text">${T("You hear a number twice: once all together, once in small groups like our helper speaks. Type what you hear each time.")}</p>${honest}</div></div></div>`;
+    if (yours.phase === "listen") { const round = yours.guesses.length;
+      return `<div class="game stack">${gameTop(T("Clip {0} of {1}", round + 1, 2))}<div class="split">${talking("chittu", T("Chittu"), T("Type every digit you hear."), player(yoursClip()))}${keypad(yours.guess, T("Check"), 4)}</div></div>`; }
+    const score = way => digitsRight(yours.numbers[yours.ways.indexOf(way)], yours.guesses[yours.ways.indexOf(way)]);
+    const [groups, plain] = [score("groups"), score("plain")];
+    return `<div class="game stack">${gameTop(T("Your score"))}<h2 tabindex="-1" id="final">${T(groups > plain ? "You got more digits in groups" : plain > groups ? "You got more digits all together" : "The same score both ways")}</h2>
+      <div class="split">${yoursResult("plain")}${yoursResult("groups")}</div>
+      ${yours.random ? "" : `<p class="small">${T("You typed this number yourself, so memory helps. A hidden number gives a fairer score.")}</p>`}
+      <div class="row"><button class="btn" data-yours="new">${T("Try another number")}</button><button class="btn line" data-yours="random">${T("Hear a hidden number")}</button></div>${honest}</div>`;
   },
   messages() {
     const score = adviceScore();
@@ -1338,8 +1409,9 @@ print(audio if all(g["ok"] for g in groups) else "Listen before you send this on
 // ---------- Drawing ----------
 // The whole menu. To add a page, add one line to a group: address, character, name, what it does.
 const MENU = [["start", "Start"],
-  ["games", "Play", "Four listening games and a one-minute tour.", [
+  ["games", "Play", "Five listening games and a one-minute tour.", [
     ["call", "meena", "Answer the call", "A voice reads out your bill. Type the number you hear."],
+    ["yours", "chittu", "Your own number", "Type a number. Hear it all together, then in groups."],
     ["secret", "chittu", "Secret number", "Send a number by voice. Can your friend type it?"],
     ["play", "saaras", "You vs Saaras", "Five hard numbers. Who hears better?"],
     ["guess", "selvi", "Name that language", "Ten Indian languages. Which one do you hear?"],
@@ -1494,8 +1566,10 @@ document.addEventListener("click", event => {
   if (el.id === "play") return audio.getAttribute("src") === clip().a && !audio.paused ? audio.pause() : play();
   if (el.id === "wave") { const box = el.getBoundingClientRect(), at = (event.clientX - box.left) / box.width; play(); const seek = () => { audio.currentTime = at * audio.duration; }; return audio.readyState ? seek() : audio.addEventListener("loadedmetadata", seek, { once:true }); }
   if (d.key === "again") { audio.currentTime = 0; return play(); }
-  if (d.key) return ({ call:callKey, secret:secretKey }[S.page] || gameKey)(d.key);
+  if (d.key) return ({ call:callKey, secret:secretKey, yours:yoursKey }[S.page] || gameKey)(d.key);
   if (d.number || d.secret === "random") { const number = d.number || randomNumber(); $("#number").value = number; return setSecret(number); }
+  if (d.yours === "new") { Object.assign(yours, { phase:"setup", typed:"", guesses:[], guess:"" }); audio.pause(); draw(); toRound(); return $("#number").focus({ preventScroll:true }); }
+  if (d.yours) return startYours(d.yours === "random");
   if (d.secret === "share") return attempt(async () => {
     const text = `${T("A secret number for you. Answer the call and type what you hear:")} ${secretLink()}`;
     if (navigator.share && matchMedia("(pointer:coarse)").matches) return navigator.share({ text }).catch(() => {});
@@ -1585,7 +1659,7 @@ document.addEventListener("input", event => { if (event.target.id === "heard") (
   if (event.target.id === "number") {
     const box = event.target, clean = box.value.replace(/[^\d ]/g, "");
     if (clean !== box.value) { const at = box.selectionStart - (box.value.length - clean.length); box.value = clean; box.setSelectionRange(at, at); }
-    setSecret(clean);
+    if (S.page === "yours") yours.typed = clean; else setSecret(clean);
   }
   if (event.target.id === "many") { S.many = event.target.value; $("#report").innerHTML = manyResult(); }
   if (event.target.id === "mine") { S.text = event.target.value; $("#result").innerHTML = checkResult(); } });
@@ -1601,10 +1675,11 @@ document.addEventListener("change", event => {
   if (d.check) attempt(async () => { await api("tick", { kind:"check", id:+d.check, done:el.checked }); await refresh(); draw(); });
 });
 document.addEventListener("keydown", event => {
+  if (event.key === "Enter" && S.page === "yours" && event.target.id === "number") return startYours(false);
   const el = document.activeElement, arrow = { ArrowLeft:-1, ArrowRight:1 }[event.key];
   if (event.ctrlKey || event.metaKey || event.altKey || $("#confirm").open || /INPUT|SELECT|TEXTAREA/.test(el.tagName)) return;
   if (arrow && el.parentElement?.className === "cells") { const all = [...el.parentElement.children].filter(b => b.offsetParent), next = all[(all.indexOf(el) + arrow + all.length) % all.length]; event.preventDefault(); next.tabIndex = 0; return next.focus(); }
-  const press = S.page === "call" && call.phase === "talk" ? callKey : S.page === "secret" && secret.phase === "talk" ? secretKey : S.page === "play" && game.clips.length && !game.checked && gameRound() < ROUNDS ? gameKey : null;
+  const press = S.page === "call" && call.phase === "talk" ? callKey : S.page === "secret" && secret.phase === "talk" ? secretKey : S.page === "yours" && yours.phase === "listen" ? yoursKey : S.page === "play" && game.clips.length && !game.checked && gameRound() < ROUNDS ? gameKey : null;
   if (press) {
     if (/^\d$/.test(event.key)) return press(event.key);
     if (event.key === "Backspace") { event.preventDefault(); return press("back"); }
@@ -1628,6 +1703,7 @@ function route() {
     if (number && (number !== secret.number || !secret.from)) { Object.assign(secret, { from:true, phase:"ring", guess:"", show:false, tries:0 }); setSecret(number); }
     else if (!number && !secret.number) setSecret(randomNumber());
   }
+  if (S.page === "yours") loadSounds().catch(() => {});  // fetched early, so the first Play is quick
   if (S.page === "ear" && !(hear.open && EAR_CLIPS.includes(S.clip))) S.clip = EAR_CLIPS[0];
   hear.open = S.page === "ear";
   if (S.page === "fix" && fix.step >= 0) { const round = FIX()[fix.step]; if (round) S.clip = fix.picks[fix.step].length ? round[2][fix.picks[fix.step].at(-1)][0] : round[0]; else fix.step = -1; }
