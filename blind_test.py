@@ -55,6 +55,10 @@ def main():
         path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8", newline="\n")
     elif len(sys.argv) > 1:
         sys.exit(__doc__)
+    for listener in sorted({r["listener"] for r in rows}):
+        theirs = [r for r in rows if r["listener"] == listener]
+        print("{}: {} clips, plain {} of {}, helper {} of {}".format(listener, len(theirs), *count(theirs, False), *count(theirs, True)))
+    print("All listeners together:")
     for number, name in NUMBERS.items():
         print("{}: plain {} of {}, helper {} of {}".format(name, *count(rows, False, number), *count(rows, True, number)))
     print("Total: plain {} of {}, helper {} of {}".format(*count(rows, False), *count(rows, True)))

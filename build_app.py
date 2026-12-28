@@ -151,7 +151,7 @@ def prepare_audio(clips, out):
 
 
 def blind_result():
-    rows = load_results("blind")
+    rows = [r for r in load_results("blind") if r["listener"] == "listener 1"]  # the pages say "one listener"
     return {"plain": blind_test.count(rows, False), "helper": blind_test.count(rows, True),
             "numbers": [[name, blind_test.count(rows, False, number), blind_test.count(rows, True, number)]
                         for number, name in blind_test.NUMBERS.items()]}

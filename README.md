@@ -12,6 +12,9 @@ and a free helper speaks hard numbers more safely. It is a stress test, **not a 
 **[Watch the video, 2 minutes](https://youtu.be/fN8yQPFSFpA)** |
 **[Set it up](#run-it)**
 
+**Try it in 30 seconds:** open [Your own number](https://anbumannan.github.io/sodhanai/app/#yours) ([in Tamil](https://anbumannan.github.io/sodhanai/app/#yours-ta)), type any 6 digits, then type what you hear:
+once all together, once in our helper's small groups. Both use the same saved digit sounds, so it tests your ears, not Bulbul.
+
 [![One wrong digit. Who slipped? Three phone screens: hear the mistake, see who slipped, hear the fix](docs/start.png)](https://anbumannan.github.io/sodhanai/app/)
 
 | What we found | |
@@ -20,6 +23,16 @@ and a free helper speaks hard numbers more safely. It is a stress test, **not a 
 | **67 failures** | all checked by ear: the voice slipped in **37**, Saaras in **14**, and in 16 the listener could not tell |
 | **20 of 20** | hard numbers right with our helper, and 14 of 20 without it, in a [blind test](RESULTS.md#blind-listening-test) with one listener |
 | **20 of 20** | ordinary account, phone and order numbers right on both models, with no helper |
+
+**Blind test, listener by listener.** The result above is Listener 1's. Speak Tamil? [Take the 10-clip test](https://anbumannan.github.io/sodhanai/app/#listen-quick), press
+**Copy my answers** and paste them in a [new issue](https://github.com/AnbuMannan/sodhanai/issues/new?title=Blind%20listening%20test).
+
+| Listener | Clips | Plain, right by ear | With the helper, right by ear |
+|---|---|---|---|
+| Listener 1 | 40 | 14 of 20 | 20 of 20 |
+| Listener 2 | | open | open |
+| Listener 3 | | open | open |
+| Listener 4 | | open | open |
 
 ## What is new here
 

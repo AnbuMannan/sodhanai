@@ -94,8 +94,15 @@ blind = load_results("blind")
 for listener in {row["listener"] for row in blind}:
     if [row["clip"] for row in blind if row["listener"] == listener] not in (order, quick):
         problems.append(f"Blind test: the clips of {listener} do not match the test")
-if (blind_test.count(blind, False), blind_test.count(blind, True)) != ((14, 20), (20, 20)):
+first = [row for row in blind if row["listener"] == "listener 1"]
+if (blind_test.count(first, False), blind_test.count(first, True)) != ((14, 20), (20, 20)):
     problems.append("Blind test: the README, RESULTS.md and report say 14 of 20 plain and 20 of 20 with the helper")
+top = (ROOT / "README.md").read_text(encoding="utf-8")
+for listener in {row["listener"] for row in blind}:
+    theirs = [row for row in blind if row["listener"] == listener]
+    line = "| {} | {} | {} of {} | {} of {} |".format(listener.capitalize(), len(theirs), *blind_test.count(theirs, False), *blind_test.count(theirs, True))
+    if line not in top:
+        problems.append(f"The README's listener table needs this row: {line}")
 for check, row in zip(recheck.build_checks(), load_results("recheck"), strict=True):
     if (check["issue"], check["on"]) != (row["issue"], row["on"]) or row["now"] != f"{sum(map(check['right'], row['answers']))} of {len(row['answers'])}":
         problems.append(f"Re-check of {row['issue']} on {row['on']}: the saved count is wrong")
