@@ -5,7 +5,7 @@
 
 To use it in your own project:
 
-    pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl
+    pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.1-py3-none-any.whl
 
 1. Write ¾, AM, PM and + in Tamil words, because Bulbul skips some signs. Tamil only.
 2. Speak a long number in groups of up to four digits, each as its own clip, four at the same time.
@@ -22,7 +22,9 @@ from normaliser import ascii_digits, normalise
 from sarvam_api import FILES, FLASH_VOICES, speak, transcribe
 
 SIGNS = {"¼": "கால்", "½": "அரை", "¾": "முக்கால்"}
-LONG_NUMBER = re.compile(r"(?<![\d.,:/-])\d(?: ?\d){6,}(?![\d,:/-]|\.\d)")  # 7 digits or more, not an amount or date
+# 7 digits or more, written together or with spaces or hyphens. Not an amount, a date such as 28-12-2026 or years such as 2026-2027
+DATE = r"(?:\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{1,2}-\d{1,2}|(?:19|20)\d\d-(?:19|20)\d\d)(?![\d-])"
+LONG_NUMBER = re.compile(rf"(?<!\d)(?<!\d[.,:/-])(?<!\s-)(?<!^-)(?!{DATE})\d(?:(?: (?!{DATE})|-)?\d){{6,}}(?!\d|[.,:/-]\d)")
 TRIES = 4
 PAUSE = 0.2  # seconds between groups
 WORKERS = 4  # groups spoken and checked at the same time
@@ -38,7 +40,11 @@ def _time_in_tamil(match):
 
 
 def rewrite(text):
-    """Replace the signs Bulbul skips. 3¾ is left alone, because it is spoken correctly."""
+    """Replace the signs Bulbul skips. 3¾ is left alone, because it is spoken correctly.
+
+    A sentence in English letters gets "plus" for + and no Tamil words."""
+    if re.search(r"[A-Za-z]", text) and not re.search(r"[\u0B80-\u0BFF]", text):
+        return re.sub(r"\+(?=\d)", "plus ", text)
     text = re.sub(r"\+(?=\d)", "பிளஸ் ", text)
     text = re.sub(r"(?<!\d)[¼½¾]", lambda m: SIGNS[m[0]], text)
     return re.sub(r"\b(\d{1,2}):(\d\d) ?(AM|PM)\b", _time_in_tamil, text, flags=re.I)
@@ -55,11 +61,20 @@ def needs_care(text):
 
 
 def digit_groups(number):
-    """'1111 2222' -> ['1111', '2222'] and '7777777' -> ['777', '7777']"""
+    """'1111-2222' -> ['1111', '2222'], '7777777' -> ['777', '7777'] and '99999 99999' -> ['9999', '999', '999']
+
+    Groups of two to four digits stay as written. Longer ones, and single digits, are joined and split evenly."""
+    parts = []
+    for part in re.split("[ -]", number):
+        keep = 2 <= len(part) <= 4
+        if parts and not keep and not parts[-1][1]:
+            parts[-1][0] += part
+        else:
+            parts.append([part, keep])
     groups = []
-    for part in number.split():
+    for part, _ in parts:
         while len(part) > 4:
-            size = 4 if len(part) >= 8 else len(part) // 2
+            size = 3 if len(part) == 9 else 4 if len(part) >= 8 else len(part) // 2
             groups.append(part[:size])
             part = part[size:]
         groups.append(part)

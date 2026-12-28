@@ -56,10 +56,12 @@ safe_numbers.join(clips, folder / "joined.wav")
 script = r"""
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-const { texts, heard, clips, joined, helper } = JSON.parse(readFileSync(0, "utf8"));
+const { texts, heard, clips, joined, helper, page } = JSON.parse(readFileSync(0, "utf8"));
 const js = await import(pathToFileURL(helper).href);
 const out = { problems: [] };
 out.texts = texts.map(t => [js.rewrite(t), js.needsCare(t), js.splitText(t).map(p => [p.text, p.isNumber])]);
+const app = new Function(page + "; return { LONG, asciiDigits, needsCare, digitGroups };")();  // the copy inside the app
+out.page = texts.map(t => (t.match(app.LONG) || []).map(n => [app.needsCare(n), app.digitGroups(n)]));
 out.heard = heard.map(h => js.digitsHeard(h));
 const wavs = clips.map(c => readFileSync(c));
 if (!js.joinWavs(wavs).equals(readFileSync(joined))) out.problems.push("The joined clip is not the same as Python's");
@@ -101,9 +103,11 @@ out.voices = {};
 for (const language of VOICES_TO_CHECK) { await run("a", { language }); out.voices[language] = calls[0].speaker; }
 console.log(JSON.stringify(out));
 """.replace("VOICES_TO_CHECK", json.dumps(list(FLASH_VOICES)))
+template = (ROOT / "app_template.html").read_text(encoding="utf-8")
+page = template[template.index("const DATE ="):template.index("function checkText(")]
 reply = subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                        input=json.dumps({"texts": texts, "heard": heard, "clips": [str(c) for c in clips], "joined": str(folder / "joined.wav"),
-                                         "helper": str(ROOT / "safe_numbers.mjs")}))
+                                         "helper": str(ROOT / "safe_numbers.mjs"), "page": page}))
 if reply.returncode:
     sys.exit(reply.stderr)
 got = json.loads(reply.stdout)
@@ -112,6 +116,10 @@ for text, result in zip(texts, got["texts"]):
     want = [safe_numbers.rewrite(text), safe_numbers.needs_care(text), pieces(text)]
     if result != want:
         problems.append(f"{text}: Python {want}, JavaScript {result}")
+for text, result in zip(texts, got["page"]):
+    want = [[safe_numbers.needs_care(n), safe_numbers.digit_groups(safe_numbers.ascii_digits(n))] for n in safe_numbers.LONG_NUMBER.findall(text)]
+    if result != want:
+        problems.append(f"{text}: Python {want}, the app {result}")
 for text, result in zip(heard, got["heard"]):
     want = normaliser.normalise(text).replace(" ", "")
     if result != want:

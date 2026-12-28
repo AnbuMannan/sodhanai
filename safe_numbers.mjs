@@ -2,7 +2,7 @@
 //
 //   node --env-file=.env safe_numbers.mjs "கணக்கு எண் 1111 2222 3333 4444." out.wav
 //
-//   npm install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0.tgz
+//   npm install https://anbumannan.github.io/sodhanai/sodhanai-0.1.1.tgz
 //   import { speakSafely } from "sodhanai";  // or from "./safe_numbers.mjs" if you copy this file
 //   const { audio, groups, ok } = await speakSafely("கணக்கு எண் 1111 2222 3333 4444.");
 //
@@ -23,8 +23,9 @@ const VOICES = {  // each v4 Flash voice belongs to one language
   "kn-IN": "chaitra_kn_narration", "ml-IN": "sreejith_ml_customer", "mr-IN": "soham_mr_narration", "gu-IN": "bhavik_gu_conversation",
   "pa-IN": "harpreet_pa_narration", "od-IN": "debasish_or_narration" };
 
-// 7 digits or more, not an amount or date
-const LONG_NUMBER = /(?<![\p{Nd}.,:/-])\p{Nd}(?: ?\p{Nd}){6,}(?![\p{Nd},:/-]|\.\p{Nd})/gu;
+// 7 digits or more, written together or with spaces or hyphens. Not an amount, a date such as 28-12-2026 or years such as 2026-2027
+const DATE = String.raw`(?:\p{Nd}{1,2}-\p{Nd}{1,2}-\p{Nd}{4}|\p{Nd}{4}-\p{Nd}{1,2}-\p{Nd}{1,2}|(?:19|20)\p{Nd}{2}-(?:19|20)\p{Nd}{2})(?![\p{Nd}-])`;
+const LONG_NUMBER = new RegExp(String.raw`(?<!\p{Nd})(?<!\p{Nd}[.,:/\-])(?<!\s-)(?<!^-)(?!${DATE})\p{Nd}(?:(?: (?!${DATE})|-)?\p{Nd}){6,}(?!\p{Nd}|[.,:/\-]\p{Nd})`, "gu");
 
 /** Digits of every Indian script become 0 to 9. Each script keeps its ten digits together, starting at zero. */
 export function asciiDigits(text) {
@@ -43,8 +44,9 @@ function timeInTamil(_, hourText, minute, half) {
   return `${part} ${hour}:${minute}`;
 }
 
-/** Tamil only: replace the signs Bulbul skips. 3¾ is left alone, because it is spoken correctly. */
+/** Replace the signs Bulbul skips. 3¾ is left alone, because it is spoken correctly. English letters get "plus" for + and no Tamil words. */
 export function rewrite(text) {
+  if (/[A-Za-z]/.test(text) && !/[\u0B80-\u0BFF]/.test(text)) return text.replace(/\+(?=\p{Nd})/gu, "plus ");
   return text
     .replace(/\+(?=\p{Nd})/gu, "பிளஸ் ")
     .replace(/(?<!\p{Nd})[¼½¾]/gu, sign => SIGNS[sign])
@@ -54,17 +56,26 @@ export function rewrite(text) {
 /** True if a long number repeats a digit three or more times in a row, or uses only two different digits. */
 export function needsCare(text) {
   return (text.match(LONG_NUMBER) || []).some(found => {
-    const digits = asciiDigits(found).replaceAll(" ", "");
+    const digits = asciiDigits(found).replace(/[ -]/g, "");
     return /(\d)\1\1/.test(digits) || new Set(digits).size <= 2;
   });
 }
 
-/** "1111 2222" becomes ["1111", "2222"], and "7777777" becomes ["777", "7777"]. */
+/**
+ * "1111-2222" becomes ["1111", "2222"], "7777777" becomes ["777", "7777"] and "99999 99999" becomes ["9999", "999", "999"].
+ * Groups of two to four digits stay as written. Longer ones, and single digits, are joined and split evenly.
+ */
 export function digitGroups(number) {
+  const parts = [];
+  for (const part of number.split(/[ -]/)) {
+    const keep = part.length >= 2 && part.length <= 4, last = parts.at(-1);
+    if (last && !keep && !last.keep) last.part += part;
+    else parts.push({ part, keep });
+  }
   const groups = [];
-  for (let part of number.split(" ")) {
+  for (let { part } of parts) {
     while (part.length > 4) {
-      const size = part.length >= 8 ? 4 : Math.floor(part.length / 2);
+      const size = part.length === 9 ? 3 : part.length >= 8 ? 4 : Math.floor(part.length / 2);
       groups.push(part.slice(0, size));
       part = part.slice(size);
     }

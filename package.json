@@ -1,6 +1,6 @@
 {
   "name": "sodhanai",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Speaks long numbers safely with Sarvam's Bulbul: small groups, each checked with Saaras",
   "license": "MIT",
   "repository": "github:AnbuMannan/sodhanai",

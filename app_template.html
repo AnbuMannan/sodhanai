@@ -504,7 +504,8 @@ function callGo(to) {
 // ---------- Try it: the same rules as safe_numbers.py, in the browser ----------
 const SCRIPTS = [[/[\u0B80-\u0BFF]/, "ta-IN"], [/[\u0900-\u097F]/, "hi-IN"], [/[\u0980-\u09FF]/, "bn-IN"], [/[\u0C00-\u0C7F]/, "te-IN"], [/[\u0C80-\u0CFF]/, "kn-IN"], [/[\u0D00-\u0D7F]/, "ml-IN"], [/[\u0A80-\u0AFF]/, "gu-IN"], [/[\u0A00-\u0A7F]/, "pa-IN"], [/[\u0B00-\u0B7F]/, "od-IN"]];
 const SIGNS = { "¼":"கால்", "½":"அரை", "¾":"முக்கால்" };
-const LONG = /(?<![\p{Nd}.,:/-])\p{Nd}(?: ?\p{Nd}){6,}(?![\p{Nd},:/-]|\.\p{Nd})/gu;
+const DATE = String.raw`(?:\p{Nd}{1,2}-\p{Nd}{1,2}-\p{Nd}{4}|\p{Nd}{4}-\p{Nd}{1,2}-\p{Nd}{1,2}|(?:19|20)\p{Nd}{2}-(?:19|20)\p{Nd}{2})(?![\p{Nd}-])`;
+const LONG = new RegExp(String.raw`(?<!\p{Nd})(?<!\p{Nd}[.,:/\-])(?<!\s-)(?<!^-)(?!${DATE})\p{Nd}(?:(?: (?!${DATE})|-)?\p{Nd}){6,}(?!\p{Nd}|[.,:/\-]\p{Nd})`, "gu");
 const asciiDigits = t => t.replace(/\p{Nd}/gu, c => { let n = c.codePointAt(0), i = 0; while (i < 9 && /\p{Nd}/u.test(String.fromCodePoint(n - i - 1))) i++; return i; });
 const EXAMPLES = [["Fraction and time", "¾ பங்கு வேண்டும். கூட்டம் 10:50 AM முதல் 1:20 PM வரை."], ["Account number", "உங்கள் கணக்கு எண் 5500 0012 3456."], ["Hindi", "आपका खाता नंबर 9900 0011 है।"], ["English letters", "Bus la semma kootam da"]];
 
@@ -518,9 +519,15 @@ function needsCare(number) {  // the same rule as needs_care in safe_numbers.py
   return /(\d)\1\1/.test(digits) || new Set(digits).size <= 2;
 }
 function digitGroups(number) {
+  const parts = [];
+  for (const part of asciiDigits(number).split(/[ -]/)) {
+    const keep = part.length >= 2 && part.length <= 4, last = parts.at(-1);
+    if (last && !keep && !last.keep) last.part += part;
+    else parts.push({ part, keep });
+  }
   const groups = [];
-  for (let rest of asciiDigits(number).split(" ")) {
-    while (rest.length > 4) { const size = rest.length >= 8 ? 4 : Math.floor(rest.length / 2); groups.push(rest.slice(0, size)); rest = rest.slice(size); }
+  for (let { part:rest } of parts) {
+    while (rest.length > 4) { const size = rest.length === 9 ? 3 : rest.length >= 8 ? 4 : Math.floor(rest.length / 2); groups.push(rest.slice(0, size)); rest = rest.slice(size); }
     groups.push(rest);
   }
   return groups;
@@ -541,7 +548,7 @@ function checkText(text) {
 function checkResult() {
   const text = S.text.trim();
   if (!text) return `<h2>${T("Your result")}</h2><p>${T("Type a sentence, or press an example.")}</p>`;
-  const r = checkText(text), code = `# pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl\nfrom safe_numbers import speak_safely\n\naudio, groups = speak_safely(${JSON.stringify(text)}${r.language && r.language !== "ta-IN" ? `, language="${r.language}"` : ""})`;
+  const r = checkText(text), code = `# pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.1-py3-none-any.whl\nfrom safe_numbers import speak_safely\n\naudio, groups = speak_safely(${JSON.stringify(text)}${r.language && r.language !== "ta-IN" ? `, language="${r.language}"` : ""})`;
   const calm = r.ordinary.length ? `<div class="found"><h3>${T("Ordinary number: {0}", r.ordinary.join(", "))}</h3><p>${T("No digit is repeated many times, so speak it normally. All {0} ordinary numbers in our test came back right. Listen once to be sure.", D.ordinary.length)}</p><a href="#compare-ordinary">${T("Hear or see our test")}</a></div>` : "";
   if (!r.found.length) return `<h2>${T("Nothing risky found")}</h2><p>${T("Your sentence has none of the patterns that went wrong in our tests. That is a good sign, not a guarantee, so still listen once.")}</p>${calm}`;
   return `<h2>${T(r.found.length === 1 ? "{0} thing to watch" : "{0} things to watch", r.found.length)}</h2>
@@ -1214,13 +1221,13 @@ const PAGES = {
     const tips = [
       [T("Write fractions and times in Tamil words"), `${swap("¾ பங்கு", "முக்கால் பங்கு")}${swap("10:50 AM முதல் 1:20 PM", "காலை 10:50 முதல் மதியம் 1:20")}
         <p>${T("In words, {0} recordings came back right. With the signs, {1} did. Our helper makes this change for you.", score(spoken), score(signs))}</p>${listen(signs[0], spoken[0])}
-        ${code("code-words", '# pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl\nfrom safe_numbers import rewrite\n\nprint(rewrite("கூட்டம் 10:50 AM முதல் 1:20 PM வரை."))\n# கூட்டம் காலை 10:50 முதல் மதியம் 1:20 வரை.')}`],
+        ${code("code-words", '# pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.1-py3-none-any.whl\nfrom safe_numbers import rewrite\n\nprint(rewrite("கூட்டம் 10:50 AM முதல் 1:20 PM வரை."))\n# கூட்டம் காலை 10:50 முதல் மதியம் 1:20 வரை.')}`],
       [T("Speak repeated digits in small groups"), `<p>${T("When a digit repeats, as in 3000 0005 1188, speak up to four digits at a time, check each group with Saaras, then join the audio. Whole clips that came back right went from {0} to {1}. By ear, the voice was right in all {3} helper clips, even where Saaras miscounted. Ordinary numbers need no help: {2} came back right.", score(plain), score(grouped), score(D.ordinary.map(pair => pair[0])), byEar())}</p><p>${T("It costs more, because each group is spoken and checked: about {0} paise a number on v4 Flash, against {1} paise spoken once and not checked.", paise(D.cost.flash.rupees), paise(D.cost.flash.plain_rupees))}</p>
         ${listen("ordinary|three-9", "ordinary|three-9-helper")}
-        ${code("code-groups", '# pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl\nfrom safe_numbers import needs_care, speak_safely\n\ntext = "கணக்கு எண் 5500 0012 3456."\nif needs_care(text):  # False for ordinary numbers, so speak those as usual\n    audio, groups = speak_safely(text)\n    print(audio, "ready" if all(g["ok"] for g in groups) else "needs a listener")')}
+        ${code("code-groups", '# pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.1-py3-none-any.whl\nfrom safe_numbers import needs_care, speak_safely\n\ntext = "கணக்கு எண் 5500 0012 3456."\nif needs_care(text):  # False for ordinary numbers, so speak those as usual\n    audio, groups = speak_safely(text)\n    print(audio, "ready" if all(g["ok"] for g in groups) else "needs a listener")')}
         <p><a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">${T("Get safe_numbers.py")}</a> ${T("or")} <a href="#compare-fix">${T("see every result")}</a></p>
         <p>${T("Is your server in JavaScript? Use")} <a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.mjs">safe_numbers.mjs</a></p>
-        ${code("code-js", '// npm install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0.tgz\nimport { needsCare, speakSafely } from "sodhanai";\n\nconst text = "கணக்கு எண் 5500 0012 3456.";\nif (needsCare(text)) {\n  const { audio, ok } = await speakSafely(text);  // a WAV file. Do not use it if ok is false\n}')}`],
+        ${code("code-js", '// npm install https://anbumannan.github.io/sodhanai/sodhanai-0.1.1.tgz\nimport { needsCare, speakSafely } from "sodhanai";\n\nconst text = "கணக்கு எண் 5500 0012 3456.";\nif (needsCare(text)) {\n  const { audio, ok } = await speakSafely(text);  // a WAV file. Do not use it if ok is false\n}')}`],
       [T("Ask Saaras for the exact words when they matter"), `<p>${T("Saaras’s verbatim mode writes what was said without tidying it. The version number 4.10.2 went from {0} right to {1}. It also kept casual Tamil such as சாப்டியா, in the one human clip we tried. Numbers come back as words, so turn them into digits yourself.", T("{0} of {1}", D.verbatim.before, D.verbatim.total), T("{0} of {1}", D.verbatim.after, D.verbatim.total))}</p>
         ${code("code-verbatim", '# pip install requests\nimport requests\n\nreply = requests.post(\n    "https://api.sarvam.ai/speech-to-text",\n    headers={"api-subscription-key": key},\n    data={"model": "saaras:v4", "mode": "verbatim", "language_code": "ta-IN"},\n    files={"file": ("clip.wav", open("clip.wav", "rb"), "audio/wav")},\n)\nprint(reply.json()["transcript"])')}`],
       [T("Keep Tamil words in Tamil script"), `${swap(esc(D.clips["v3|tanglish-02-roman"].e), esc(D.clips["v3|tanglish-02-mixed"].e))}
@@ -1273,7 +1280,7 @@ python recheck.py --go --bulbul MODEL --voice SPEAKER</pre><button class="btn" d
           <p class="text"><a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.py">Get the helper, safe_numbers.py</a> or <a href="https://github.com/AnbuMannan/sodhanai/blob/main/safe_numbers.mjs">safe_numbers.mjs for JavaScript</a></p>`)}${more("In a real message: payment reminders", `<p class="text">Three payment reminders for made-up customers, each spoken once each way on v4 Flash. <strong>By ear, the long number was right in 3 of 3 with the helper and 2 of 3 without it.</strong> Every amount and date was right.</p>
           <div class="scroll"><table class="cards top-row"><thead><tr><th scope="col">Reminder</th><th scope="col">Plain</th><th scope="col">With the helper</th></tr></thead><tbody>${sent.map(pair => `<tr><th scope="row" lang="ta">${esc(D.clips[pair[0]].e)}</th>${pair.map((k, i) => `<td data-l="${i ? "With the helper" : "Plain"}"><div class="stack" style="gap:4px"><button class="btn line" style="white-space:nowrap;padding-inline:8px" data-clip="${k}" aria-label="Hear it, ${i ? "with the helper" : "plain"}">Hear it</button><span>${D.clips[k].l === "right" ? "✓ Right" : "✕ One 4 missing"}</span></div></td>`).join("")}</tr>`).join("")}</tbody></table></div>
           <p class="muted text">One listener wrote down each number. The clips were mixed and not named, but the listener had seen the loan number before. Three reminders are an example, not a rate. <a href="#call">Take these calls yourself</a></p>
-          <details class="more"><summary><h3>Show the code for a reminder</h3></summary><div class="code"><pre id="code-reminder" tabindex="0"># pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl
+          <details class="more"><summary><h3>Show the code for a reminder</h3></summary><div class="code"><pre id="code-reminder" tabindex="0"># pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.1-py3-none-any.whl
 from safe_numbers import speak_safely
 
 customer = {"number": "1111 2222 3333 4444", "amount": "₹2,350", "due": "15/01/2027"}

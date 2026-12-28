@@ -1,4 +1,4 @@
-# Installs the number helper into another project:  pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl
+# Installs the number helper into another project:  pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.1-py3-none-any.whl
 # The tests, results and app stay in the repository and are not installed.
 [build-system]
 requires = ["setuptools>=77"]
@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sodhanai"
-version = "0.1.0"
+version = "0.1.1"
 description = "Speak long numbers correctly with Sarvam's Bulbul, and check them with Saaras"
 readme = "README.md"
 license = "MIT"

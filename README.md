@@ -232,7 +232,7 @@ need safer text, and which need our helper. It spots blanks such as `{name}` and
 **In your own Python project:**
 
 ```
-pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0-py3-none-any.whl
+pip install https://anbumannan.github.io/sodhanai/sodhanai-0.1.1-py3-none-any.whl
 ```
 
 ```python
@@ -261,7 +261,7 @@ long number was right in 3 of 3 with the helper and 2 of 3 without it ([hear the
 **In JavaScript**, for a Node 20 server: install it (a small file, with nothing else to download), or copy [safe_numbers.mjs](safe_numbers.mjs) into your project.
 
 ```
-npm install https://anbumannan.github.io/sodhanai/sodhanai-0.1.0.tgz
+npm install https://anbumannan.github.io/sodhanai/sodhanai-0.1.1.tgz
 ```
 
 ```js
