@@ -30,9 +30,6 @@ once all together, once in our helper's small groups. Both use the same saved di
 | Listener | Clips | Plain, right by ear | With the helper, right by ear |
 |---|---|---|---|
 | Listener 1 | 40 | 14 of 20 | 20 of 20 |
-| Listener 2 | | open | open |
-| Listener 3 | | open | open |
-| Listener 4 | | open | open |
 
 ## What is new here
 
@@ -92,6 +89,8 @@ The ten languages are Tamil, Hindi, Bengali, Telugu, Kannada, Malayalam, Marathi
 
 - **Every page is in Tamil and English**, on phone and computer. One switch at the top remembers your choice.
 - **A friend tried it without help.** A right answer showed a red X, so we changed the card to say "You're right" the same evening.
+- **Another builder tried You be the judge.** They would have blamed Saaras for the extra 7s, and found it was the voice.
+- **Another builder tested our number helper** and found three gaps, such as IDs with hyphens. All three were fixed the same night.
 - **Every result can be checked.** The sentences, saved answers and listening labels are in this repo, and GitHub tests them on every push.
 - **We say what we do not know.** One person did all the listening. Most other tests are scored from transcripts. Native speakers have not checked
   the nine other languages. [All limits](#limits).
